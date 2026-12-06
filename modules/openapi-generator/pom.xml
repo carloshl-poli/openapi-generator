@@ -182,6 +182,34 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- COS482 Entrega 2: teste de mutação (PIT). Sem executions: roda só quando chamado,
+                 ex.: mvnw test-compile org.pitest:pitest-maven:mutationCoverage -DtargetClasses=... -DtargetTests=... -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>1.15.8</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>1.2.1</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <excludedGroups>
+                        <excludedGroup>bug-conhecido</excludedGroup>
+                    </excludedGroups>
+                    <outputFormats>
+                        <outputFormat>HTML</outputFormat>
+                        <outputFormat>XML</outputFormat>
+                    </outputFormats>
+                    <timestampedReports>false</timestampedReports>
+                    <threads>4</threads>
+                    <!-- o argLine do surefire usa @{argLine} do JaCoCo, que quebra os processos do PIT -->
+                    <parseSurefireArgLine>false</parseSurefireArgLine>
+                    <parseSurefireConfig>false</parseSurefireConfig>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
     <profiles>
@@ -381,6 +409,13 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- COS482 Entrega 2: o surefire adiciona o engine sozinho, o PIT não; sem ele o PIT roda 0 testes -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.junit.support</groupId>
             <artifactId>testng-engine</artifactId>
@@ -407,6 +442,13 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- COS482 Entrega 2: @ExtendWith(MockitoExtension.class) nos testes JUnit 5 -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
             <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
