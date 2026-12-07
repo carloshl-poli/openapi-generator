@@ -221,6 +221,7 @@ public class OpenApiEvaluatorJUnitTest {
     }
 
     @Test
+    @org.junit.jupiter.api.Tag("bug-conhecido") // issue #25232: "Unused model" emitido com as recomendações desligadas
     @DisplayName("CT-OE-07 recomendações desligadas globalmente não geram aviso de esquema não utilizado")
     void ct07GlobalRecommendationsOffSuppressUnusedSchema() {
         RuleConfiguration config = config(false, true, false, false, false);
@@ -302,6 +303,7 @@ public class OpenApiEvaluatorJUnitTest {
     }
 
     @Test
+    @org.junit.jupiter.api.Tag("bug-conhecido") // issue #25233: 1.50 comparado com 1.5 via equals() do BigDecimal
     @DisplayName("CT-OE-14 default numérico igual em valor a um item do enum (1.5 e 1.50) não gera aviso")
     void ct14NumericDefaultComparedByValue() {
         NumberSchema property = new NumberSchema();
