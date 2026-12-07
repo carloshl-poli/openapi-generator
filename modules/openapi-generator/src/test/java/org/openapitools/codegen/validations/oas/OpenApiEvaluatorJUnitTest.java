@@ -22,6 +22,8 @@ import io.swagger.v3.oas.models.tags.Tag;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.validation.Invalid;
+import org.openapitools.codegen.validation.Severity;
+import org.openapitools.codegen.validation.ValidationRule;
 import org.openapitools.codegen.validation.ValidationResult;
 
 import java.math.BigDecimal;
@@ -486,5 +488,59 @@ public class OpenApiEvaluatorJUnitTest {
         assertEquals(1, warningsWith(result, "Unused model: Orphan").size());
         assertEquals(1, warningsWith(result, "anti-pattern").size());
         assertEquals(1, warningsWith(result, "Duplicated tag(s): pet").size());
+    }
+
+    // ---------------------------------------------------------------- Entrega 2: regras anexadas aos avisos (PIT)
+
+    /**
+     * Cada aviso carrega a {@link ValidationRule} que o originou. Quem consome o resultado (por exemplo, um plugin
+     * que reavalia a regra) recebe uma regra com severidade WARNING e uma função de avaliação que devolve um
+     * resultado não nulo. Casos acrescentados na Entrega 2 para matar os mutantes "replaced return value with null"
+     * das funções de avaliação, que nenhum caso anterior executava.
+     */
+    private static ValidationRule.Result evaluateRuleOf(Invalid warning, Object input) {
+        ValidationRule rule = warning.getRule();
+        assertNotNull(rule);
+        assertEquals(Severity.WARNING, rule.getSeverity());
+        return rule.evaluate(input);
+    }
+
+    @Test
+    @DisplayName("CT-OE-29 regra do aviso 'Unused model' é WARNING e sua avaliação devolve Pass")
+    void ct29UnusedSchemaRuleEvaluatesToPass() {
+        OpenAPI openAPI = specWithSchema("Orphan", new ObjectSchema());
+        Invalid warning = warningsWith(new OpenApiEvaluator(onlyUnusedSchemas()).validate(openAPI), "Unused model").get(0);
+
+        ValidationRule.Result result = evaluateRuleOf(warning, openAPI);
+
+        assertNotNull(result);
+        assertTrue(result.passed());
+        assertEquals("Unused schema", warning.getRule().getDescription());
+    }
+
+    @Test
+    @DisplayName("CT-OE-30 regra do aviso de default fora do enum é WARNING e sua avaliação devolve Pass")
+    void ct30DefaultNotInEnumRuleEvaluatesToPass() {
+        OpenAPI openAPI = specWithEnumProperty(Arrays.asList("udp", "tcp"), "http");
+        Invalid warning = warningsWith(new OpenApiEvaluator(onlyDefaultNotInEnum()).validate(openAPI), "not in enum").get(0);
+
+        ValidationRule.Result result = evaluateRuleOf(warning, openAPI);
+
+        assertNotNull(result);
+        assertTrue(result.passed());
+        assertEquals("Schema has default value not in enum", warning.getRule().getDescription());
+    }
+
+    @Test
+    @DisplayName("CT-OE-31 regra do aviso de tags duplicadas é WARNING e sua avaliação devolve Fail")
+    void ct31DuplicateTagsRuleEvaluatesToFail() {
+        OpenAPI openAPI = specWithTags("pet", "pet");
+        Invalid warning = warningsWith(new OpenApiEvaluator(noRules()).validate(openAPI), "Duplicated tag").get(0);
+
+        ValidationRule.Result result = evaluateRuleOf(warning, openAPI);
+
+        assertNotNull(result);
+        assertTrue(result.failed());
+        assertEquals("Duplicate tags", warning.getRule().getDescription());
     }
 }
