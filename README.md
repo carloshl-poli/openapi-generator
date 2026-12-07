@@ -45,6 +45,12 @@ Os artefatos da entrega, incluindo o Plano de Teste, testes unitários, casos ma
 
 - [Artefatos da Entrega 1](entrega1/README.md)
 
+## COS482 — Entrega 2
+
+Artefatos da Entrega 2 (Mockito, integração, técnicas funcional, estrutural e baseada em defeitos, SonarQube, ISO/IEC 25010 e Selenium), com links para o código e para os documentos no Google Docs:
+
+- [Artefatos da Entrega 2](entrega2/README.md)
+
 ## Sponsors
 
 If you find OpenAPI Generator useful for work, please consider asking your company to support this Open Source project by [becoming a sponsor](https://opencollective.com/openapi_generator). You can also individually sponsor the project by [becoming a backer](https://opencollective.com/openapi_generator).

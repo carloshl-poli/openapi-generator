@@ -1,0 +1,40 @@
+# COS482 — Entrega 2
+
+Artefatos da Entrega 2 da disciplina COS482 — Qualidade de Software,
+realizada sobre o OpenAPI Generator v7.25.0.
+
+## Documentos (Google Docs)
+
+- [Plano de Teste de Sistema E2E: Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit)
+
+## SonarQube: estado inicial
+
+- [Análise das classes antes das correções](sonarqube-linha-de-base/README.md) (print do "antes" do item 6 de cada integrante)
+
+## Integrantes
+
+### Gabriel
+
+Classe sob teste: `org.openapitools.codegen.validations.oas.OpenApiEvaluator`. Detalhes, métricas antes/depois e comandos: [entrega2/gabriel/README.md](gabriel/README.md).
+
+#### Testes
+
+- [OpenApiEvaluatorMockitoTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorMockitoTest.java) (Mockito): 15 casos, 15 PASS
+- [OpenApiEvaluatorIntegrationTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorIntegrationTest.java) (integração, sem mocks): 7 cenários, 6 PASS e 1 FAIL (bug conhecido #25232)
+- [OpenApiEvaluatorJUnitTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorJUnitTest.java) (suíte da Entrega 1 ampliada): 31 casos, 29 PASS e 2 FAIL (bugs conhecidos #25232 e #25233)
+- [Oráculos, classes de equivalência, valores-limite e matriz](gabriel/planilha-oraculos-matriz-OpenApiEvaluator.xlsx)
+
+Cobertura JaCoCo da classe: 100% dos desvios (44/44). Escore de mutação (PIT): 100% (45/45).
+
+#### SonarQube
+
+- [OpenApiEvaluator.java](../modules/openapi-generator/src/main/java/org/openapitools/codegen/validations/oas/OpenApiEvaluator.java) refatorada: 3 issues antes, 0 depois, sem mudança de comportamento.
+
+#### Selenium (E2E)
+
+Caso K2: busca avançada de tarefas do Kanboard (seção 5.2 do plano E2E).
+
+- [KanboardTest.java](gabriel/e2e-kanboard/src/test/java/br/ufrj/cos482/kanboard/KanboardTest.java) (método `k2AdvancedSearchFiltersByStatusAndAssignee`)
+- [fixtures-k2.py](gabriel/e2e-kanboard/fixtures-k2.py) · [pom.xml](gabriel/e2e-kanboard/pom.xml)
+
+Resultado: **Aprovado**.
