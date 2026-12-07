@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OpenApiSchemaValidations.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openapi-generator (core library)</a> &gt; <a href="index.source.html" class="el_package">org.openapitools.codegen.validations.oas</a> &gt; <span class="el_source">OpenApiSchemaValidations.java</span></div><h1>OpenApiSchemaValidations.java</h1><pre class="source lang-java linenums">package org.openapitools.codegen.validations.oas;
+
+import io.swagger.v3.oas.models.media.Schema;
+import org.openapitools.codegen.utils.ModelUtils;
+import org.openapitools.codegen.utils.SemVer;
+import org.openapitools.codegen.validation.GenericValidator;
+import org.openapitools.codegen.validation.ValidationRule;
+
+import java.util.*;
+
+/**
+ * A standalone instance for evaluating rules and recommendations related to OAS {@link Schema}
+ */
+class OpenApiSchemaValidations extends GenericValidator&lt;SchemaWrapper&gt; {
+    OpenApiSchemaValidations(RuleConfiguration ruleConfiguration) {
+<span class="fc" id="L16">        super(new ArrayList&lt;&gt;());</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (ruleConfiguration.isEnableRecommendations()) {</span>
+<span class="fc bfc" id="L18" title="All 2 branches covered.">            if (ruleConfiguration.isEnableOneOfWithPropertiesRecommendation()) {</span>
+<span class="fc" id="L19">                rules.add(ValidationRule.warn(</span>
+                        &quot;Schema defines properties alongside oneOf.&quot;,
+                        &quot;Schemas defining properties and oneOf are not clearly defined in the OpenAPI Specification. While our tooling supports this, it may cause issues with other tools.&quot;,
+                        OpenApiSchemaValidations::checkOneOfWithProperties
+                ));
+            }
+<span class="fc bfc" id="L25" title="All 2 branches covered.">            if (ruleConfiguration.isEnableSchemaTypeRecommendation()) {</span>
+<span class="fc" id="L26">                rules.add(ValidationRule.warn(</span>
+                        &quot;Schema uses the 'null' type but OAS document is version 3.0.&quot;,
+                        &quot;The 'null' type is not supported in OpenAPI 3.0.x. It is supported in OpenAPI 3.1 and above. While our tooling supports this, it may cause issues with other tools.&quot;,
+                        OpenApiSchemaValidations::checkNullType
+                ));
+            }
+<span class="fc bfc" id="L32" title="All 2 branches covered.">            if (ruleConfiguration.isEnableNullableAttributeRecommendation()) {</span>
+<span class="fc" id="L33">                rules.add(ValidationRule.warn(</span>
+                        &quot;Schema uses the 'nullable' attribute.&quot;,
+                        &quot;The 'nullable' attribute was removed in OpenAPI 3.1 and is IGNORED by the generator: the property will be treated as non-nullable. To make a property nullable in OpenAPI 3.1, add 'null' to its 'type' (e.g. type: ['string', 'null']).&quot;,
+                        OpenApiSchemaValidations::checkNullableAttribute
+                ));
+            }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">            if (ruleConfiguration.isEnableInvalidTypeRecommendation()) {</span>
+<span class="fc" id="L40">                rules.add(ValidationRule.warn(</span>
+                        &quot;Schema uses an invalid value for the 'type' attribute.&quot;,
+                        &quot;The 'type' attribute must be one of 'null', 'boolean', 'object', 'array', 'number', 'string', or 'integer'.&quot;,
+                        OpenApiSchemaValidations::checkInvalidType
+                ));
+            }
+        }
+<span class="fc" id="L47">    }</span>
+
+    /**
+     * JSON Schema defines oneOf as a validation property which can be applied to any schema.
+     * &lt;p&gt;
+     * OpenAPI Specification is a variant of JSON Schema for which oneOf is defined as:
+     * &quot;Inline or referenced schema MUST be of a Schema Object and not a standard JSON Schema.&quot;
+     * &lt;p&gt;
+     * Where the only examples of oneOf in OpenAPI Specification are used to define either/or type structures rather than validations.
+     * Because of this ambiguity in the spec about what is non-standard about oneOf support, we'll warn as a recommendation that
+     * properties on the schema defining oneOf relationships may not be intentional in the OpenAPI Specification.
+     *
+     * @param schemaWrapper An input schema, regardless of the type of schema
+     * @return {@link ValidationRule.Pass} if the check succeeds, otherwise {@link ValidationRule.Fail}
+     */
+    private static ValidationRule.Result checkOneOfWithProperties(SchemaWrapper schemaWrapper) {
+<span class="fc" id="L63">        Schema schema = schemaWrapper.getSchema();</span>
+<span class="fc" id="L64">        ValidationRule.Result result = ValidationRule.Pass.empty();</span>
+
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (ModelUtils.isComposedSchema(schema)) {</span>
+            // check for loosely defined oneOf extension requirements.
+            // This is a recommendation because the 3.0.x spec is not clear enough on usage of oneOf.
+            // see https://json-schema.org/draft/2019-09/json-schema-core.html#rfc.section.9.2.1.3 and the OAS section on 'Composition and Inheritance'.
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">            if (ModelUtils.hasOneOf(schema)) {</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">                if (ModelUtils.hasProperties(schema) &amp;&amp; schema.getProperties().get(&quot;discriminator&quot;) == null) {</span>
+                    // not necessarily &quot;invalid&quot; here, but we trigger the recommendation which requires the method to return false.
+<span class="fc" id="L73">                    result = ValidationRule.Fail.empty();</span>
+                }
+            }
+        }
+<span class="fc" id="L77">        return result;</span>
+    }
+
+    /**
+     * JSON Schema specifies type: 'null'.
+     * &lt;p&gt;
+     * 'null' type is supported in OpenAPI Specification 3.1 and above. It is not supported in OpenAPI 3.0.x.
+     * Note: the validator invokes checkNullType() for every top-level schema in the OAS document. The method
+     * is not called for nested schemas that are defined inline.
+     *
+     * @param schemaWrapper An input schema, regardless of the type of schema.
+     * @return {@link ValidationRule.Pass} if the check succeeds, otherwise {@link ValidationRule.Fail}
+     */
+    private static ValidationRule.Result checkNullType(SchemaWrapper schemaWrapper) {
+<span class="fc" id="L91">        Schema schema = schemaWrapper.getSchema();</span>
+<span class="fc" id="L92">        ValidationRule.Result result = ValidationRule.Pass.empty();</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (schemaWrapper.getOpenAPI() != null) {</span>
+<span class="fc" id="L94">            SemVer version = new SemVer(schemaWrapper.getOpenAPI().getOpenapi());</span>
+<span class="pc bpc" id="L95" title="2 of 4 branches missed.">            if (version.atLeast(&quot;3.0&quot;) &amp;&amp; version.compareTo(new SemVer(&quot;3.1&quot;)) &lt; 0) {</span>
+                // OAS spec is 3.0.x
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                if (ModelUtils.isNullType(schema)) {</span>
+<span class="nc" id="L98">                    result = new ValidationRule.Fail();</span>
+<span class="nc" id="L99">                    result.setDetails(String.format(Locale.ROOT,</span>
+                            &quot;Schema '%s' uses a 'null' type, which is specified in OAS 3.1 and above, but OAS document is version %s&quot;,
+<span class="nc" id="L101">                            nameOf(schema), schemaWrapper.getOpenAPI().getOpenapi()));</span>
+<span class="nc" id="L102">                    return result;</span>
+                }
+            }
+        }
+<span class="fc" id="L106">        return result;</span>
+    }
+
+    /**
+     * JSON Schema uses the 'nullable' attribute.
+     * &lt;p&gt;
+     * The 'nullable' attribute is supported in OpenAPI Specification 3.0.x. It was removed in OpenAPI 3.1
+     * and above, where it is not a valid keyword: the generator ignores it and treats the property as
+     * non-nullable. Use the 'null' type instead (e.g. type: ['string', 'null']).
+     *
+     * @param schema An input schema, regardless of the type of schema
+     * @return {@link ValidationRule.Pass} if the check succeeds, otherwise {@link ValidationRule.Fail}
+     */
+    private static ValidationRule.Result checkNullableAttribute(SchemaWrapper schemaWrapper) {
+<span class="fc" id="L120">        Schema schema = schemaWrapper.getSchema();</span>
+<span class="fc" id="L121">        ValidationRule.Result result = ValidationRule.Pass.empty();</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">        if (schemaWrapper.getOpenAPI() != null) {</span>
+<span class="fc" id="L123">            SemVer version = new SemVer(schemaWrapper.getOpenAPI().getOpenapi());</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if (version.atLeast(&quot;3.1&quot;)) {</span>
+                // ModelUtils.isNullable checks schema.getNullable(), but swagger-parser does not populate
+                // that field when parsing OAS 3.1 documents — 'nullable' is not a valid 3.1 keyword, so
+                // the parser stores it as a raw extension under the key &quot;nullable&quot; instead.
+                // We must check both paths to catch the ignored 'nullable' usage in either case,
+                // regardless of whether the value is true or false.
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                boolean hasNullableExtension = schema.getExtensions() != null</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">                        &amp;&amp; schema.getExtensions().containsKey(&quot;nullable&quot;);</span>
+<span class="nc bnc" id="L132" title="All 6 branches missed.">                if (ModelUtils.isNullable(schema) || schema.getNullable() != null || hasNullableExtension) {</span>
+<span class="nc" id="L133">                    result = new ValidationRule.Fail();</span>
+<span class="nc" id="L134">                    result.setDetails(String.format(Locale.ROOT,</span>
+                            &quot;OAS document is version '%s'. Schema '%s' uses the 'nullable' attribute, which was removed in OAS 3.1 and is IGNORED: the property is treated as non-nullable. To make it nullable, add 'null' to its 'type' (e.g. type: ['string', 'null']).&quot;,
+<span class="nc" id="L136">                            schemaWrapper.getOpenAPI().getOpenapi(), nameOf(schema)));</span>
+<span class="nc" id="L137">                    return result;</span>
+                }
+            }
+        }
+<span class="fc" id="L141">        return result;</span>
+    }
+
+    private static String nameOf(Schema schema) {
+<span class="nc bnc" id="L145" title="All 2 branches missed.">        return schema.getName() != null ? schema.getName() : schema.getTitle();</span>
+    }
+
+    // The set of valid OAS values for the 'type' attribute.
+<span class="fc" id="L149">    private static Set&lt;String&gt; validTypes = new HashSet&lt;String&gt;(</span>
+<span class="fc" id="L150">            Arrays.asList(&quot;null&quot;, &quot;boolean&quot;, &quot;object&quot;, &quot;array&quot;, &quot;number&quot;, &quot;string&quot;, &quot;integer&quot;));</span>
+
+    /**
+     * Validate the OAS document uses supported values for the 'type' attribute.
+     * &lt;p&gt;
+     * The type must be one of the following values: null, boolean, object, array, number, string, integer.
+     *
+     * @param schema An input schema, regardless of the type of schema
+     * @return {@link ValidationRule.Pass} if the check succeeds, otherwise {@link ValidationRule.Fail}
+     */
+    private static ValidationRule.Result checkInvalidType(SchemaWrapper schemaWrapper) {
+<span class="fc" id="L161">        Schema schema = schemaWrapper.getSchema();</span>
+<span class="fc" id="L162">        ValidationRule.Result result = ValidationRule.Pass.empty();</span>
+<span class="pc bpc" id="L163" title="1 of 4 branches missed.">        if (schema.getType() != null &amp;&amp; !validTypes.contains(schema.getType())) {</span>
+<span class="nc" id="L164">            result = new ValidationRule.Fail();</span>
+<span class="nc" id="L165">            result.setDetails(String.format(Locale.ROOT,</span>
+                    &quot;Schema '%s' uses the '%s' type, which is not a valid type.&quot;,
+<span class="nc" id="L167">                    nameOf(schema), schema.getType()));</span>
+<span class="nc" id="L168">            return result;</span>
+        }
+<span class="fc" id="L170">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

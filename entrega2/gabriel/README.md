@@ -2,6 +2,7 @@
 
 Classe sob teste: [`org.openapitools.codegen.validations.oas.OpenApiEvaluator`](../../modules/openapi-generator/src/main/java/org/openapitools/codegen/validations/oas/OpenApiEvaluator.java), método `validate(OpenAPI)`.
 Artefatos da Entrega 1: [entrega1/README.md](../../entrega1/README.md#gabriel).
+Relatório (Google Docs): [Plano de Teste - Entrega 2](https://docs.google.com/document/d/13QwjhDqpTOLQtDfkIGn0VtTjagNs5IWzORhmHfIQaF8/edit), seção 3.1.
 
 ## Antes / depois
 
@@ -17,13 +18,13 @@ Artefatos da Entrega 1: [entrega1/README.md](../../entrega1/README.md#gabriel).
 
 ## 1. Mockito (item 1)
 
-- [OpenApiEvaluatorMockitoTest.java](../../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorMockitoTest.java): 15 casos (M01 a M15), **15/15 PASS**.
+- [OpenApiEvaluatorMockitoTest.java](../../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorMockitoTest.java): 15 casos (M01 a M15), **15/15 PASS** ([relatório Surefire](relatorios/surefire/TEST-org.openapitools.codegen.validations.oas.OpenApiEvaluatorMockitoTest.xml)).
 - Mocks de `RuleConfiguration`, `OpenAPI`, `Components`, `PathItem`, `Operation` e `Tag`, com `when(...)` e `verify(...)` (inclusive `never()`, `times(n)` e `InOrder`). Cada teste tem um comentário dizendo **o que foi isolado e por quê**, e o Javadoc da classe explica a limitação (`ModelUtils` estático e validadores criados com `new`).
 
 ## 2. Integração (item 2)
 
 - [OpenApiEvaluatorIntegrationTest.java](../../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorIntegrationTest.java): 7 cenários **sem mocks**: swagger-parser real, lendo os YAML do caso manual da Entrega 1 ([entradas](../../entrega1/gabriel/testes-manuais/entradas/)), mais `RuleConfiguration` real e `OpenApiEvaluator`, no mesmo fluxo do comando `validate` da CLI.
-- Resultado: **6 PASS e 1 FAIL** (I04, tag `bug-conhecido`, #25232). O FAIL reproduz o passo 4 do CTM-OE-01.
+- Resultado: **6 PASS e 1 FAIL** (I04, tag `bug-conhecido`, #25232). O FAIL reproduz o passo 4 do CTM-OE-01 ([relatório Surefire](relatorios/surefire/TEST-org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.xml)).
 
 ## 3. Técnica funcional (item 5)
 
@@ -32,41 +33,43 @@ Artefatos da Entrega 1: [entrega1/README.md](../../entrega1/README.md#gabriel).
   - aba **"Oráculos"**: regras R01 a R14 (R13 e R14 são novas);
   - aba **"Matriz de casos"**: 53 casos, com colunas novas de suíte e tag;
   - aba **"Resumo"**: métricas de execução, JaCoCo, PIT e Sonar.
-- [OpenApiEvaluatorJUnitTest.java](../../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorJUnitTest.java): suíte da Entrega 1 com `@Tag("bug-conhecido")` em ct07 e ct14, mais os casos CT-OE-29 a CT-OE-31.
+- [OpenApiEvaluatorJUnitTest.java](../../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorJUnitTest.java): suíte da Entrega 1 com `@Tag("bug-conhecido")` em ct07 e ct14, mais os casos CT-OE-29 a CT-OE-31 ([relatório Surefire](relatorios/surefire/TEST-org.openapitools.codegen.validations.oas.OpenApiEvaluatorJUnitTest.xml)).
 
 ## 4. Técnica estrutural: JaCoCo (item 5)
 
-- Relatório gerado em `modules/openapi-generator/target/site/jacoco/` (ver [Como reproduzir](#como-reproduzir)); evidências no relatório (Google Docs, link a adicionar).
+- [Relatório JaCoCo da classe](relatorios/jacoco/org.openapitools.codegen.validations.oas/OpenApiEvaluator.html) · [Print](prints/jacoco-gabriel.png)
 - Branches: **100% (44/44)**, acima do critério de ≥ 80% (todas-arestas).
 - O único desvio que faltava na Entrega 1 (`op == null`, que o `PathItem` real nunca produz) foi coberto pelo M11, com um `PathItem` mockado.
 
 ## 5. Técnica baseada em defeitos: PIT (item 5)
 
-- Relatório gerado em `modules/openapi-generator/target/pit-reports/` (ver [Como reproduzir](#como-reproduzir)); análise dos mutantes e evidências no relatório (Google Docs, link a adicionar).
-- Linha de base com a suíte da Entrega 1: 86% (32/37), também no relatório.
+- [Relatório PIT](relatorios/pit/index.html) · [Print](prints/pit-gabriel.png) · [**mutantes.md**](mutantes.md) (sobreviventes e tabela completa)
+- Linha de base com a suíte da Entrega 1, 86% (32/37): [relatório](relatorios/pit-antes-entrega1/index.html) · [print](prints/pit-antes-entrega1.png)
 - Escore: **100% (45/45)**, acima do critério de ≥ 80%. Os 5 mutantes vivos da linha de base (2 sobreviventes e 3 sem cobertura) foram mortos por testes novos (M05, M14, CT-OE-29 a 31). Nenhum precisou ser justificado como equivalente.
 
 ## 6. SonarQube (item 6)
 
-- Antes: [print da linha de base](../sonarqube-linha-de-base/sonar-antes-gabriel.png) · [lista de issues](../sonarqube-linha-de-base/sonar-antes-gabriel.md)
-- Depois: 0 issues, Quality Gate Passed, cobertura 100%; evidências no relatório (Google Docs, link a adicionar).
-- O que foi corrigido (3 de 3), como, e a prova de que o comportamento não mudou: Google Docs (link a adicionar).
+- Antes: [print da linha de base](../sonarqube-linha-de-base/sonar-antes-gabriel.png) · [lista de issues](../sonarqube-linha-de-base/sonar-antes-gabriel.md) · [reprodução no meu ambiente](prints/sonar-antes-gabriel-reproducao.png)
+- Depois: [print das issues (0)](prints/sonar-depois-gabriel.png) · [print do resumo (Quality Gate Passed, cobertura 100%)](prints/sonar-depois-gabriel-resumo.png)
+- [**sonarqube.md**](sonarqube.md): o que foi corrigido (3 de 3), como, e a prova de que o comportamento não mudou.
 
 ## 7. ISO/IEC 25010 (item 3)
 
-- Google Docs (link a adicionar): **Segurança** (confidencialidade, integridade, não repúdio, responsabilização, autenticidade, resistência) e **Compatibilidade** (coexistência, interoperabilidade), com nível de 1 a 5, justificativa e critério verificável. Contribuição para o documento consolidado do grupo.
+- [Plano de Teste - Entrega 2 (Google Docs)](https://docs.google.com/document/d/13QwjhDqpTOLQtDfkIGn0VtTjagNs5IWzORhmHfIQaF8/edit), seção 6: **Segurança** (confidencialidade, integridade, não repúdio, responsabilização, autenticidade, resistência) e **Compatibilidade** (coexistência, interoperabilidade), com nível de 1 a 5, justificativa e critério verificável. Contribuição para o documento ISO consolidado do grupo (link a adicionar).
 
 ## 8. Selenium / E2E: Kanboard, caso K2 (item 4)
 
 - [Plano de Teste de Sistema E2E (Google Docs)](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit): seção 5.2 (objetivo O2, critério, requisitos R1 a R7, ambiente, pré-condições, procedimento e critérios)
 - [KanboardTest.java](e2e-kanboard/src/test/java/br/ufrj/cos482/kanboard/KanboardTest.java) (método `k2AdvancedSearchFiltersByStatusAndAssignee`) · [pom.xml](e2e-kanboard/pom.xml) · [fixtures-k2.py](e2e-kanboard/fixtures-k2.py)
-- Resultado: **Aprovado**; evidências no relatório (Google Docs, link a adicionar).
+- Resultado: **Aprovado** · [log da execução](e2e-kanboard/evidencias/execucao-k2.log) · [relatório Surefire](e2e-kanboard/evidencias/TEST-br.ufrj.cos482.kanboard.KanboardTest.xml) · [print do passo 6](e2e-kanboard/evidencias/k2-passo6-busca.png)
 
 ## 9. Plano de Teste
 
-- Minha seção do Plano de Teste atualizado (Mockito, integração, JaCoCo, PIT, SonarQube e Selenium): Google Docs (link a adicionar).
+- [Plano de Teste - Entrega 2 (Google Docs)](https://docs.google.com/document/d/13QwjhDqpTOLQtDfkIGn0VtTjagNs5IWzORhmHfIQaF8/edit): minha seção do Plano de Teste atualizado (Mockito, integração, JaCoCo, PIT, SonarQube e Selenium), com os prints, seções 1 a 6 e anexo A.
 
-## Como reproduzir
+## Relatórios e como reproduzir
+
+Os relatórios em [`relatorios/`](relatorios/) e as evidências em [`e2e-kanboard/evidencias/`](e2e-kanboard/evidencias/) são cópias da execução de 07/12/2026, guardadas aqui porque são artefatos da entrega. Cada nova execução gera os relatórios em `target/`, que o `.gitignore` ignora ([print](prints/gitignore-relatorios.png)). Nos XML do Surefire, a contagem do cabeçalho (`tests=`) considera só as reexecuções dos testes que falharam (`rerunFailingTestsCount=2` no pom da raiz); a lista de `<testcase>` traz todos os casos (31, 15 e 7).
 
 ```bash
 # na raiz do fork

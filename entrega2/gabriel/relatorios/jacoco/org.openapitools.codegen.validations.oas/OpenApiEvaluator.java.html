@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OpenApiEvaluator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openapi-generator (core library)</a> &gt; <a href="index.source.html" class="el_package">org.openapitools.codegen.validations.oas</a> &gt; <span class="el_source">OpenApiEvaluator.java</span></div><h1>OpenApiEvaluator.java</h1><pre class="source lang-java linenums">package org.openapitools.codegen.validations.oas;
+
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.Parameter;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.tags.Tag;
+import org.openapitools.codegen.utils.ModelUtils;
+import org.openapitools.codegen.validation.*;
+
+import java.util.*;
+
+/**
+ * A validator which evaluates an OpenAPI 3.x specification document
+ */
+public class OpenApiEvaluator implements Validator&lt;OpenAPI&gt; {
+    private final RuleConfiguration ruleConfiguration;
+
+    /**
+     * Constructs a new instance of {@link OpenApiEvaluator} with applied rules.
+     *
+     * @param ruleConfiguration The set of rules to be applied to evaluation.
+     */
+<span class="fc" id="L26">    public OpenApiEvaluator(RuleConfiguration ruleConfiguration) {</span>
+<span class="fc" id="L27">        this.ruleConfiguration = ruleConfiguration;</span>
+<span class="fc" id="L28">    }</span>
+
+    /**
+     * Validates input, resulting in a instance of {@link ValidationResult} which provides details on all validations performed (success, error, warning).
+     *
+     * @param specification The {@link OpenAPI} object instance to be validated.
+     * @return A {@link ValidationResult} which details the success, error, and warning validation results.
+     */
+    @Override
+    public ValidationResult validate(OpenAPI specification) {
+<span class="fc" id="L38">        ValidationResult validationResult = new ValidationResult();</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (specification == null) return validationResult;</span>
+
+<span class="fc" id="L41">        OpenApiParameterValidations parameterValidations = new OpenApiParameterValidations(ruleConfiguration);</span>
+<span class="fc" id="L42">        OpenApiSecuritySchemeValidations securitySchemeValidations = new OpenApiSecuritySchemeValidations(ruleConfiguration);</span>
+<span class="fc" id="L43">        OpenApiSchemaValidations schemaValidations = new OpenApiSchemaValidations(ruleConfiguration);</span>
+<span class="fc" id="L44">        OpenApiOperationValidations operationValidations = new OpenApiOperationValidations(ruleConfiguration);</span>
+
+<span class="fc" id="L46">        addUnusedSchemaWarnings(specification, validationResult);</span>
+<span class="fc" id="L47">        validateSchemas(specification, schemaValidations, validationResult);</span>
+<span class="fc" id="L48">        addDefaultNotInEnumWarnings(specification, validationResult);</span>
+
+<span class="fc" id="L50">        List&lt;Parameter&gt; parameters = new ArrayList&lt;&gt;(50);</span>
+<span class="fc" id="L51">        validateOperations(specification, operationValidations, parameters, validationResult);</span>
+<span class="fc" id="L52">        validateComponents(specification, securitySchemeValidations, parameters, validationResult);</span>
+<span class="fc" id="L53">        validateParameters(specification, parameterValidations, parameters, validationResult);</span>
+
+<span class="fc" id="L55">        addDuplicateTagWarning(specification.getTags(), validationResult);</span>
+
+<span class="fc" id="L57">        return validationResult;</span>
+    }
+
+    /**
+     * Adds a warning for each schema under /components/schemas that is never referenced.
+     */
+    private void addUnusedSchemaWarnings(OpenAPI specification, ValidationResult validationResult) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (ruleConfiguration.isEnableUnusedSchemasRecommendation()) {</span>
+<span class="fc" id="L65">            ValidationRule unusedSchema = ValidationRule.create(Severity.WARNING, &quot;Unused schema&quot;, &quot;A schema was determined to be unused.&quot;, s -&gt; ValidationRule.Pass.empty());</span>
+<span class="fc" id="L66">            ModelUtils.getUnusedSchemas(specification).forEach(schemaName -&gt; validationResult.addResult(Validated.invalid(unusedSchema, &quot;Unused model: &quot; + schemaName)));</span>
+        }
+<span class="fc" id="L68">    }</span>
+
+    /**
+     * Get list of all schemas under /components/schemas, including nested schemas defined inline and composed schema.
+     * The validators must be able to validate every schema defined in the OAS document.
+     */
+    private void validateSchemas(OpenAPI specification, OpenApiSchemaValidations schemaValidations,
+                                 ValidationResult validationResult) {
+<span class="fc" id="L76">        List&lt;Schema&gt; schemas = ModelUtils.getAllSchemas(specification);</span>
+<span class="fc" id="L77">        schemas.forEach(schema -&gt; {</span>
+<span class="fc" id="L78">            SchemaWrapper wrapper = new SchemaWrapper(specification, schema);</span>
+<span class="fc" id="L79">            validationResult.consume(schemaValidations.validate(wrapper));</span>
+<span class="fc" id="L80">        });</span>
+<span class="fc" id="L81">    }</span>
+
+    /**
+     * Per-occurrence check: default value not in enum.
+     * Uses getAllSchemasInDocument to also cover inline schemas in path operations.
+     */
+    private void addDefaultNotInEnumWarnings(OpenAPI specification, ValidationResult validationResult) {
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (!ruleConfiguration.isEnableRecommendations()</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                || !ruleConfiguration.isEnableDefaultNotInEnumRecommendation()) {</span>
+<span class="fc" id="L90">            return;</span>
+        }
+<span class="fc" id="L92">        ValidationRule defaultNotInEnumRule = ValidationRule.create(Severity.WARNING,</span>
+                &quot;Schema has default value not in enum&quot;,
+                &quot;While technically valid, a default outside the enum may cause &quot;
+                        + &quot;generators to emit incorrect default values.&quot;,
+<span class="fc" id="L96">                s -&gt; ValidationRule.Pass.empty());</span>
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (Schema schema : ModelUtils.getAllSchemasInDocument(specification)) {</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (hasDefaultNotInEnum(schema)) {</span>
+<span class="fc" id="L99">                validationResult.addResult(Validated.invalid(defaultNotInEnumRule,</span>
+<span class="fc" id="L100">                        String.format(Locale.ROOT,</span>
+                                &quot;Schema has default value '%s' not in enum %s&quot;,
+<span class="fc" id="L102">                                schema.getDefault(), schema.getEnum())));</span>
+            }
+<span class="fc" id="L104">        }</span>
+<span class="fc" id="L105">    }</span>
+
+    private static boolean hasDefaultNotInEnum(Schema schema) {
+<span class="fc" id="L108">        List&lt;?&gt; enumList = schema.getEnum();</span>
+<span class="fc" id="L109">        Object defaultValue = schema.getDefault();</span>
+<span class="fc bfc" id="L110" title="All 6 branches covered.">        return enumList != null &amp;&amp; !enumList.isEmpty()</span>
+                &amp;&amp; defaultValue != null
+<span class="fc bfc" id="L112" title="All 2 branches covered.">                &amp;&amp; !enumList.contains(defaultValue);</span>
+    }
+
+    /**
+     * Validates every operation and collects the parameters declared on path items and operations.
+     */
+    private void validateOperations(OpenAPI specification, OpenApiOperationValidations operationValidations,
+                                    List&lt;Parameter&gt; parameters, ValidationResult validationResult) {
+<span class="fc" id="L120">        Paths paths = specification.getPaths();</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        if (paths == null) {</span>
+<span class="fc" id="L122">            return;</span>
+        }
+<span class="fc" id="L124">        paths.forEach((key, pathItem) -&gt; {</span>
+            // parameters defined &quot;globally&quot;
+<span class="fc" id="L126">            List&lt;Parameter&gt; pathParameters = pathItem.getParameters();</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">            if (pathParameters != null) parameters.addAll(pathItem.getParameters());</span>
+
+<span class="fc" id="L129">            pathItem.readOperationsMap().forEach((httpMethod, op) -&gt; {</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                if (op == null) {</span>
+<span class="fc" id="L131">                    return;</span>
+                }
+                // parameters on each operation method
+<span class="fc bfc" id="L134" title="All 2 branches covered.">                if (op.getParameters() != null) {</span>
+<span class="fc" id="L135">                    parameters.addAll(op.getParameters());</span>
+                }
+
+<span class="fc" id="L138">                OperationWrapper wrapper = new OperationWrapper(specification, op, httpMethod);</span>
+<span class="fc" id="L139">                validationResult.consume(operationValidations.validate(wrapper));</span>
+<span class="fc" id="L140">            });</span>
+<span class="fc" id="L141">        });</span>
+<span class="fc" id="L142">    }</span>
+
+    /**
+     * Validates the security schemes and collects the parameters declared under /components.
+     */
+    private void validateComponents(OpenAPI specification, OpenApiSecuritySchemeValidations securitySchemeValidations,
+                                    List&lt;Parameter&gt; parameters, ValidationResult validationResult) {
+<span class="fc" id="L149">        Components components = specification.getComponents();</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (components == null) {</span>
+<span class="fc" id="L151">            return;</span>
+        }
+<span class="fc" id="L153">        Map&lt;String, SecurityScheme&gt; securitySchemes = components.getSecuritySchemes();</span>
+<span class="fc bfc" id="L154" title="All 4 branches covered.">        if (securitySchemes != null &amp;&amp; !securitySchemes.isEmpty()) {</span>
+<span class="fc" id="L155">            securitySchemes.values().forEach(securityScheme -&gt; {</span>
+<span class="fc" id="L156">                SecuritySchemeWrapper wrapper = new SecuritySchemeWrapper(specification, securityScheme);</span>
+<span class="fc" id="L157">                validationResult.consume(securitySchemeValidations.validate(wrapper));</span>
+<span class="fc" id="L158">            });</span>
+        }
+
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        if (components.getParameters() != null) {</span>
+<span class="fc" id="L162">            parameters.addAll(components.getParameters().values());</span>
+        }
+<span class="fc" id="L164">    }</span>
+
+    private static void validateParameters(OpenAPI specification, OpenApiParameterValidations parameterValidations,
+                                           List&lt;Parameter&gt; parameters, ValidationResult validationResult) {
+<span class="fc" id="L168">        parameters.forEach(parameter -&gt; {</span>
+<span class="fc" id="L169">            Parameter referenced = ModelUtils.getReferencedParameter(specification, parameter);</span>
+<span class="fc" id="L170">            ParameterWrapper wrapper = new ParameterWrapper(specification, referenced);</span>
+<span class="fc" id="L171">            validationResult.consume(parameterValidations.validate(wrapper));</span>
+<span class="fc" id="L172">        });</span>
+<span class="fc" id="L173">    }</span>
+
+    /**
+     * From https://github.com/OAI/OpenAPI-Specification/blob/master/versions/3.0.2.md#fixed-fields
+     * A list of tags used by the specification with additional metadata. The order of the tags can be used
+     * to reflect on their order by the parsing tools. Not all tags that are used by the Operation Object
+     * must be declared. The tags that are not declared MAY be organized randomly or based on the tools'
+     * logic. Each tag name in the list MUST be unique.
+     */
+    private static void addDuplicateTagWarning(List&lt;Tag&gt; tags, ValidationResult validationResult) {
+<span class="fc bfc" id="L183" title="All 4 branches covered.">        if (tags == null || tags.size() &lt;= 1) {</span>
+<span class="fc" id="L184">            return;</span>
+        }
+<span class="fc" id="L186">        Set&lt;String&gt; distinct = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L187">        Set&lt;String&gt; duplicated = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L188">        tags.forEach(tag -&gt; {</span>
+            // add returns false if it already exists…
+<span class="fc bfc" id="L190" title="All 2 branches covered.">            if (!distinct.add(tag.getName())) {</span>
+<span class="fc" id="L191">                duplicated.add(tag.getName());</span>
+            }
+<span class="fc" id="L193">        });</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        if (!duplicated.isEmpty()) {</span>
+<span class="fc" id="L195">            ValidationRule rule = ValidationRule.warn(&quot;Duplicate tags&quot;, &quot;The specification requires that tag names are unique.&quot;, s -&gt; ValidationRule.Fail.empty());</span>
+<span class="fc" id="L196">            validationResult.addResult(Validated.invalid(rule, &quot;Duplicated tag(s): &quot; + String.join(&quot;,&quot;, duplicated)));</span>
+        }
+<span class="fc" id="L198">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

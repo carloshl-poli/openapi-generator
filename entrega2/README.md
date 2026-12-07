@@ -5,6 +5,7 @@ realizada sobre o OpenAPI Generator v7.25.0.
 
 ## Documentos (Google Docs)
 
+- [Plano de Teste - Entrega 2](https://docs.google.com/document/d/13QwjhDqpTOLQtDfkIGn0VtTjagNs5IWzORhmHfIQaF8/edit)
 - [Plano de Teste de Sistema E2E: Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit)
 
 ## SonarQube: estado inicial
@@ -24,11 +25,17 @@ Classe sob teste: `org.openapitools.codegen.validations.oas.OpenApiEvaluator`. D
 - [OpenApiEvaluatorJUnitTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/validations/oas/OpenApiEvaluatorJUnitTest.java) (suíte da Entrega 1 ampliada): 31 casos, 29 PASS e 2 FAIL (bugs conhecidos #25232 e #25233)
 - [Oráculos, classes de equivalência, valores-limite e matriz](gabriel/planilha-oraculos-matriz-OpenApiEvaluator.xlsx)
 
-Cobertura JaCoCo da classe: 100% dos desvios (44/44). Escore de mutação (PIT): 100% (45/45).
+#### Cobertura e mutação
+
+- JaCoCo, 100% dos desvios (44/44): [relatório](gabriel/relatorios/jacoco/org.openapitools.codegen.validations.oas/OpenApiEvaluator.html) · [print](gabriel/prints/jacoco-gabriel.png)
+- PIT, 100% (45/45): [relatório](gabriel/relatorios/pit/index.html) · [print](gabriel/prints/pit-gabriel.png) · [mutantes.md](gabriel/mutantes.md)
+- PIT antes (suíte da Entrega 1), 86% (32/37): [relatório](gabriel/relatorios/pit-antes-entrega1/index.html) · [print](gabriel/prints/pit-antes-entrega1.png)
+- [Relatórios Surefire das três suítes](gabriel/relatorios/surefire/)
 
 #### SonarQube
 
 - [OpenApiEvaluator.java](../modules/openapi-generator/src/main/java/org/openapitools/codegen/validations/oas/OpenApiEvaluator.java) refatorada: 3 issues antes, 0 depois, sem mudança de comportamento.
+- [sonarqube.md](gabriel/sonarqube.md) · print depois: [issues](gabriel/prints/sonar-depois-gabriel.png), [resumo](gabriel/prints/sonar-depois-gabriel-resumo.png)
 
 #### Selenium (E2E)
 
@@ -37,4 +44,4 @@ Caso K2: busca avançada de tarefas do Kanboard (seção 5.2 do plano E2E).
 - [KanboardTest.java](gabriel/e2e-kanboard/src/test/java/br/ufrj/cos482/kanboard/KanboardTest.java) (método `k2AdvancedSearchFiltersByStatusAndAssignee`)
 - [fixtures-k2.py](gabriel/e2e-kanboard/fixtures-k2.py) · [pom.xml](gabriel/e2e-kanboard/pom.xml)
 
-Resultado: **Aprovado**.
+Resultado: **Aprovado** · [log](gabriel/e2e-kanboard/evidencias/execucao-k2.log) · [relatório Surefire](gabriel/e2e-kanboard/evidencias/TEST-br.ufrj.cos482.kanboard.KanboardTest.xml) · [print do passo 6](gabriel/e2e-kanboard/evidencias/k2-passo6-busca.png)

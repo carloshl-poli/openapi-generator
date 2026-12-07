@@ -1,0 +1,28 @@
+# Execução do caso K2 - 07/12/2026 14:04:31 -0300
+## python3 fixtures-k2.py
+Kanboard v1.2.58 pronto em http://localhost:8090; dados do K2 criados:
+  kanboard.url=http://localhost:8090
+  kanboard.user=admin
+  kanboard.password=admin
+  k2.project.id=1
+  k2.project.name=k2
+  k2.task.openMine=1
+  k2.task.openNobody=2
+  k2.task.closedMine=3
+  k2.task.otherProject=4
+
+## mvn -Dtest=KanboardTest#k2AdvancedSearchFiltersByStatusAndAssignee test
+[INFO] Running br.ufrj.cos482.kanboard.KanboardTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.669 s -- in br.ufrj.cos482.kanboard.KanboardTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  12.914 s
+
+## Ambiente
+Firefox: Mozilla Firefox 162.0
+geckodriver: geckodriver 0.37.1 ( 2026-12-04)
+openjdk version "25.0.5.1" 2026-11-17
+Apache Maven 3.9.12
+Python 3.14.4
+Docker version 29.10.1, build c48360f
+Kanboard: kanboard/kanboard:v1.2.58

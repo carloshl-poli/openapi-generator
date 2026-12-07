@@ -23,6 +23,6 @@ Este README reúne só o que o grupo fez. O README original do projeto está em 
 
 ## Onde fica cada coisa
 
-- `entrega1/` e `entrega2/`: documentos, planilhas e índices de cada entrega, com uma pasta por integrante.
+- `entrega1/` e `entrega2/`: planilhas, relatórios (JaCoCo, PIT, Surefire), prints e índices de cada entrega, com uma pasta por integrante.
 - `modules/openapi-generator/src/test/java/...`: as suítes de teste do grupo, junto dos testes do próprio projeto.
 - Google Docs: os textos (planos de teste, ISO/IEC 25010, relatórios), com os links nos READMEs de cada entrega.
