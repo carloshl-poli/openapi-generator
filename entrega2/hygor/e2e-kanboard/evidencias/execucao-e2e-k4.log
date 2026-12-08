@@ -1,0 +1,82 @@
+# Execução do caso K4 / O4 - 07/12/2026 22:59:52 -0300
+## python3 fixtures-k4.py
+Kanboard v1.2.58 pronto em http://localhost:8090; dados do K4 criados:
+  kanboard.url=http://localhost:8090
+  kanboard.user=admin
+  kanboard.password=admin
+  k4.config.project.id=1
+  k4.config.project.name=COS482-K4-Config
+  k4.config.column.done.id=4
+  k4.done.project.id=2
+  k4.done.project.name=COS482-K4-Done
+  k4.done.column.backlog.id=5
+  k4.done.column.done.id=8
+  k4.done.task.id=1
+  k4.done.task.title=K4 tarefa mover para Done
+  k4.control.project.id=3
+  k4.control.project.name=COS482-K4-Controle
+  k4.control.column.ready.id=10
+  k4.control.column.wip.id=11
+  k4.control.column.done.id=12
+  k4.control.task.id=2
+  k4.control.task.title=K4 tarefa controle WIP
+
+## ../../../mvnw -f pom.xml -Dbrowser=chrome -Dscreenshots.dir=evidencias test
+[INFO] Scanning for projects...
+[WARNING] This build will only read from the build cache, since the clean lifecycle is not part of the build invocation.
+[INFO] 
+[INFO] -------------------< br.ufrj.cos482:kanboard-e2e-k4 >-------------------
+[INFO] Building kanboard-e2e-k4 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ kanboard-e2e-k4 ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /Users/hygor.knust/.gemini/antigravity/scratch/cos482-openapi-generator/entrega2/hygor/e2e-kanboard/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ kanboard-e2e-k4 ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ kanboard-e2e-k4 ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /Users/hygor.knust/.gemini/antigravity/scratch/cos482-openapi-generator/entrega2/hygor/e2e-kanboard/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ kanboard-e2e-k4 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 6 source files with javac [debug release 17] to target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ kanboard-e2e-k4 ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.ufrj.cos482.kanboard.KanboardTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.34 s -- in br.ufrj.cos482.kanboard.KanboardTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.079 s
+[INFO] Finished at: 2026-12-07T22:59:52-03:00
+[INFO] ------------------------------------------------------------------------
+[INFO] 5 goals, 5 executed
+
+## Detalhamento por caso de teste (Surefire XML)
+- k4ConfigureAutomaticActionViaUi: PASS (3.887 s)
+- k4MovingTaskToDoneAutomaticallyClosesAndPersists: PASS (5.848 s)
+- k4MovingControlTaskToWorkInProgressKeepsTaskOpen: PASS (5.585 s)
+
+## Ambiente
+Chrome: Google Chrome 158.0.8127.108 (headless via Selenium Manager / ChromeDriver 158.0.8127.107)
+Selenium WebDriver: 4.37.0
+JUnit Jupiter: 5.10.2
+OpenJDK: 17.0.15 (Homebrew, macOS aarch64)
+Maven Wrapper: ../../../mvnw (maven-compiler-plugin 3.13.0, maven-surefire-plugin 3.2.5)
+Python: 3.12.7
+Docker: 29.8.2
+Kanboard: kanboard/kanboard:v1.2.58
