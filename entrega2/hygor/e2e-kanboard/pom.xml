@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- COS482 Entrega 2, item 4: teste de sistema E2E do Kanboard (caso K4 / O4, Hygor Knust) -->
+    <!-- COS482 Entrega 2, item 4: teste de sistema E2E do Kanboard (caso K5 / O5, Hygor Knust) -->
     <groupId>br.ufrj.cos482</groupId>
     <artifactId>kanboard-e2e-k4</artifactId>
     <version>1.0.0</version>

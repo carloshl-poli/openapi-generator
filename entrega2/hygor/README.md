@@ -6,6 +6,7 @@ Documentos do grupo (Google Docs):
 - [Plano de Testes Unitários](https://docs.google.com/document/d/12TpBhrRxffvnhHIDYkpwTcjdIscIndAjV_TxnBPwa4o/edit) (caso `U4`, seção 7.4)
 - [Plano de Testes de Integração](https://docs.google.com/document/d/1ieHIPaIk56Njqnr8YGgVIY2dhYIjm-jcy5ipvg6XQQw/edit) (seção `7.4`, `ExampleGeneratorIntegrationTest`)
 - [Plano de Teste de Sistema E2E: Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit) (caso `K5` / objetivo `O5`, seção 5.5)
+- [Especificação de Atributos de Qualidade — ISO/IEC 25010:2023](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit) (seções `4.2 Eficiência de desempenho` e `4.8 Flexibilidade`)
 
 ## Antes / depois
 
@@ -66,6 +67,7 @@ Documentos do grupo (Google Docs):
 
 ## 7. ISO/IEC 25010:2023 (item 3)
 
+- [Documento consolidado do grupo (Google Docs)](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit): especificação consolidada de atributos de qualidade do OpenAPI Generator (seções `4.2` e `4.8` e linhas correspondentes na seção `3`).
 - [**iso25010.md**](iso25010.md): especificação completa das características sob responsabilidade de Hygor para o OpenAPI Generator v7.25.0 (`java`/`okhttp-gson`, CLI e plugin Maven em Linux, runner 2 vCPUs / cota 1024 MiB / OpenJDK 17, `spec-ref` OAS 3.0.3 com 100 operações e 150 schemas):
   - **4.2 Eficiência de desempenho (`Alta`)**: Comportamento em relação ao tempo (`PTb-3-G` + `p95`), Utilização de recursos (`PRu-2-G` + pico em MiB) e Capacidade;
   - **4.8 Flexibilidade (`Média`)**: Adaptabilidade (`PAd-2-G`), Escalabilidade (`E(k)`), Instalabilidade (`PIn-1-G` + remoção limpa) e Substitutibilidade (`PRe-3-S`).
@@ -87,6 +89,7 @@ Documentos do grupo (Google Docs):
 - [Plano de Testes Unitários](https://docs.google.com/document/d/12TpBhrRxffvnhHIDYkpwTcjdIscIndAjV_TxnBPwa4o/edit): caso `U4`, seção 7.4 (`ExampleGenerator` — testes unitários, Mockito, JaCoCo, PIT e SonarQube).
 - [Plano de Testes de Integração](https://docs.google.com/document/d/1ieHIPaIk56Njqnr8YGgVIY2dhYIjm-jcy5ipvg6XQQw/edit): seção `7.4` (`ExampleGeneratorIntegrationTest` — estratégia Bottom-up, sem mocks, 11 cenários).
 - [Plano de Teste de Sistema E2E: Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit): caso `K5` / objetivo `O5` nas seções 2.1 e 3 e especificação completa na seção 5.5.
+- [Especificação de Atributos de Qualidade — ISO/IEC 25010:2023](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit): documento consolidado do grupo (seções `4.2 Eficiência de desempenho` e `4.8 Flexibilidade`, e seção `3`).
 
 ## Relatórios e como reproduzir
 

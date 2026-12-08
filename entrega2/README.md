@@ -9,6 +9,7 @@ realizada sobre o OpenAPI Generator v7.25.0.
 - [Plano de Testes Unitários](https://docs.google.com/document/d/12TpBhrRxffvnhHIDYkpwTcjdIscIndAjV_TxnBPwa4o/edit)
 - [Plano de Testes de Integração](https://docs.google.com/document/d/1ieHIPaIk56Njqnr8YGgVIY2dhYIjm-jcy5ipvg6XQQw/edit)
 - [Plano de Teste de Sistema E2E: Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit)
+- [Especificação de Atributos de Qualidade — ISO/IEC 25010:2023](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit)
 
 ## SonarQube: estado inicial
 
@@ -73,7 +74,7 @@ Classe sob teste: `org.openapitools.codegen.examples.ExampleGenerator`. Detalhes
 
 #### ISO/IEC 25010:2023
 
-- [iso25010.md](hygor/iso25010.md): **4.2 Eficiência de desempenho (`Alta`)** e **4.8 Flexibilidade (`Média`)**, com medidas ISO/IEC 25023, alvos numéricos e métodos de verificação.
+- [iso25010.md](hygor/iso25010.md) · [documento consolidado (Google Docs)](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit): **4.2 Eficiência de desempenho (`Alta`)** e **4.8 Flexibilidade (`Média`)**, com medidas ISO/IEC 25023, alvos numéricos e métodos de verificação.
 
 #### Selenium (E2E)
 
