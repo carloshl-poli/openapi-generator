@@ -11,6 +11,10 @@ realizada sobre o OpenAPI Generator v7.25.0.
 - [Plano de Teste de Sistema E2E — Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit)
 - [Análise dos Atributos de Qualidade — ISO/IEC 25010:2023](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit)
 
+## Relatório de integração
+
+- [Execução e resultados das quatro suítes de integração](relatorio-integracao.md). Complementação após o prazo.
+
 ## SonarQube: estado inicial
 
 - [Análise das classes antes das correções](sonarqube-linha-de-base/README.md) (print do "antes" do item 6 de cada integrante)
