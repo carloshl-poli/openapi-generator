@@ -19,6 +19,7 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.media.UUIDSchema;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -45,8 +46,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * ({@code generate(Map, List, Schema)}, {@code generate(Map, List, String)} and
  * {@code generateFromResponseSchema(String, Schema, Set)}).
  * <p>
- * Cases CT-EG-01..CT-EG-54 follow the oracle rules R01..R12 of the test plan
- * (spreadsheet {@code entrega1/hygor/planilha-oraculos-matriz-ExampleGenerator.xlsx}).
+ * Cases CT-EG-01..CT-EG-61 follow the oracle rules R01..R13 of the test plan
+ * (spreadsheet {@code entrega2/hygor/planilha-oraculos-matriz-ExampleGenerator.xlsx}).
+ * Cases CT-EG-55..CT-EG-61 were added in Entrega 2 to cover inline {@code oneOf} alternatives,
+ * 64-bit integer / float-precision numeric boundaries, repeated component references, and
+ * untyped schema fallback (killing surviving PITest mutants).
  * The main oracle for generated values is the OpenAPI 3.0.3 Schema Object definition
  * of {@code example} ("an example of an instance for this schema"): a generated example
  * must be a valid instance of the schema it was generated from.
@@ -309,6 +313,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25236 (F3): chaves do example objeto viram tipos de mídia
         @DisplayName("CT-EG-45: schema inline de objeto com example objeto mantém o tipo de mídia e o example declarado")
         void inlineObjectExample() {
             Schema<Object> response = new ObjectSchema()
@@ -439,6 +444,19 @@ public class ExampleGeneratorJUnitTest {
             assertTrue(value.isNumber(), type + " -> " + value);
             assertEquals(integral, value.isIntegralNumber(), type + " -> " + value);
         }
+
+        @Test
+        @DisplayName("CT-EG-59: number/float usa precisão simples (32 bits) e difere de number/double (64 bits)")
+        void floatPrecisionDiffersFromDouble() {
+            JsonNode floatValue = jsonExample(new NumberSchema().format("float"));
+            JsonNode doubleValue = jsonExample(new NumberSchema().format("double"));
+
+            assertAll("precisão de ponto flutuante por formato",
+                    () -> assertEquals(Float.toString((float) doubleValue.asDouble()), floatValue.asText(),
+                            "format: float deve arredondar o mesmo número para precisão simples (32 bits)"),
+                    () -> assertNotEquals(doubleValue.asDouble(), floatValue.asDouble(),
+                            "format: double deve preservar precisão além de 32 bits"));
+        }
     }
 
     // ------------------------------------------------- R07: numeric constraints
@@ -485,6 +503,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @ParameterizedTest(name = "CT-EG-24: {0} só com maximum negativo (-5) respeita o limite superior")
+        @Tag("bug-conhecido") // issue #25234 (F1): randomNumber viola maximum negativo quando sem minimum
         @MethodSource("negativeMaximumOnly")
         void negativeMaximumOnly(String type, Supplier<Schema<?>> property) {
             double value = jsonExample(property.get()).asDouble();
@@ -493,6 +512,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25234 (F1): exclusiveMinimum não é lido
         @DisplayName("CT-EG-25: integer com minimum 0 exclusivo gera valor > 0")
         void integerExclusiveMinimum() {
             IntegerSchema property = new IntegerSchema();
@@ -515,6 +535,34 @@ public class ExampleGeneratorJUnitTest {
             double value = jsonExample(property).asDouble();
 
             assertTrue(value >= 0 && value < 1, "value " + value);
+        }
+
+        @Test
+        @DisplayName("CT-EG-56: integer só com maximum positivo (50) gera valor positivo dentro do limite [1, 50]")
+        void integerPositiveMaximumGeneratesNonZeroWithinRange() {
+            int value = jsonExample(new IntegerSchema().maximum(BigDecimal.valueOf(50))).asInt();
+
+            assertTrue(value >= 1 && value <= 50,
+                    "valor deve estar em [1, 50] sem colapsar para 0, obtido: " + value);
+        }
+
+        @Test
+        @DisplayName("CT-EG-57: number sem limites gera valor positivo na faixa padrão (0.1, 10)")
+        void unboundedNumberUsesDefaultTenRange() {
+            double value = jsonExample(new NumberSchema()).asDouble();
+
+            assertTrue(value > 0.1 && value < 10.0,
+                    "número sem limites deve usar escala padrão (0, 10), obtido: " + value);
+        }
+
+        @Test
+        @DisplayName("CT-EG-58: integer/int64 com minimum acima de Integer.MAX_VALUE preserva valor de 64 bits")
+        void int64MinimumAboveMaxIntPreservesLongPrecision() {
+            long min = 3_000_000_000L;
+            long value = jsonExample(new IntegerSchema().format("int64").minimum(BigDecimal.valueOf(min))).asLong();
+
+            assertTrue(value >= min,
+                    "int64 deve preservar valores acima de Integer.MAX_VALUE, obtido: " + value);
         }
     }
 
@@ -542,6 +590,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25235 (F2): minItems ignorado na geração de arrays
         @DisplayName("CT-EG-29: minItems=3 sem maxItems gera ao menos 3 itens")
         void minItemsIsRespected() {
             ArraySchema property = new ArraySchema().items(new BooleanSchema());
@@ -716,6 +765,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25237 (F4): propriedade object sem properties retorna string "{}"
         @DisplayName("CT-EG-48: propriedade object sem propriedades gera um objeto JSON")
         void emptyInlineObjectIsJsonObject() {
             JsonNode value = propertyInModel("metadata", new ObjectSchema());
@@ -737,6 +787,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25237 (F4): modelo object sem properties retorna null
         @DisplayName("CT-EG-52: modelo de nível superior type: object sem propriedades gera um objeto JSON")
         void emptyTopLevelObjectModel() {
             List<Map<String, String>> out = generator(schemas(Map.entry("Anything", new ObjectSchema())))
@@ -773,6 +824,41 @@ public class ExampleGeneratorJUnitTest {
             JsonNode value = assertDoesNotThrow(() -> modelExample(schemas(Map.entry("Dog", dog)), "Dog"));
 
             assertTrue(value.get("barks").asBoolean());
+        }
+
+        @Test
+        @DisplayName("CT-EG-55: oneOf com alternativa inline (sem $ref) resolve a alternativa diretamente")
+        void oneOfWithInlineAlternative() {
+            ComposedSchema payload = new ComposedSchema();
+            payload.addOneOfItem(new StringSchema().example("inline-ok"));
+
+            JsonNode value = modelExample(schemas(Map.entry("Payload", payload)), "Payload");
+
+            assertEquals("inline-ok", value.asText(), "alternativa inline de oneOf deve ser resolvida");
+        }
+
+        @Test
+        @DisplayName("CT-EG-60: duas propriedades referenciando o mesmo componente reutilizam o exemplo resolvido")
+        void repeatedComponentReferenceReusesResolvedExample() {
+            Map<String, Schema> components = schemas(
+                    Map.entry("Address", new ObjectSchema().addProperty("city", new StringSchema().example("Rio"))),
+                    Map.entry("Order", new ObjectSchema()
+                            .addProperty("billingAddress", ref("Address"))
+                            .addProperty("shippingAddress", ref("Address"))));
+
+            JsonNode value = modelExample(components, "Order");
+
+            assertAll("reuso de componente referenciado duas vezes no mesmo modelo",
+                    () -> assertEquals("Rio", value.at("/billingAddress/city").asText(), "primeira referência"),
+                    () -> assertEquals("Rio", value.at("/shippingAddress/city").asText(), "segunda referência"));
+        }
+
+        @Test
+        @DisplayName("CT-EG-61: propriedade sem tipo (any type) gera string vazia e não literal de objeto")
+        void anyTypePropertyGeneratesEmptyString() {
+            JsonNode value = propertyInModel("content", new Schema<>());
+
+            assertEquals("", value.asText(), "schema sem tipo deve cair no fallback string vazia");
         }
     }
 

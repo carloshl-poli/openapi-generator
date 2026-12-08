@@ -1,0 +1,30 @@
+-------------------------------------------------------------------------------
+Test set: org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$Models
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.003 s <<< FAILURE! -- in org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$Models
+org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$Models.emptyTopLevelObjectModel -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: type: object model generated as NULL null ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$Models.emptyTopLevelObjectModel(ExampleGeneratorJUnitTest.java:797)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$Models.emptyInlineObjectIsJsonObject -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: type: object property generated as STRING "{}" ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$Models.emptyInlineObjectIsJsonObject(ExampleGeneratorJUnitTest.java:773)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

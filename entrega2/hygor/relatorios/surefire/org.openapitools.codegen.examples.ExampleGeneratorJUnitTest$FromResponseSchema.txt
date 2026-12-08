@@ -1,0 +1,17 @@
+-------------------------------------------------------------------------------
+Test set: org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$FromResponseSchema
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.002 s <<< FAILURE! -- in org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$FromResponseSchema
+org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$FromResponseSchema.inlineObjectExample -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: one example per produced media type: [{contentType=name, example="Rex", statusCode=200}, {contentType=id, example=1, statusCode=200}] ==> expected: <1> but was: <2>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at org.openapitools.codegen.examples.ExampleGeneratorJUnitTest$FromResponseSchema.inlineObjectExample(ExampleGeneratorJUnitTest.java:326)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
