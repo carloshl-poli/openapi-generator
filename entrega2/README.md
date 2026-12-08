@@ -77,7 +77,7 @@ Classe sob teste: `org.openapitools.codegen.examples.ExampleGenerator`. Detalhes
 
 #### Selenium (E2E)
 
-Caso K4 (objetivo O4): ações automáticas (`TaskCloseColumn`) do Kanboard v1.2.58 (seção 5.4 do plano E2E).
+Caso K5 / objetivo O5: ações automáticas (`TaskCloseColumn`) do Kanboard v1.2.58 (seção 5.5 do plano E2E; os nomes `fixtures-k4.py`, `execucao-e2e-k4.log` e os métodos `k4*` correspondem ao slot `K5 / O5` no plano).
 
 - [e2e-kanboard/README.md](hygor/e2e-kanboard/README.md) · [KanboardTest.java](hygor/e2e-kanboard/src/test/java/br/ufrj/cos482/kanboard/KanboardTest.java) (3 casos)
 - [fixtures-k4.py](hygor/e2e-kanboard/fixtures-k4.py) · [pom.xml](hygor/e2e-kanboard/pom.xml)

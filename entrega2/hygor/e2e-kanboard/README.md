@@ -1,8 +1,8 @@
-# Teste de Sistema E2E — Kanboard v1.2.58 (Caso K4 / Objetivo O4)
+# Teste de Sistema E2E — Kanboard v1.2.58 (Caso K5 / Objetivo O5)
 
 **Integrante:** Hygor Knust  
 **Disciplina:** COS482 — Qualidade de Software (Entrega 2, item 4)  
-**Funcionalidade sob teste:** Ações Automáticas (`\Kanboard\Action\TaskCloseColumn` no evento `task.move.column`) — fechar automaticamente uma tarefa ao movê-la para a coluna `Done`.  
+**Funcionalidade sob teste:** Ações Automáticas (`\Kanboard\Action\TaskCloseColumn` no evento `task.move.column`) — fechar automaticamente uma tarefa ao movê-la para a coluna `Done` (seção 5.5 do Plano E2E; os nomes de arquivos `fixtures-k4.py`, `execucao-e2e-k4.log` e os métodos Java `k4*` preservam o identificador original do código e correspondem ao slot `K5 / O5` no plano do grupo).  
 **Oráculo funcional:** [Documentação oficial de Automatic Actions — Kanboard v1](https://docs.kanboard.org/v1/user/automatic_actions/).
 
 ## Pré-requisitos
@@ -26,7 +26,7 @@
 A partir do diretório `entrega2/hygor/e2e-kanboard/`:
 
 ```bash
-# 1. Preparar instância limpa do Kanboard v1.2.58 e criar fixtures K4
+# 1. Preparar instância limpa do Kanboard v1.2.58 e criar fixtures do caso K5 / O5
 python3 fixtures-k4.py
 
 # 2. Executar a suíte E2E (Chrome headless por padrão; use -Dbrowser=firefox para Firefox)
@@ -45,9 +45,9 @@ Opções úteis:
 
 | Caso | Método JUnit | Cenário e Oráculo |
 |---|---|---|
-| K4-CT1 | `k4ConfigureAutomaticActionViaUi` | Configura pela UI a regra `Close a task` para `Move a task to another column` (`Column = Done`) e valida persistência após reload. |
-| K4-CT2 | `k4MovingTaskToDoneAutomaticallyClosesAndPersists` | Move `K4 tarefa mover para Done` (`Backlog` -> `Done`); valida desaparecimento do quadro aberto, status `closed` nos detalhes, persistência após reload e retorno na busca `status:closed`. |
-| K4-CT3 | `k4MovingControlTaskToWorkInProgressKeepsTaskOpen` | Move `K4 tarefa controle WIP` (`Ready` -> `Work in progress`, diferente de `Done`); valida permanência como `open` no quadro e detalhes após reload e ausência em `status:closed`. |
+| K5-CT1 | `k4ConfigureAutomaticActionViaUi` | Configura pela UI a regra `Close a task` para `Move a task to another column` (`Column = Done`) e valida persistência após reload. |
+| K5-CT2 | `k4MovingTaskToDoneAutomaticallyClosesAndPersists` | Move `K4 tarefa mover para Done` (`Backlog` -> `Done`); valida desaparecimento do quadro aberto, status `closed` nos detalhes, persistência após reload e retorno na busca `status:closed`. |
+| K5-CT3 | `k4MovingControlTaskToWorkInProgressKeepsTaskOpen` | Move `K4 tarefa controle WIP` (`Ready` -> `Work in progress`, diferente de `Done`); valida permanência como `open` no quadro e detalhes após reload e ausência em `status:closed`. |
 
 ## Evidências Coletadas
 
