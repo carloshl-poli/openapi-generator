@@ -1,0 +1,25 @@
+{
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 100,
+    "total": 1
+  },
+  "baseComponent": {
+    "key": "cos482-u1-depois",
+    "name": "openapi-generator (core library)",
+    "description": "Sonatype helps open source projects to set up Maven repositories on https://oss.sonatype.org/",
+    "qualifier": "TRK",
+    "tags": [],
+    "visibility": "public",
+    "isAiCodeFixEnabled": false
+  },
+  "components": [
+    {
+      "key": "cos482-u1-depois:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "name": "IgnoreLineParser.java",
+      "qualifier": "FIL",
+      "path": "src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "language": "java"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "component": {
+    "key": "cos482-u1-depois",
+    "name": "openapi-generator (core library)",
+    "description": "Sonatype helps open source projects to set up Maven repositories on https://oss.sonatype.org/",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "cognitive_complexity",
+        "value": "21",
+        "bestValue": false
+      },
+      {
+        "metric": "ncloc",
+        "value": "129"
+      },
+      {
+        "metric": "violations",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "sqale_index",
+        "value": "0",
+        "bestValue": true
+      }
+    ]
+  }
+}
