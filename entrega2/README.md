@@ -6,6 +6,8 @@ realizada sobre o OpenAPI Generator v7.25.0.
 ## Documentos (Google Docs)
 
 - [Plano de Teste - Entrega 2](https://docs.google.com/document/d/13QwjhDqpTOLQtDfkIGn0VtTjagNs5IWzORhmHfIQaF8/edit)
+- [Plano de Testes Unitários](https://docs.google.com/document/d/12TpBhrRxffvnhHIDYkpwTcjdIscIndAjV_TxnBPwa4o/edit)
+- [Plano de Testes de Integração](https://docs.google.com/document/d/1ieHIPaIk56Njqnr8YGgVIY2dhYIjm-jcy5ipvg6XQQw/edit)
 - [Plano de Teste de Sistema E2E: Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit)
 
 ## SonarQube: estado inicial
@@ -45,3 +47,39 @@ Caso K2: busca avançada de tarefas do Kanboard (seção 5.2 do plano E2E).
 - [fixtures-k2.py](gabriel/e2e-kanboard/fixtures-k2.py) · [pom.xml](gabriel/e2e-kanboard/pom.xml)
 
 Resultado: **Aprovado** · [log](gabriel/e2e-kanboard/evidencias/execucao-k2.log) · [relatório Surefire](gabriel/e2e-kanboard/evidencias/TEST-br.ufrj.cos482.kanboard.KanboardTest.xml) · [print do passo 6](gabriel/e2e-kanboard/evidencias/k2-passo6-busca.png)
+
+### Hygor
+
+Classe sob teste: `org.openapitools.codegen.examples.ExampleGenerator`. Detalhes, métricas antes/depois e comandos: [entrega2/hygor/README.md](hygor/README.md).
+
+#### Testes
+
+- [ExampleGeneratorMockitoTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/examples/ExampleGeneratorMockitoTest.java) (Mockito): 18 casos, 18 PASS
+- [ExampleGeneratorIntegrationTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/examples/ExampleGeneratorIntegrationTest.java) (integração, sem mocks): 11 cenários, 8 PASS e 3 FAIL (bugs conhecidos #25234, #25235 e #25237)
+- [ExampleGeneratorJUnitTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/examples/ExampleGeneratorJUnitTest.java) (suíte da Entrega 1 ampliada): 61 casos / 87 invocações, 55 PASS e 6 FAIL casos (80 PASS / 7 FAIL invocações — bugs conhecidos #25234–#25237)
+- [Oráculos, classes de equivalência, valores-limite e matriz](hygor/planilha-oraculos-matriz-ExampleGenerator.xlsx) (6 abas, 30 PCE, 12 AVL, 6 Tabela de Decisão, 90 casos)
+
+#### Cobertura e mutação
+
+- JaCoCo, 92,7% dos desvios (165/178), 98,5% linhas, 99,1% instruções, 100% métodos: [relatório](hygor/relatorios/jacoco/org.openapitools.codegen.examples/ExampleGenerator.html) · [print](hygor/prints/jacoco-hygor.png)
+- PIT, 96% (160/166; *Test Strength* 99%): [relatório](hygor/relatorios/pit/index.html) · [print](hygor/prints/pit-depois-hygor.png) · [mutantes.md](hygor/mutantes.md)
+- PIT antes (suíte da Entrega 1), 89% (138/155): [relatório](hygor/relatorios/pit-antes-entrega1/index.html) · [print](hygor/prints/pit-antes-hygor.png)
+- [Relatórios Surefire das três suítes](hygor/relatorios/surefire/)
+
+#### SonarQube
+
+- [ExampleGenerator.java](../modules/openapi-generator/src/main/java/org/openapitools/codegen/examples/ExampleGenerator.java) refatorada: 23 issues antes, 0 abertas depois (22 corrigidas + 1 `Accepted` Won't Fix em L64 `java:S1168`), CC cognitiva 159 → 105 (-34%), dívida 189 min → 0 min, sem mudança de comportamento.
+- [sonarqube.md](hygor/sonarqube.md) · print depois: [issues](hygor/prints/sonar-depois-hygor.png), [resumo](hygor/prints/sonar-depois-hygor-resumo.png)
+
+#### ISO/IEC 25010:2023
+
+- [iso25010.md](hygor/iso25010.md): **4.2 Eficiência de desempenho (`Alta`)** e **4.8 Flexibilidade (`Média`)**, com medidas ISO/IEC 25023, alvos numéricos e métodos de verificação.
+
+#### Selenium (E2E)
+
+Caso K4 (objetivo O4): ações automáticas (`TaskCloseColumn`) do Kanboard v1.2.58 (seção 5.4 do plano E2E).
+
+- [e2e-kanboard/README.md](hygor/e2e-kanboard/README.md) · [KanboardTest.java](hygor/e2e-kanboard/src/test/java/br/ufrj/cos482/kanboard/KanboardTest.java) (3 casos)
+- [fixtures-k4.py](hygor/e2e-kanboard/fixtures-k4.py) · [pom.xml](hygor/e2e-kanboard/pom.xml)
+
+Resultado: **Aprovado (3/3 PASS, 15,34 s)** · [log](hygor/e2e-kanboard/evidencias/execucao-e2e-k4.log) · [relatório Surefire](hygor/e2e-kanboard/evidencias/TEST-br.ufrj.cos482.kanboard.KanboardTest.xml) · prints: [01](hygor/e2e-kanboard/evidencias/01-acao-automatica-configurada.png), [02](hygor/e2e-kanboard/evidencias/02-board-antes-mover.png), [03](hygor/e2e-kanboard/evidencias/03-tarefa-fechada-apos-done.png), [04](hygor/e2e-kanboard/evidencias/04-tarefa-controle-aberta.png)
