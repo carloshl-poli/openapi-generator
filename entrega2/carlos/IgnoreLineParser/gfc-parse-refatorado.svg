@@ -1,0 +1,641 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1843 1004" width="1843" height="1004" role="img" aria-labelledby="title description" font-family="DejaVu Sans, sans-serif">
+  <title id="title">Grafo de fluxo de controle de IgnoreLineParser após a refatoração</title>
+  <desc id="description">Seis quadros mostram o fluxo de parse e de seus métodos auxiliares. Os nós D01 a D18 representam as decisões do JaCoCo. Nos conectores verdes, o controle passa entre métodos.</desc>
+  <rect width="1843" height="1004" fill="#f1f5f9" />
+  <text x="24" y="37" font-size="24" fill="#182b40" font-weight="bold">Grafo de fluxo de controle de IgnoreLineParser</text>
+  <text x="24" y="61" font-size="13" fill="#455b73" font-weight="normal">Versão refatorada · n é o comprimento da linha</text>
+  <text x="24" y="82" font-size="12" fill="#455b73" font-weight="normal">V = verdadeiro · F = falso · As outras saídas indicam os ramos de switch · Conectores verdes passam o controle entre métodos</text>
+  <rect x="24" y="100" width="489.14" height="425.64" rx="10" fill="#ffffff" stroke="#ced9e4" />
+  <text x="39" y="127" font-size="15" fill="#182b40" font-weight="bold">1. parse</text>
+  <line x1="38" y1="136" x2="499.14" y2="136" stroke="#e2e9f0" />
+  <g transform="translate(113.75 143)">
+    <g id="r1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4.32 365.32)">
+      <title>%3</title>
+      <g id="r1-START" class="node">
+        <title>START</title>
+        <ellipse fill="#e9edf5" stroke="#6d80a0" cx="111" cy="-343" rx="39.59" ry="18" />
+        <text text-anchor="middle" x="111" y="-340.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Entrada</text>
+      </g>
+      <g id="r1-P" class="node">
+        <title>P</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M175.5,-300C175.5,-300 46.5,-300 46.5,-300 40.5,-300 34.5,-294 34.5,-288 34.5,-288 34.5,-276 34.5,-276 34.5,-270 40.5,-264 46.5,-264 46.5,-264 175.5,-264 175.5,-264 181.5,-264 187.5,-270 187.5,-276 187.5,-276 187.5,-288 187.5,-288 187.5,-294 181.5,-300 175.5,-300" />
+        <text text-anchor="middle" x="111" y="-285.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Executar consumePrefix</text>
+        <text text-anchor="middle" x="111" y="-273.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Definir índice inicial</text>
+      </g>
+      <g id="r1-edge1" class="edge">
+        <title>START-&gt;P</title>
+        <path fill="none" stroke="#596b7f" d="M111,-324.93C111,-319.36 111,-313.05 111,-307.06" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="113.31,-306.83 111,-300.23 108.69,-306.83 113.31,-306.83" />
+      </g>
+      <g id="r1-D01" class="node">
+        <title>D01</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M147.5,-239C147.5,-239 74.5,-239 74.5,-239 68.5,-239 62.5,-233 62.5,-227 62.5,-227 62.5,-215 62.5,-215 62.5,-209 68.5,-203 74.5,-203 74.5,-203 147.5,-203 147.5,-203 153.5,-203 159.5,-209 159.5,-215 159.5,-215 159.5,-227 159.5,-227 159.5,-233 153.5,-239 147.5,-239" />
+        <text text-anchor="middle" x="111" y="-224.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D01 · linha 53</text>
+        <text text-anchor="middle" x="111" y="-212.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">index &lt; n?</text>
+      </g>
+      <g id="r1-edge2" class="edge">
+        <title>P-&gt;D01</title>
+        <path fill="none" stroke="#596b7f" d="M111,-263.93C111,-258.36 111,-252.05 111,-246.06" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="113.31,-245.83 111,-239.23 108.69,-245.83 113.31,-245.83" />
+      </g>
+      <g id="r1-NEXT" class="node">
+        <title>NEXT</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M136,-168C136,-168 12,-168 12,-168 6,-168 0,-162 0,-156 0,-156 0,-144 0,-144 0,-138 6,-132 12,-132 12,-132 136,-132 136,-132 142,-132 148,-138 148,-144 148,-144 148,-156 148,-156 148,-162 142,-168 136,-168" />
+        <text text-anchor="middle" x="74" y="-153.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Executar consumeNext</text>
+        <text text-anchor="middle" x="74" y="-141.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Atualizar index</text>
+      </g>
+      <g id="r1-edge3" class="edge">
+        <title>D01-&gt;NEXT</title>
+        <path fill="none" stroke="#3269a7" d="M90.83,-202.8C83.51,-196.55 77,-191 77,-191 77,-191 76.43,-183.4 75.79,-174.83" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="78.09,-174.6 75.29,-168.2 73.48,-174.95 78.09,-174.6" />
+        <text text-anchor="middle" x="80.5" y="-183" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r1-D02" class="node">
+        <title>D02</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M289,-168C289,-168 185,-168 185,-168 179,-168 173,-162 173,-156 173,-156 173,-144 173,-144 173,-138 179,-132 185,-132 185,-132 289,-132 289,-132 295,-132 301,-138 301,-144 301,-144 301,-156 301,-156 301,-162 295,-168 289,-168" />
+        <text text-anchor="middle" x="237" y="-153.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D02 · linha 56</text>
+        <text text-anchor="middle" x="237" y="-141.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Há texto no buffer?</text>
+      </g>
+      <g id="r1-edge4" class="edge">
+        <title>D01-&gt;D02</title>
+        <path fill="none" stroke="#596b7f" d="M142.15,-202.94C159.56,-193.41 181.39,-181.46 199.71,-171.42" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="201.1,-173.3 205.78,-168.1 198.88,-169.24 201.1,-173.3" />
+        <text text-anchor="middle" x="184.5" y="-183" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r1-edge5" class="edge">
+        <title>NEXT-&gt;D01</title>
+        <path fill="none" stroke="#596b7f" d="M100.44,-168.04C110.23,-174.35 119,-180 119,-180 119,-180 119,-191 119,-191 119,-191 118.4,-193.17 117.53,-196.32" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="115.27,-195.82 115.75,-202.8 119.73,-197.05 115.27,-195.82" />
+      </g>
+      <g id="r1-TEXT" class="node">
+        <title>TEXT</title>
+        <path fill="#f5f8fb" stroke="#b9cbda" d="M215,-97C215,-97 71,-97 71,-97 65,-97 59,-91 59,-85 59,-85 59,-73 59,-73 59,-67 65,-61 71,-61 71,-61 215,-61 215,-61 221,-61 227,-67 227,-73 227,-73 227,-85 227,-85 227,-91 221,-97 215,-97" />
+        <text text-anchor="middle" x="143" y="-76.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Adicionar TEXT após trim()</text>
+      </g>
+      <g id="r1-edge6" class="edge">
+        <title>D02-&gt;TEXT</title>
+        <path fill="none" stroke="#3269a7" d="M213.76,-131.94C201.11,-122.66 185.34,-111.08 171.9,-101.21" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="172.98,-99.14 166.29,-97.1 170.25,-102.87 172.98,-99.14" />
+        <text text-anchor="middle" x="198.5" y="-112" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r1-END" class="node">
+        <title>END</title>
+        <ellipse fill="#e9edf5" stroke="#6d80a0" cx="210" cy="-18" rx="78.16" ry="18" />
+        <text text-anchor="middle" x="210" y="-15.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Retornar as partes</text>
+      </g>
+      <g id="r1-edge7" class="edge">
+        <title>D02-&gt;END</title>
+        <path fill="none" stroke="#596b7f" d="M237.65,-131.97C238.24,-116.81 239,-97 239,-97 239,-97 239,-61 239,-61 239,-61 232.47,-51.54 225.6,-41.6" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="227.45,-40.2 221.8,-36.08 223.64,-42.83 227.45,-40.2" />
+        <text text-anchor="middle" x="242.5" y="-76.5" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r1-edge8" class="edge">
+        <title>TEXT-&gt;END</title>
+        <path fill="none" stroke="#596b7f" d="M162.38,-60.93C169.66,-54.52 178.04,-47.14 185.72,-40.38" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="187.47,-41.92 190.9,-35.82 184.42,-38.45 187.47,-41.92" />
+      </g>
+    </g>
+  </g>
+  <rect x="531.14" y="100" width="706.14" height="425.64" rx="10" fill="#ffffff" stroke="#ced9e4" />
+  <text x="546.14" y="127" font-size="15" fill="#182b40" font-weight="bold">2. consumePrefix</text>
+  <line x1="545.14" y1="136" x2="1223.28" y2="136" stroke="#e2e9f0" />
+  <g transform="translate(544.14 143)">
+    <g id="r2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4.32 324.32)">
+      <title>%3</title>
+      <g id="r2-D03" class="node">
+        <title>D03</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M85,-320C85,-320 12,-320 12,-320 6,-320 0,-314 0,-308 0,-308 0,-296 0,-296 0,-290 6,-284 12,-284 12,-284 85,-284 85,-284 91,-284 97,-290 97,-296 97,-296 97,-308 97,-308 97,-314 91,-320 85,-320" />
+        <text text-anchor="middle" x="48.5" y="-305.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D03 · linha 64</text>
+        <text text-anchor="middle" x="48.5" y="-293.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Linha vazia?</text>
+      </g>
+      <g id="r2-D04" class="node">
+        <title>D04</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M436,-249C436,-249 337,-249 337,-249 331,-249 325,-243 325,-237 325,-237 325,-225 325,-225 325,-219 331,-213 337,-213 337,-213 436,-213 436,-213 442,-213 448,-219 448,-225 448,-225 448,-237 448,-237 448,-243 442,-249 436,-249" />
+        <text text-anchor="middle" x="386.5" y="-234.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D04 · linha 69</text>
+        <text text-anchor="middle" x="386.5" y="-222.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Primeiro caractere</text>
+      </g>
+      <g id="r2-edge2" class="edge">
+        <title>D03-&gt;D04</title>
+        <path fill="none" stroke="#596b7f" d="M97.29,-291.04C155.35,-279.19 252.66,-259.32 318.19,-245.95" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="318.82,-248.17 324.82,-244.59 317.89,-243.65 318.82,-248.17" />
+        <text text-anchor="middle" x="242" y="-264" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r2-ZERO" class="node">
+        <title>ZERO</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M637,-36C637,-36 582,-36 582,-36 576,-36 570,-30 570,-24 570,-24 570,-12 570,-12 570,-6 576,0 582,0 582,0 637,0 637,0 643,0 649,-6 649,-12 649,-12 649,-24 649,-24 649,-30 643,-36 637,-36" />
+        <text text-anchor="middle" x="609.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar 0</text>
+      </g>
+      <g id="r2-edge1" class="edge">
+        <title>D03-&gt;ZERO</title>
+        <path fill="none" stroke="#3269a7" d="M43.31,-283.94C37.09,-263.51 27.5,-232 27.5,-232 27.5,-232 27.5,-232 27.5,-88 27.5,-88 107.5,-71 107.5,-71 107.5,-71 557.5,-36 557.5,-36 557.5,-36 559.74,-35.27 563.29,-34.11" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="564.27,-36.22 569.82,-31.97 562.83,-31.83 564.27,-36.22" />
+        <text text-anchor="middle" x="31" y="-157.5" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r2-edge7" class="edge">
+        <title>D04-&gt;ZERO</title>
+        <path fill="none" stroke="#596b7f" d="M448.16,-217.81C525.9,-202.44 649.5,-178 649.5,-178 649.5,-178 649.5,-142 649.5,-142 649.5,-142 622.5,-48 622.5,-48 622.5,-48 621.53,-45.83 620.12,-42.68" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="622.02,-41.28 617.21,-36.2 617.8,-43.17 622.02,-41.28" />
+        <text text-anchor="middle" x="658.5" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">outro</text>
+      </g>
+      <g id="r2-COMMENT" class="node">
+        <title>COMMENT</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M181,-178C181,-178 72,-178 72,-178 66,-178 60,-172 60,-166 60,-166 60,-154 60,-154 60,-148 66,-142 72,-142 72,-142 181,-142 181,-142 187,-142 193,-148 193,-154 193,-154 193,-166 193,-166 193,-172 187,-178 181,-178" />
+        <text text-anchor="middle" x="126.5" y="-163.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Adicionar COMMENT</text>
+        <text text-anchor="middle" x="126.5" y="-151.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar n</text>
+      </g>
+      <g id="r2-edge3" class="edge">
+        <title>D04-&gt;COMMENT</title>
+        <path fill="none" stroke="#596b7f" d="M324.88,-213.65C286.7,-203.51 237.51,-190.46 197.66,-179.89" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="197.82,-177.54 190.85,-178.08 196.63,-182 197.82,-177.54" />
+        <text text-anchor="middle" x="277" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">#</text>
+      </g>
+      <g id="r2-D05" class="node">
+        <title>D05</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M303,-178C303,-178 230,-178 230,-178 224,-178 218,-172 218,-166 218,-166 218,-154 218,-154 218,-148 224,-142 230,-142 230,-142 303,-142 303,-142 309,-142 315,-148 315,-154 315,-154 315,-166 315,-166 315,-172 309,-178 303,-178" />
+        <text text-anchor="middle" x="266.5" y="-163.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D05 · linha 76</text>
+        <text text-anchor="middle" x="266.5" y="-151.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">n = 1?</text>
+      </g>
+      <g id="r2-edge4" class="edge">
+        <title>D04-&gt;D05</title>
+        <path fill="none" stroke="#596b7f" d="M356.84,-212.94C340.25,-203.41 319.47,-191.46 302.02,-181.42" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="303.11,-179.39 296.24,-178.1 300.81,-183.39 303.11,-179.39" />
+        <text text-anchor="middle" x="336.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">!</text>
+      </g>
+      <g id="r2-ROOT" class="node">
+        <title>ROOT</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M502.5,-178C502.5,-178 352.5,-178 352.5,-178 346.5,-178 340.5,-172 340.5,-166 340.5,-166 340.5,-154 340.5,-154 340.5,-148 346.5,-142 352.5,-142 352.5,-142 502.5,-142 502.5,-142 508.5,-142 514.5,-148 514.5,-154 514.5,-154 514.5,-166 514.5,-166 514.5,-172 508.5,-178 502.5,-178" />
+        <text text-anchor="middle" x="427.5" y="-163.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Adicionar ROOTED_MARKER</text>
+        <text text-anchor="middle" x="427.5" y="-151.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar 1</text>
+      </g>
+      <g id="r2-edge5" class="edge">
+        <title>D04-&gt;ROOT</title>
+        <path fill="none" stroke="#596b7f" d="M396.63,-212.94C401.82,-204.22 408.2,-193.47 413.82,-184.03" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="415.81,-185.19 417.2,-178.34 411.84,-182.83 415.81,-185.19" />
+        <text text-anchor="middle" x="410.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">/</text>
+      </g>
+      <g id="r2-D06" class="node">
+        <title>D06</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M625,-178C625,-178 552,-178 552,-178 546,-178 540,-172 540,-166 540,-166 540,-154 540,-154 540,-148 546,-142 552,-142 552,-142 625,-142 625,-142 631,-142 637,-148 637,-154 637,-154 637,-166 637,-166 637,-172 631,-178 625,-178" />
+        <text text-anchor="middle" x="588.5" y="-163.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D06 · linha 88</text>
+        <text text-anchor="middle" x="588.5" y="-151.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">n &gt; 1?</text>
+      </g>
+      <g id="r2-edge6" class="edge">
+        <title>D04-&gt;D06</title>
+        <path fill="none" stroke="#596b7f" d="M436.43,-212.94C465.88,-202.88 503.19,-190.14 533.49,-179.79" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="534.34,-181.94 539.84,-177.62 532.85,-177.57 534.34,-181.94" />
+        <text text-anchor="middle" x="501.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">\</text>
+      </g>
+      <g id="r2-ERR" class="node">
+        <title>ERR</title>
+        <path fill="#fff1ee" stroke="#b95b4e" d="M246.5,-107C246.5,-107 132.5,-107 132.5,-107 126.5,-107 120.5,-101 120.5,-95 120.5,-95 120.5,-83 120.5,-83 120.5,-77 126.5,-71 132.5,-71 132.5,-71 246.5,-71 246.5,-71 252.5,-71 258.5,-77 258.5,-83 258.5,-83 258.5,-95 258.5,-95 258.5,-101 252.5,-107 246.5,-107" />
+        <text text-anchor="middle" x="189.5" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#812f23">ParserException</text>
+        <text text-anchor="middle" x="189.5" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#812f23">Negação sem padrão</text>
+      </g>
+      <g id="r2-edge8" class="edge">
+        <title>D05-&gt;ERR</title>
+        <path fill="none" stroke="#3269a7" d="M247.47,-141.94C237.29,-132.82 224.64,-121.49 213.76,-111.74" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="215.04,-109.78 208.58,-107.1 211.96,-113.22 215.04,-109.78" />
+        <text text-anchor="middle" x="237" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r2-NEG" class="node">
+        <title>NEG</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M391,-107C391,-107 296,-107 296,-107 290,-107 284,-101 284,-95 284,-95 284,-83 284,-83 284,-77 290,-71 296,-71 296,-71 391,-71 391,-71 397,-71 403,-77 403,-83 403,-83 403,-95 403,-95 403,-101 397,-107 391,-107" />
+        <text text-anchor="middle" x="343.5" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Adicionar NEGATE</text>
+        <text text-anchor="middle" x="343.5" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar 1</text>
+      </g>
+      <g id="r2-edge9" class="edge">
+        <title>D05-&gt;NEG</title>
+        <path fill="none" stroke="#596b7f" d="M285.53,-141.94C295.71,-132.82 308.36,-121.49 319.24,-111.74" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="321.04,-113.22 324.42,-107.1 317.96,-109.78 321.04,-113.22" />
+        <text text-anchor="middle" x="314" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r2-edge11" class="edge">
+        <title>D06-&gt;ZERO</title>
+        <path fill="none" stroke="#596b7f" d="M591.08,-141.83C594.79,-117.06 601.67,-71.19 605.89,-43.05" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="608.21,-43.18 606.9,-36.31 603.64,-42.49 608.21,-43.18" />
+        <text text-anchor="middle" x="604" y="-86.5" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r2-D07" class="node">
+        <title>D07</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M547,-107C547,-107 474,-107 474,-107 468,-107 462,-101 462,-95 462,-95 462,-83 462,-83 462,-77 468,-71 474,-71 474,-71 547,-71 547,-71 553,-71 559,-77 559,-83 559,-83 559,-95 559,-95 559,-101 553,-107 547,-107" />
+        <text text-anchor="middle" x="510.5" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D07 · linha 88</text>
+        <text text-anchor="middle" x="510.5" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Segundo é #?</text>
+      </g>
+      <g id="r2-edge10" class="edge">
+        <title>D06-&gt;D07</title>
+        <path fill="none" stroke="#3269a7" d="M569.22,-141.94C558.81,-132.74 545.86,-121.28 534.78,-111.48" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="536.3,-109.74 529.83,-107.1 533.24,-113.2 536.3,-109.74" />
+        <text text-anchor="middle" x="557" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r2-edge13" class="edge">
+        <title>D07-&gt;ZERO</title>
+        <path fill="none" stroke="#596b7f" d="M534.97,-70.94C548.42,-61.57 565.21,-49.87 579.45,-39.95" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="580.87,-41.77 584.97,-36.1 578.23,-37.98 580.87,-41.77" />
+        <text text-anchor="middle" x="569" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r2-HASH" class="node">
+        <title>HASH</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M533,-36C533,-36 472,-36 472,-36 466,-36 460,-30 460,-24 460,-24 460,-12 460,-12 460,-6 466,0 472,0 472,0 533,0 533,0 539,0 545,-6 545,-12 545,-12 545,-24 545,-24 545,-30 539,-36 533,-36" />
+        <text text-anchor="middle" x="502.5" y="-21.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Acumular #</text>
+        <text text-anchor="middle" x="502.5" y="-9.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar 2</text>
+      </g>
+      <g id="r2-edge12" class="edge">
+        <title>D07-&gt;HASH</title>
+        <path fill="none" stroke="#3269a7" d="M508.52,-70.94C507.55,-62.55 506.36,-52.28 505.29,-43.1" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="507.57,-42.63 504.51,-36.34 502.98,-43.16 507.57,-42.63" />
+        <text text-anchor="middle" x="510" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+    </g>
+  </g>
+  <rect x="1255.28" y="100" width="563.64" height="425.64" rx="10" fill="#ffffff" stroke="#ced9e4" />
+  <text x="1270.28" y="127" font-size="15" fill="#182b40" font-weight="bold">3. consumeNext</text>
+  <line x1="1269.28" y1="136" x2="1804.92" y2="136" stroke="#e2e9f0" />
+  <g transform="translate(1268.28 143)">
+    <g id="r3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4.32 304.32)">
+      <title>%3</title>
+      <g id="r3-D08" class="node">
+        <title>D08</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M329,-300C329,-300 206,-300 206,-300 200,-300 194,-294 194,-288 194,-288 194,-276 194,-276 194,-270 200,-264 206,-264 206,-264 329,-264 329,-264 335,-264 341,-270 341,-276 341,-276 341,-288 341,-288 341,-294 335,-300 329,-300" />
+        <text text-anchor="middle" x="267.5" y="-285.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D08 · linha 101</text>
+        <text text-anchor="middle" x="267.5" y="-273.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Há próximo caractere?</text>
+      </g>
+      <g id="r3-NEXT" class="node">
+        <title>NEXT</title>
+        <path fill="#f5f8fb" stroke="#b9cbda" d="M241,-229C241,-229 122,-229 122,-229 116,-229 110,-223 110,-217 110,-217 110,-205 110,-205 110,-199 116,-193 122,-193 122,-193 241,-193 241,-193 247,-193 253,-199 253,-205 253,-205 253,-217 253,-217 253,-223 247,-229 241,-229" />
+        <text text-anchor="middle" x="181.5" y="-208.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Ler próximo caractere</text>
+      </g>
+      <g id="r3-edge1" class="edge">
+        <title>D08-&gt;NEXT</title>
+        <path fill="none" stroke="#3269a7" d="M246.24,-263.94C234.77,-254.74 220.49,-243.28 208.27,-233.48" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="209.41,-231.43 202.81,-229.1 206.51,-235.03 209.41,-231.43" />
+        <text text-anchor="middle" x="234" y="-244" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r3-NONE" class="node">
+        <title>NONE</title>
+        <path fill="#f5f8fb" stroke="#b9cbda" d="M421,-229C421,-229 290,-229 290,-229 284,-229 278,-223 278,-217 278,-217 278,-205 278,-205 278,-199 284,-193 290,-193 290,-193 421,-193 421,-193 427,-193 433,-199 433,-205 433,-205 433,-217 433,-217 433,-223 427,-229 421,-229" />
+        <text text-anchor="middle" x="355.5" y="-208.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Usar NUL como próximo</text>
+      </g>
+      <g id="r3-edge2" class="edge">
+        <title>D08-&gt;NONE</title>
+        <path fill="none" stroke="#596b7f" d="M289.25,-263.94C301.1,-254.66 315.87,-243.08 328.45,-233.21" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="329.92,-234.99 333.69,-229.1 327.07,-231.35 329.92,-234.99" />
+        <text text-anchor="middle" x="320" y="-244" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r3-D09" class="node">
+        <title>D09</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M308.5,-168C308.5,-168 226.5,-168 226.5,-168 220.5,-168 214.5,-162 214.5,-156 214.5,-156 214.5,-144 214.5,-144 214.5,-138 220.5,-132 226.5,-132 226.5,-132 308.5,-132 308.5,-132 314.5,-132 320.5,-138 320.5,-144 320.5,-144 320.5,-156 320.5,-156 320.5,-162 314.5,-168 308.5,-168" />
+        <text text-anchor="middle" x="267.5" y="-153.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D09 · linha 103</text>
+        <text text-anchor="middle" x="267.5" y="-141.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Caractere atual</text>
+      </g>
+      <g id="r3-edge3" class="edge">
+        <title>NEXT-&gt;D09</title>
+        <path fill="none" stroke="#596b7f" d="M206.37,-192.93C216,-186.33 227.11,-178.71 237.2,-171.79" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="238.55,-173.67 242.68,-168.03 235.93,-169.86 238.55,-173.67" />
+      </g>
+      <g id="r3-edge4" class="edge">
+        <title>NONE-&gt;D09</title>
+        <path fill="none" stroke="#596b7f" d="M330.05,-192.93C320.2,-186.33 308.83,-178.71 298.51,-171.79" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="299.66,-169.78 292.9,-168.03 297.09,-173.62 299.66,-169.78" />
+      </g>
+      <g id="r3-STAR" class="node">
+        <title>STAR</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M105,-97C105,-97 12,-97 12,-97 6,-97 0,-91 0,-85 0,-85 0,-73 0,-73 0,-67 6,-61 12,-61 12,-61 105,-61 105,-61 111,-61 117,-67 117,-73 117,-73 117,-85 117,-85 117,-91 111,-97 105,-97" />
+        <text text-anchor="middle" x="58.5" y="-76.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">consumeWildcard</text>
+      </g>
+      <g id="r3-edge5" class="edge">
+        <title>D09-&gt;STAR</title>
+        <path fill="none" stroke="#596b7f" d="M215.84,-131.94C185.82,-122.03 147.9,-109.52 116.82,-99.25" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="117.28,-96.97 110.29,-97.1 115.84,-101.36 117.28,-96.97" />
+        <text text-anchor="middle" x="179.5" y="-112" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">*</text>
+      </g>
+      <g id="r3-SLASH" class="node">
+        <title>SLASH</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M229,-97C229,-97 154,-97 154,-97 148,-97 142,-91 142,-85 142,-85 142,-73 142,-73 142,-67 148,-61 154,-61 154,-61 229,-61 229,-61 235,-61 241,-67 241,-73 241,-73 241,-85 241,-85 241,-91 235,-97 229,-97" />
+        <text text-anchor="middle" x="191.5" y="-76.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">consumeSlash</text>
+      </g>
+      <g id="r3-edge6" class="edge">
+        <title>D09-&gt;SLASH</title>
+        <path fill="none" stroke="#596b7f" d="M248.71,-131.94C238.67,-122.82 226.18,-111.49 215.45,-101.74" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="216.77,-99.83 210.33,-97.1 213.67,-103.25 216.77,-99.83" />
+        <text text-anchor="middle" x="236.5" y="-112" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">/</text>
+      </g>
+      <g id="r3-ESC" class="node">
+        <title>ESC</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M363,-97C363,-97 278,-97 278,-97 272,-97 266,-91 266,-85 266,-85 266,-73 266,-73 266,-67 272,-61 278,-61 278,-61 363,-61 363,-61 369,-61 375,-67 375,-73 375,-73 375,-85 375,-85 375,-91 369,-97 363,-97" />
+        <text text-anchor="middle" x="320.5" y="-76.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">consumeEscape</text>
+      </g>
+      <g id="r3-edge7" class="edge">
+        <title>D09-&gt;ESC</title>
+        <path fill="none" stroke="#596b7f" d="M280.6,-131.94C287.37,-123.14 295.71,-112.27 303.02,-102.76" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="304.99,-103.98 307.18,-97.34 301.33,-101.17 304.99,-103.98" />
+        <text text-anchor="middle" x="298.5" y="-112" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">\</text>
+      </g>
+      <g id="r3-OTHER" class="node">
+        <title>OTHER</title>
+        <path fill="#f5f8fb" stroke="#b9cbda" d="M517,-97C517,-97 412,-97 412,-97 406,-97 400,-91 400,-85 400,-85 400,-73 400,-73 400,-67 406,-61 412,-61 412,-61 517,-61 517,-61 523,-61 529,-67 529,-73 529,-73 529,-85 529,-85 529,-91 523,-97 517,-97" />
+        <text text-anchor="middle" x="464.5" y="-82.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Acumular caractere</text>
+        <text text-anchor="middle" x="464.5" y="-70.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Índice + 1</text>
+      </g>
+      <g id="r3-edge8" class="edge">
+        <title>D09-&gt;OTHER</title>
+        <path fill="none" stroke="#596b7f" d="M316.2,-131.94C344.37,-122.07 379.93,-109.62 409.16,-99.38" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="410.22,-101.46 415.68,-97.1 408.69,-97.1 410.22,-101.46" />
+        <text text-anchor="middle" x="390.5" y="-112" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">outro</text>
+      </g>
+      <g id="r3-END" class="node">
+        <title>END</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M320,-36C320,-36 191,-36 191,-36 185,-36 179,-30 179,-24 179,-24 179,-12 179,-12 179,-6 185,0 191,0 191,0 320,0 320,0 326,0 332,-6 332,-12 332,-12 332,-24 332,-24 332,-30 326,-36 320,-36" />
+        <text text-anchor="middle" x="255.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar próximo índice</text>
+      </g>
+      <g id="r3-edge9" class="edge">
+        <title>STAR-&gt;END</title>
+        <path fill="none" stroke="#596b7f" d="M115.48,-60.93C139.47,-53.75 167.49,-45.36 192.13,-37.98" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="192.99,-40.13 198.65,-36.03 191.66,-35.71 192.99,-40.13" />
+      </g>
+      <g id="r3-edge10" class="edge">
+        <title>SLASH-&gt;END</title>
+        <path fill="none" stroke="#596b7f" d="M210.01,-60.93C216.85,-54.63 224.7,-47.4 231.92,-40.73" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="233.52,-42.4 236.81,-36.23 230.39,-39.01 233.52,-42.4" />
+      </g>
+      <g id="r3-edge11" class="edge">
+        <title>ESC-&gt;END</title>
+        <path fill="none" stroke="#596b7f" d="M301.7,-60.93C294.75,-54.63 286.79,-47.4 279.45,-40.73" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="280.92,-38.96 274.48,-36.23 277.82,-42.38 280.92,-38.96" />
+      </g>
+      <g id="r3-edge12" class="edge">
+        <title>OTHER-&gt;END</title>
+        <path fill="none" stroke="#596b7f" d="M404.05,-60.93C378.49,-53.72 348.62,-45.29 322.4,-37.89" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="322.79,-35.6 315.82,-36.03 321.54,-40.04 322.79,-35.6" />
+      </g>
+    </g>
+  </g>
+  <rect x="24" y="543.64" width="489.14" height="435.64" rx="10" fill="#ffffff" stroke="#ced9e4" />
+  <text x="39" y="570.64" font-size="15" fill="#182b40" font-weight="bold">4. consumeWildcard</text>
+  <line x1="38" y1="579.64" x2="499.14" y2="579.64" stroke="#e2e9f0" />
+  <g transform="translate(37.0 586.64)">
+    <g id="r4-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4.32 253.32)">
+      <title>%3</title>
+      <g id="r4-D10" class="node">
+        <title>D10</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M305,-249C305,-249 225,-249 225,-249 219,-249 213,-243 213,-237 213,-237 213,-225 213,-225 213,-219 219,-213 225,-213 225,-213 305,-213 305,-213 311,-213 317,-219 317,-225 317,-225 317,-237 317,-237 317,-243 311,-249 305,-249" />
+        <text text-anchor="middle" x="265" y="-234.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D10 · linha 121</text>
+        <text text-anchor="middle" x="265" y="-222.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Próximo é *?</text>
+      </g>
+      <g id="r4-D11" class="node">
+        <title>D11</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M241,-178C241,-178 139,-178 139,-178 133,-178 127,-172 127,-166 127,-166 127,-154 127,-154 127,-148 133,-142 139,-142 139,-142 241,-142 241,-142 247,-142 253,-148 253,-154 253,-154 253,-166 253,-166 253,-172 247,-178 241,-178" />
+        <text text-anchor="middle" x="190" y="-163.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D11 · linha 122</text>
+        <text text-anchor="middle" x="190" y="-151.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">index + 2 &lt; n − 1?</text>
+      </g>
+      <g id="r4-edge1" class="edge">
+        <title>D10-&gt;D11</title>
+        <path fill="none" stroke="#3269a7" d="M246.46,-212.94C236.54,-203.82 224.23,-192.49 213.63,-182.74" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="215.01,-180.87 208.59,-178.1 211.88,-184.27 215.01,-180.87" />
+        <text text-anchor="middle" x="235.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r4-D13" class="node">
+        <title>D13</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M394,-178C394,-178 290,-178 290,-178 284,-178 278,-172 278,-166 278,-166 278,-154 278,-154 278,-148 284,-142 290,-142 290,-142 394,-142 394,-142 400,-142 406,-148 406,-154 406,-154 406,-166 406,-166 406,-172 400,-178 394,-178" />
+        <text text-anchor="middle" x="342" y="-163.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D13 · linha 129</text>
+        <text text-anchor="middle" x="342" y="-151.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Há texto no buffer?</text>
+      </g>
+      <g id="r4-edge2" class="edge">
+        <title>D10-&gt;D13</title>
+        <path fill="none" stroke="#596b7f" d="M284.03,-212.94C294.21,-203.82 306.86,-192.49 317.74,-182.74" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="319.54,-184.22 322.92,-178.1 316.46,-180.78 319.54,-184.22" />
+        <text text-anchor="middle" x="312.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r4-D12" class="node">
+        <title>D12</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M140,-107C140,-107 60,-107 60,-107 54,-107 48,-101 48,-95 48,-95 48,-83 48,-83 48,-77 54,-71 60,-71 60,-71 140,-71 140,-71 146,-71 152,-77 152,-83 152,-83 152,-95 152,-95 152,-101 146,-107 140,-107" />
+        <text text-anchor="middle" x="100" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D12 · linha 122</text>
+        <text text-anchor="middle" x="100" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Terceiro é *?</text>
+      </g>
+      <g id="r4-edge3" class="edge">
+        <title>D11-&gt;D12</title>
+        <path fill="none" stroke="#3269a7" d="M167.75,-141.94C155.64,-132.66 140.54,-121.08 127.67,-111.21" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="128.95,-109.28 122.3,-107.1 126.14,-112.95 128.95,-109.28" />
+        <text text-anchor="middle" x="154.5" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r4-ALL" class="node">
+        <title>ALL</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M259,-36C259,-36 145,-36 145,-36 139,-36 133,-30 133,-24 133,-24 133,-12 133,-12 133,-6 139,0 145,0 145,0 259,0 259,0 265,0 271,-6 271,-12 271,-12 271,-24 271,-24 271,-30 265,-36 259,-36" />
+        <text text-anchor="middle" x="202" y="-21.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Adicionar MATCH_ALL</text>
+        <text text-anchor="middle" x="202" y="-9.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 2</text>
+      </g>
+      <g id="r4-edge4" class="edge">
+        <title>D11-&gt;ALL</title>
+        <path fill="none" stroke="#596b7f" d="M191.47,-141.83C193.59,-117.06 197.53,-71.19 199.94,-43.05" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="202.25,-43.08 200.52,-36.31 197.65,-42.69 202.25,-43.08" />
+        <text text-anchor="middle" x="201.5" y="-86.5" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r4-ERR" class="node">
+        <title>ERR</title>
+        <path fill="#fff1ee" stroke="#b95b4e" d="M96,-36C96,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 96,0 96,0 102,0 108,-6 108,-12 108,-12 108,-24 108,-24 108,-30 102,-36 96,-36" />
+        <text text-anchor="middle" x="54" y="-21.2" font-family="DejaVu Sans" font-size="11.00" fill="#812f23">ParserException</text>
+        <text text-anchor="middle" x="54" y="-9.2" font-family="DejaVu Sans" font-size="11.00" fill="#812f23">Três asteriscos</text>
+      </g>
+      <g id="r4-edge5" class="edge">
+        <title>D12-&gt;ERR</title>
+        <path fill="none" stroke="#3269a7" d="M88.63,-70.94C82.81,-62.22 75.65,-51.47 69.35,-42.03" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="71.14,-40.55 65.56,-36.34 67.3,-43.11 71.14,-40.55" />
+        <text text-anchor="middle" x="83.5" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r4-edge6" class="edge">
+        <title>D12-&gt;ALL</title>
+        <path fill="none" stroke="#596b7f" d="M125.21,-70.94C139.07,-61.57 156.37,-49.87 171.03,-39.95" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="172.55,-41.71 176.72,-36.1 169.96,-37.88 172.55,-41.71" />
+        <text text-anchor="middle" x="161.5" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r4-TEXT" class="node">
+        <title>TEXT</title>
+        <path fill="#f5f8fb" stroke="#b9cbda" d="M339,-107C339,-107 279,-107 279,-107 273,-107 267,-101 267,-95 267,-95 267,-83 267,-83 267,-77 273,-71 279,-71 279,-71 339,-71 339,-71 345,-71 351,-77 351,-83 351,-83 351,-95 351,-95 351,-101 345,-107 339,-107" />
+        <text text-anchor="middle" x="309" y="-86.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Emitir TEXT</text>
+      </g>
+      <g id="r4-edge7" class="edge">
+        <title>D13-&gt;TEXT</title>
+        <path fill="none" stroke="#3269a7" d="M333.84,-141.94C329.75,-133.38 324.72,-122.88 320.27,-113.56" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="322.22,-112.3 317.29,-107.34 318.06,-114.29 322.22,-112.3" />
+        <text text-anchor="middle" x="331.5" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r4-ANY" class="node">
+        <title>ANY</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M442.5,-36C442.5,-36 325.5,-36 325.5,-36 319.5,-36 313.5,-30 313.5,-24 313.5,-24 313.5,-12 313.5,-12 313.5,-6 319.5,0 325.5,0 325.5,0 442.5,0 442.5,0 448.5,0 454.5,-6 454.5,-12 454.5,-12 454.5,-24 454.5,-24 454.5,-30 448.5,-36 442.5,-36" />
+        <text text-anchor="middle" x="384" y="-21.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Adicionar MATCH_ANY</text>
+        <text text-anchor="middle" x="384" y="-9.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 1</text>
+      </g>
+      <g id="r4-edge8" class="edge">
+        <title>D13-&gt;ANY</title>
+        <path fill="none" stroke="#596b7f" d="M348.88,-141.97C355,-126.81 363,-107 363,-107 363,-107 372.04,-69.11 378.26,-43.05" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="380.57,-43.34 379.85,-36.39 376.07,-42.27 380.57,-43.34" />
+        <text text-anchor="middle" x="375.5" y="-86.5" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r4-edge9" class="edge">
+        <title>TEXT-&gt;ANY</title>
+        <path fill="none" stroke="#596b7f" d="M327.54,-70.94C337.46,-61.82 349.77,-50.49 360.37,-40.74" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="362.12,-42.27 365.41,-36.1 358.99,-38.87 362.12,-42.27" />
+      </g>
+    </g>
+  </g>
+  <rect x="531.14" y="543.64" width="706.14" height="435.64" rx="10" fill="#ffffff" stroke="#ced9e4" />
+  <text x="546.14" y="570.64" font-size="15" fill="#182b40" font-weight="bold">5. consumeEscape</text>
+  <line x1="545.14" y1="579.64" x2="1223.28" y2="579.64" stroke="#e2e9f0" />
+  <g transform="translate(667.14 586.64)">
+    <g id="r5-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4.32 182.32)">
+      <title>%3</title>
+      <g id="r5-D14" class="node">
+        <title>D14</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M151,-178C151,-178 50,-178 50,-178 44,-178 38,-172 38,-166 38,-166 38,-154 38,-154 38,-148 44,-142 50,-142 50,-142 151,-142 151,-142 157,-142 163,-148 163,-154 163,-154 163,-166 163,-166 163,-172 157,-178 151,-178" />
+        <text text-anchor="middle" x="100.5" y="-163.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D14 · linha 137</text>
+        <text text-anchor="middle" x="100.5" y="-151.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Próximo é espaço?</text>
+      </g>
+      <g id="r5-SPACE" class="node">
+        <title>SPACE</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M153,-107C153,-107 12,-107 12,-107 6,-107 0,-101 0,-95 0,-95 0,-83 0,-83 0,-77 6,-71 12,-71 12,-71 153,-71 153,-71 159,-71 165,-77 165,-83 165,-83 165,-95 165,-95 165,-101 159,-107 153,-107" />
+        <text text-anchor="middle" x="82.5" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Adicionar ESCAPED_SPACE</text>
+        <text text-anchor="middle" x="82.5" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 2</text>
+      </g>
+      <g id="r5-edge1" class="edge">
+        <title>D14-&gt;SPACE</title>
+        <path fill="none" stroke="#3269a7" d="M96.05,-141.94C93.84,-133.47 91.13,-123.08 88.72,-113.83" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="90.92,-113.14 87.02,-107.34 86.45,-114.31 90.92,-113.14" />
+        <text text-anchor="middle" x="97" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r5-D15" class="node">
+        <title>D15</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M282.5,-107C282.5,-107 202.5,-107 202.5,-107 196.5,-107 190.5,-101 190.5,-95 190.5,-95 190.5,-83 190.5,-83 190.5,-77 196.5,-71 202.5,-71 202.5,-71 282.5,-71 282.5,-71 288.5,-71 294.5,-77 294.5,-83 294.5,-83 294.5,-95 294.5,-95 294.5,-101 288.5,-107 282.5,-107" />
+        <text text-anchor="middle" x="242.5" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D15 · linha 141</text>
+        <text text-anchor="middle" x="242.5" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Próximo é !?</text>
+      </g>
+      <g id="r5-edge2" class="edge">
+        <title>D14-&gt;D15</title>
+        <path fill="none" stroke="#596b7f" d="M135.6,-141.94C155.48,-132.28 180.47,-120.14 201.28,-110.03" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="202.38,-112.06 207.31,-107.1 200.36,-107.91 202.38,-112.06" />
+        <text text-anchor="middle" x="184" y="-122" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r5-EXCL" class="node">
+        <title>EXCL</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M230.5,-36C230.5,-36 44.5,-36 44.5,-36 38.5,-36 32.5,-30 32.5,-24 32.5,-24 32.5,-12 32.5,-12 32.5,-6 38.5,0 44.5,0 44.5,0 230.5,0 230.5,0 236.5,0 242.5,-6 242.5,-12 242.5,-12 242.5,-24 242.5,-24 242.5,-30 236.5,-36 230.5,-36" />
+        <text text-anchor="middle" x="137.5" y="-21.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Adicionar ESCAPED_EXCLAMATION</text>
+        <text text-anchor="middle" x="137.5" y="-9.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 2</text>
+      </g>
+      <g id="r5-edge3" class="edge">
+        <title>D15-&gt;EXCL</title>
+        <path fill="none" stroke="#3269a7" d="M216.54,-70.94C202.28,-61.57 184.48,-49.87 169.38,-39.95" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="170.3,-37.79 163.52,-36.1 167.77,-41.65 170.3,-37.79" />
+        <text text-anchor="middle" x="200" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r5-APPEND" class="node">
+        <title>APPEND</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M413.5,-36C413.5,-36 279.5,-36 279.5,-36 273.5,-36 267.5,-30 267.5,-24 267.5,-24 267.5,-12 267.5,-12 267.5,-6 273.5,0 279.5,0 279.5,0 413.5,0 413.5,0 419.5,0 425.5,-6 425.5,-12 425.5,-12 425.5,-24 425.5,-24 425.5,-30 419.5,-36 413.5,-36" />
+        <text text-anchor="middle" x="346.5" y="-21.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Acumular barra invertida</text>
+        <text text-anchor="middle" x="346.5" y="-9.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 1</text>
+      </g>
+      <g id="r5-edge4" class="edge">
+        <title>D15-&gt;APPEND</title>
+        <path fill="none" stroke="#596b7f" d="M268.21,-70.94C282.33,-61.57 299.97,-49.87 314.93,-39.95" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="316.5,-41.67 320.73,-36.1 313.95,-37.82 316.5,-41.67" />
+        <text text-anchor="middle" x="305" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+    </g>
+  </g>
+  <rect x="1255.28" y="543.64" width="563.64" height="435.64" rx="10" fill="#ffffff" stroke="#ced9e4" />
+  <text x="1270.28" y="570.64" font-size="15" fill="#182b40" font-weight="bold">6. consumeSlash</text>
+  <line x1="1269.28" y1="579.64" x2="1804.92" y2="579.64" stroke="#e2e9f0" />
+  <g transform="translate(1320.53 586.64)">
+    <g id="r6-graph0" class="graph" transform="scale(1 1) rotate(0) translate(4.32 375.32)">
+      <title>%3</title>
+      <g id="r6-D16" class="node">
+        <title>D16</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M164.5,-371C164.5,-371 84.5,-371 84.5,-371 78.5,-371 72.5,-365 72.5,-359 72.5,-359 72.5,-347 72.5,-347 72.5,-341 78.5,-335 84.5,-335 84.5,-335 164.5,-335 164.5,-335 170.5,-335 176.5,-341 176.5,-347 176.5,-347 176.5,-359 176.5,-359 176.5,-365 170.5,-371 164.5,-371" />
+        <text text-anchor="middle" x="124.5" y="-356.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D16 · linha 150</text>
+        <text text-anchor="middle" x="124.5" y="-344.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">index = n − 1?</text>
+      </g>
+      <g id="r6-DIR" class="node">
+        <title>DIR</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M201,-300C201,-300 12,-300 12,-300 6,-300 0,-294 0,-288 0,-288 0,-276 0,-276 0,-270 6,-264 12,-264 12,-264 201,-264 201,-264 207,-264 213,-270 213,-276 213,-276 213,-288 213,-288 213,-294 207,-300 201,-300" />
+        <text text-anchor="middle" x="106.5" y="-285.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Emitir TEXT e DIRECTORY_MARKER</text>
+        <text text-anchor="middle" x="106.5" y="-273.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 1</text>
+      </g>
+      <g id="r6-edge1" class="edge">
+        <title>D16-&gt;DIR</title>
+        <path fill="none" stroke="#3269a7" d="M120.05,-334.94C117.84,-326.47 115.13,-316.08 112.72,-306.83" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="114.92,-306.14 111.02,-300.34 110.45,-307.31 114.92,-306.14" />
+        <text text-anchor="middle" x="121" y="-315" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r6-D17" class="node">
+        <title>D17</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M354.5,-300C354.5,-300 250.5,-300 250.5,-300 244.5,-300 238.5,-294 238.5,-288 238.5,-288 238.5,-276 238.5,-276 238.5,-270 244.5,-264 250.5,-264 250.5,-264 354.5,-264 354.5,-264 360.5,-264 366.5,-270 366.5,-276 366.5,-276 366.5,-288 366.5,-288 366.5,-294 360.5,-300 354.5,-300" />
+        <text text-anchor="middle" x="302.5" y="-285.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D17 · linha 156</text>
+        <text text-anchor="middle" x="302.5" y="-273.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Há texto no buffer?</text>
+      </g>
+      <g id="r6-edge2" class="edge">
+        <title>D16-&gt;D17</title>
+        <path fill="none" stroke="#596b7f" d="M168.5,-334.94C193.85,-325.12 225.82,-312.73 252.17,-302.51" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="253.07,-304.64 258.39,-300.1 251.4,-300.33 253.07,-304.64" />
+        <text text-anchor="middle" x="228" y="-315" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r6-TEXT" class="node">
+        <title>TEXT</title>
+        <path fill="#f5f8fb" stroke="#b9cbda" d="M269.5,-229C269.5,-229 209.5,-229 209.5,-229 203.5,-229 197.5,-223 197.5,-217 197.5,-217 197.5,-205 197.5,-205 197.5,-199 203.5,-193 209.5,-193 209.5,-193 269.5,-193 269.5,-193 275.5,-193 281.5,-199 281.5,-205 281.5,-205 281.5,-217 281.5,-217 281.5,-223 275.5,-229 269.5,-229" />
+        <text text-anchor="middle" x="239.5" y="-208.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Emitir TEXT</text>
+      </g>
+      <g id="r6-edge3" class="edge">
+        <title>D17-&gt;TEXT</title>
+        <path fill="none" stroke="#3269a7" d="M286.93,-263.94C278.74,-254.97 268.59,-243.86 259.79,-234.23" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="261.49,-232.66 255.33,-229.34 258.08,-235.77 261.49,-232.66" />
+        <text text-anchor="middle" x="279" y="-244" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r6-DELIM" class="node">
+        <title>DELIM</title>
+        <path fill="#f5f8fb" stroke="#b9cbda" d="M344.5,-168C344.5,-168 226.5,-168 226.5,-168 220.5,-168 214.5,-162 214.5,-156 214.5,-156 214.5,-144 214.5,-144 214.5,-138 220.5,-132 226.5,-132 226.5,-132 344.5,-132 344.5,-132 350.5,-132 356.5,-138 356.5,-144 356.5,-144 356.5,-156 356.5,-156 356.5,-162 350.5,-168 344.5,-168" />
+        <text text-anchor="middle" x="285.5" y="-147.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Adicionar PATH_DELIM</text>
+      </g>
+      <g id="r6-edge4" class="edge">
+        <title>D17-&gt;DELIM</title>
+        <path fill="none" stroke="#596b7f" d="M300.72,-263.61C298.1,-237.97 293.5,-193 293.5,-193 293.5,-193 291.83,-184.23 290.01,-174.7" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="292.26,-174.13 288.75,-168.08 287.72,-175 292.26,-174.13" />
+        <text text-anchor="middle" x="301" y="-208.5" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+      <g id="r6-edge5" class="edge">
+        <title>TEXT-&gt;DELIM</title>
+        <path fill="none" stroke="#596b7f" d="M252.81,-192.93C257.53,-186.87 262.93,-179.95 267.95,-173.51" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="269.83,-174.86 272.07,-168.23 266.19,-172.02 269.83,-174.86" />
+      </g>
+      <g id="r6-D18" class="node">
+        <title>D18</title>
+        <path fill="#e9f2ff" stroke="#4679b3" stroke-width="1.2" d="M325.5,-107C325.5,-107 245.5,-107 245.5,-107 239.5,-107 233.5,-101 233.5,-95 233.5,-95 233.5,-83 233.5,-83 233.5,-77 239.5,-71 245.5,-71 245.5,-71 325.5,-71 325.5,-71 331.5,-71 337.5,-77 337.5,-83 337.5,-83 337.5,-95 337.5,-95 337.5,-101 331.5,-107 325.5,-107" />
+        <text text-anchor="middle" x="285.5" y="-92.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">D18 · linha 160</text>
+        <text text-anchor="middle" x="285.5" y="-80.2" font-family="DejaVu Sans" font-size="11.00" fill="#182b40">Próximo é /?</text>
+      </g>
+      <g id="r6-edge6" class="edge">
+        <title>DELIM-&gt;D18</title>
+        <path fill="none" stroke="#596b7f" d="M285.5,-131.93C285.5,-126.36 285.5,-120.05 285.5,-114.06" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="287.81,-113.83 285.5,-107.23 283.19,-113.83 287.81,-113.83" />
+      </g>
+      <g id="r6-DOUBLE" class="node">
+        <title>DOUBLE</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M261.5,-36C261.5,-36 159.5,-36 159.5,-36 153.5,-36 147.5,-30 147.5,-24 147.5,-24 147.5,-12 147.5,-12 147.5,-6 153.5,0 159.5,0 159.5,0 261.5,0 261.5,0 267.5,0 273.5,-6 273.5,-12 273.5,-12 273.5,-24 273.5,-24 273.5,-30 267.5,-36 261.5,-36" />
+        <text text-anchor="middle" x="210.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 2</text>
+      </g>
+      <g id="r6-edge7" class="edge">
+        <title>D18-&gt;DOUBLE</title>
+        <path fill="none" stroke="#3269a7" d="M266.96,-70.94C257.04,-61.82 244.73,-50.49 234.13,-40.74" />
+        <polygon fill="#3269a7" stroke="#3269a7" points="235.51,-38.87 229.09,-36.1 232.38,-42.27 235.51,-38.87" />
+        <text text-anchor="middle" x="256" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#204d84">V</text>
+      </g>
+      <g id="r6-SINGLE" class="node">
+        <title>SINGLE</title>
+        <path fill="#e7f5f0" stroke="#438972" d="M412.5,-36C412.5,-36 310.5,-36 310.5,-36 304.5,-36 298.5,-30 298.5,-24 298.5,-24 298.5,-12 298.5,-12 298.5,-6 304.5,0 310.5,0 310.5,0 412.5,0 412.5,0 418.5,0 424.5,-6 424.5,-12 424.5,-12 424.5,-24 424.5,-24 424.5,-30 418.5,-36 412.5,-36" />
+        <text text-anchor="middle" x="361.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00" fill="#174a3c">Retornar index + 1</text>
+      </g>
+      <g id="r6-edge8" class="edge">
+        <title>D18-&gt;SINGLE</title>
+        <path fill="none" stroke="#596b7f" d="M304.29,-70.94C314.33,-61.82 326.82,-50.49 337.55,-40.74" />
+        <polygon fill="#596b7f" stroke="#596b7f" points="339.33,-42.25 342.67,-36.1 336.23,-38.83 339.33,-42.25" />
+        <text text-anchor="middle" x="332" y="-51" font-family="DejaVu Sans" font-size="10.00" fill="#34495d">F</text>
+      </g>
+    </g>
+  </g>
+</svg>

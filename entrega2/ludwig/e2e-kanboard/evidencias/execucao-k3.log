@@ -1,0 +1,127 @@
+# 07/12/2026 21:45 | Kanboard v1.2.58 (Docker) | Firefox 144.0 (selenium/standalone-firefox:4.37.0, headless) | openjdk version "27.0.1.1" 2026-11-17
+$ python3 fixtures-k3.py
+Kanboard v1.2.58 pronto em http://localhost:8090; dados do K3 criados:
+  kanboard.url=http://localhost:8090
+  kanboard.user=admin
+  kanboard.password=admin
+  k3.project.id=1
+  k3.project.name=k3
+  k3.column.wip.id=3
+  k3.column.wip.limit=3
+  k3.column.backlog.id=1
+  tarefa 1: K3 wip 1
+  tarefa 2: K3 wip 2
+  tarefa 3: K3 backlog 1
+  tarefa 4: K3 backlog 2
+  tarefa 5: K3 backlog 3
+  tarefa 6: K3 backlog 4
+$ mvn -f pom.xml "-Dtest=KanboardTest#k3ColumnTaskLimitHighlight" -Dselenium.remote.url=http://localhost:4444 test
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/home/ludwig/.m2/wrapper/dists/apache-maven-3.8.8-bin/67c30f74/apache-maven-3.8.8/lib/guava-25.1-android.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: Final field _cipher in class org.sonatype.plexus.components.sec.dispatcher.DefaultSecDispatcher has been mutated reflectively by class org.eclipse.sisu.bean.BeanPropertyField in unnamed module @c540f5a (file:/home/ludwig/.m2/wrapper/dists/apache-maven-3.8.8-bin/67c30f74/apache-maven-3.8.8/lib/org.eclipse.sisu.inject-0.3.5.jar)
+WARNING: Use --enable-final-field-mutation=ALL-UNNAMED to avoid a warning
+WARNING: Mutating final fields will be blocked in a future release unless final field mutation is enabled
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/home/ludwig/.m2/repository/com/gradle/develocity-maven-extension/2.4.1/develocity-maven-extension-2.4.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+[INFO] Scanning for projects...
+[WARNING] This build will only read from the build cache, since the clean lifecycle is not part of the build invocation.
+[INFO] 
+[INFO] -------------------< br.ufrj.cos482:kanboard-e2e-k3 >-------------------
+[INFO] Building kanboard-e2e-k3 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ kanboard-e2e-k3 ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/ludwig/Documentos/openapi-generator/entrega2/ludwig/e2e-kanboard/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ kanboard-e2e-k3 ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ kanboard-e2e-k3 ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /home/ludwig/Documentos/openapi-generator/entrega2/ludwig/e2e-kanboard/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ kanboard-e2e-k3 ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [debug release 21] to target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ kanboard-e2e-k3 ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running br.ufrj.cos482.kanboard.KanboardTest
+dez. 07, 2026 9:45:45 PM org.openqa.selenium.remote.tracing.opentelemetry.OpenTelemetryTracer createTracer
+INFO: Using OpenTelemetry for tracing
+passo 1 | Work in progress | n=2 [K3 wip 1, K3 wip 2] | contador=(2/3) | fundo=rgba(0, 0, 0, 0) | classe board-task-list-limit=false
+passo 1 | Backlog          | n=4 [K3 backlog 1, K3 backlog 2, K3 backlog 3, K3 backlog 4] | contador=(4) | fundo=rgba(0, 0, 0, 0) | classe board-task-list-limit=false
+passo 2 | Work in progress | n=3 [K3 wip 1, K3 wip 2, K3 wip 3] | contador=(3/3) | fundo=rgba(0, 0, 0, 0) | classe board-task-list-limit=false
+passo 3 | Work in progress | n=4 [K3 wip 1, K3 wip 2, K3 wip 3, K3 wip 4] | contador=(4/3) | fundo=rgb(223, 83, 83) | classe board-task-list-limit=true
+passo 4 | Work in progress | n=4 [K3 wip 1, K3 wip 2, K3 wip 3, K3 wip 4] | contador=(4/3) | fundo=rgb(223, 83, 83) | classe board-task-list-limit=true
+passo 4 | Backlog          | n=4 [K3 backlog 1, K3 backlog 2, K3 backlog 3, K3 backlog 4] | contador=(4) | fundo=rgba(0, 0, 0, 0) | classe board-task-list-limit=false
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.928 s <<< FAILURE! -- in br.ufrj.cos482.kanboard.KanboardTest
+[ERROR] br.ufrj.cos482.kanboard.KanboardTest.k3ColumnTaskLimitHighlight -- Time elapsed: 3.913 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+K3 (1 failure)
+	org.opentest4j.AssertionFailedError: passo 2 (V2, n = L): WIP deveria estar vermelha (limite atingido) ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:54)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2995)
+	at br.ufrj.cos482.kanboard.KanboardTest.k3ColumnTaskLimitHighlight(KanboardTest.java:143)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	Suppressed: org.opentest4j.AssertionFailedError: passo 2 (V2, n = L): WIP deveria estar vermelha (limite atingido) ==> expected: <true> but was: <false>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+		at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+		at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+		at br.ufrj.cos482.kanboard.KanboardTest.lambda$k3ColumnTaskLimitHighlight$8(KanboardTest.java:119)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1724)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 6 more
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   KanboardTest.k3ColumnTaskLimitHighlight:143 K3 (1 failure)
+	org.opentest4j.AssertionFailedError: passo 2 (V2, n = L): WIP deveria estar vermelha (limite atingido) ==> expected: <true> but was: <false>
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.965 s
+[INFO] Finished at: 2026-12-07T21:45:49-03:00
+[INFO] ------------------------------------------------------------------------
+[INFO] 5 goals, 5 executed
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project kanboard-e2e-k3: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /home/ludwig/Documentos/openapi-generator/entrega2/ludwig/e2e-kanboard/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

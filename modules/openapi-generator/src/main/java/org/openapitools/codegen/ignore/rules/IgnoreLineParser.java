@@ -36,7 +36,7 @@ public class IgnoreLineParser {
         ROOTED_MARKER("/"),
         COMMENT(null);
 
-        private String pattern;
+        private final String pattern;
 
         Token(String pattern) {
             this.pattern = pattern;
@@ -48,111 +48,120 @@ public class IgnoreLineParser {
     // see: https://github.com/git/git/blob/90f7b16b3adc78d4bbabbd426fb69aa78c714f71/Documentation/gitignore.txt
     static List<Part> parse(String text) throws ParserException {
         List<Part> parts = new ArrayList<>();
-        StringBuilder sb = new StringBuilder();
-        String current = null;
-        String next = null;
-
-        char[] characters = text.toCharArray();
-        for (int i = 0, totalLength = characters.length; i < totalLength; i++) {
-            char character = characters[i];
-            current = String.valueOf(character);
-            next = i < totalLength - 1 ? String.valueOf(characters[i + 1]) : null;
-
-            if (i == 0) {
-                if ("#".equals(current)) {
-                    //: A line starting with # serves as a comment.
-                    parts.add(new Part(Token.COMMENT, text));
-                    i = totalLength; // rather than early return
-                    continue;
-                } else if ("!".equals(current)) {
-                    if (i == totalLength - 1) {
-                        throw new ParserException("Negation with no negated pattern.");
-                    } else {
-                        parts.add(new Part(Token.NEGATE));
-                        continue;
-                    }
-                } else if ("\\".equals(current) && "#".equals(next)) {
-                    //: Put a backslash ("`\`") in front of the first hash for patterns
-                    //: that begin with a hash.
-                    // NOTE: Just push forward and drop the escape character. Falls through to TEXT token.
-                    current = next;
-                    next = null;
-                    i++;
-                }
-            }
-
-            if (Token.MATCH_ANY.pattern.equals(current)) {
-
-                if (Token.MATCH_ANY.pattern.equals(next)) {
-                    // peek ahead for invalid pattern. Slightly inefficient, but acceptable.
-                    if ((i + 2 < totalLength - 1) &&
-                            String.valueOf(characters[i + 2]).equals(Token.MATCH_ANY.pattern)) {
-                        // It doesn't matter where we are in the pattern, *** is invalid.
-                        throw new ParserException("The pattern *** is invalid.");
-                    }
-
-                    parts.add(new Part(Token.MATCH_ALL));
-                    i++;
-                    continue;
-                } else {
-
-                    if (sb.length() > 0) {
-                        // A MATCH_ANY may commonly follow a filename or some other character. Dump that to results before the MATCH_ANY.
-                        parts.add(new Part(Token.TEXT, sb.toString()));
-                        sb.delete(0, sb.length());
-                    }
-
-                    parts.add(new Part(Token.MATCH_ANY));
-                    continue;
-                }
-            }
-
-            if (i == 0 && Token.ROOTED_MARKER.pattern.equals(current)) {
-                parts.add(new Part(Token.ROOTED_MARKER));
-                continue;
-            }
-
-            if ("\\".equals(current) && " ".equals(next)) {
-                parts.add(new Part(Token.ESCAPED_SPACE));
-                i++;
-                continue;
-            } else if ("\\".equals(current) && "!".equals(next)) {
-                parts.add(new Part(Token.ESCAPED_EXCLAMATION));
-                i++;
-                continue;
-            }
-
-            if (Token.PATH_DELIM.pattern.equals(current)) {
-                if (i != totalLength - 1) {
-                    if (sb.length() > 0) {
-                        parts.add(new Part(Token.TEXT, sb.toString()));
-                        sb.delete(0, sb.length());
-                    }
-
-                    parts.add(new Part(Token.PATH_DELIM));
-                    if (Token.PATH_DELIM.pattern.equals(next)) {
-                        // ignore doubled path delims. NOTE: doesn't do full lookahead, so /// will result in //
-                        i++;
-                    }
-                    continue;
-                } else if (i == totalLength - 1) {
-                    parts.add(new Part(Token.TEXT, sb.toString()));
-                    sb.delete(0, sb.length());
-
-                    parts.add(new Part(Token.DIRECTORY_MARKER));
-                    continue;
-                }
-            }
-
-            sb.append(current);
+        StringBuilder pendingText = new StringBuilder();
+        int index = consumePrefix(text, pendingText, parts);
+        while (index < text.length()) {
+            index = consumeNext(text, index, pendingText, parts);
         }
-
-        if (sb.length() > 0) {
-            // NOTE: All spaces escaped spaces are a special token, ESCAPED_SPACE
+        if (pendingText.length() > 0) {
             //: Trailing spaces are ignored unless they are quoted with backslash ("`\`")
-            parts.add(new Part(Token.TEXT, sb.toString().trim()));
+            parts.add(new Part(Token.TEXT, pendingText.toString().trim()));
+        }
+        return parts;
+    }
+
+    private static int consumePrefix(String text, StringBuilder pendingText, List<Part> parts) throws ParserException {
+        if (text.isEmpty()) {
+            return 0;
         }
 
-        return parts;
+        int nextIndex = 0;
+        switch (text.charAt(0)) {
+            case '#':
+                //: A line starting with # serves as a comment.
+                parts.add(new Part(Token.COMMENT, text));
+                nextIndex = text.length();
+                break;
+            case '!':
+                if (text.length() == 1) {
+                    throw new ParserException("Negation with no negated pattern.");
+                }
+                parts.add(new Part(Token.NEGATE));
+                nextIndex = 1;
+                break;
+            case '/':
+                parts.add(new Part(Token.ROOTED_MARKER));
+                nextIndex = 1;
+                break;
+            case '\\':
+                //: A backslash before the first hash makes it part of the pattern.
+                if (text.length() > 1 && text.charAt(1) == '#') {
+                    pendingText.append('#');
+                    nextIndex = 2;
+                }
+                break;
+            default:
+                break;
+        }
+        return nextIndex;
+    }
+
+    private static int consumeNext(String text, int index, StringBuilder pendingText, List<Part> parts) throws ParserException {
+        char current = text.charAt(index);
+        char next = index < text.length() - 1 ? text.charAt(index + 1) : '\0';
+        int nextIndex;
+        switch (current) {
+            case '*':
+                nextIndex = consumeWildcard(text, index, next, pendingText, parts);
+                break;
+            case '/':
+                nextIndex = consumeSlash(text, index, next, pendingText, parts);
+                break;
+            case '\\':
+                nextIndex = consumeEscape(index, next, pendingText, parts);
+                break;
+            default:
+                pendingText.append(current);
+                nextIndex = index + 1;
+        }
+        return nextIndex;
+    }
+
+    private static int consumeWildcard(String text, int index, char next, StringBuilder pendingText, List<Part> parts) throws ParserException {
+        if (next == '*') {
+            if (index + 2 < text.length() - 1 && text.charAt(index + 2) == '*') {
+                throw new ParserException("The pattern *** is invalid.");
+            }
+            parts.add(new Part(Token.MATCH_ALL));
+            return index + 2;
+        }
+
+        if (pendingText.length() > 0) {
+            emitText(pendingText, parts);
+        }
+        parts.add(new Part(Token.MATCH_ANY));
+        return index + 1;
+    }
+
+    private static int consumeEscape(int index, char next, StringBuilder pendingText, List<Part> parts) {
+        if (next == ' ') {
+            parts.add(new Part(Token.ESCAPED_SPACE));
+            return index + 2;
+        }
+        if (next == '!') {
+            parts.add(new Part(Token.ESCAPED_EXCLAMATION));
+            return index + 2;
+        }
+        pendingText.append('\\');
+        return index + 1;
+    }
+
+    private static int consumeSlash(String text, int index, char next, StringBuilder pendingText, List<Part> parts) {
+        if (index == text.length() - 1) {
+            emitText(pendingText, parts);
+            parts.add(new Part(Token.DIRECTORY_MARKER));
+            return index + 1;
+        }
+
+        if (pendingText.length() > 0) {
+            emitText(pendingText, parts);
+        }
+        parts.add(new Part(Token.PATH_DELIM));
+        return index + (next == '/' ? 2 : 1);
+    }
+
+    private static void emitText(StringBuilder pendingText, List<Part> parts) {
+        parts.add(new Part(Token.TEXT, pendingText.toString()));
+        pendingText.setLength(0);
     }
 }

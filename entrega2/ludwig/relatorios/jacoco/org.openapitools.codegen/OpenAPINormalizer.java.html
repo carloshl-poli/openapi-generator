@@ -1,0 +1,2931 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OpenAPINormalizer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openapi-generator (core library)</a> &gt; <a href="index.source.html" class="el_package">org.openapitools.codegen</a> &gt; <span class="el_source">OpenAPINormalizer.java</span></div><h1>OpenAPINormalizer.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2018 OpenAPI-Generator Contributors (https://openapi-generator.tech)
+ * Copyright 2018 SmartBear Software
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.openapitools.codegen;
+
+import io.swagger.v3.oas.models.*;
+import io.swagger.v3.oas.models.callbacks.Callback;
+import io.swagger.v3.oas.models.headers.Header;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.*;
+import io.swagger.v3.oas.models.parameters.Parameter;
+import io.swagger.v3.oas.models.parameters.RequestBody;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.responses.ApiResponses;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import org.apache.commons.lang3.StringUtils;
+import org.openapitools.codegen.utils.EnumUtils;
+import org.openapitools.codegen.utils.ModelUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.lang.reflect.Constructor;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static org.openapitools.codegen.CodegenConstants.*;
+import static org.openapitools.codegen.utils.EnumUtils.ANY_OF;
+import static org.openapitools.codegen.utils.EnumUtils.ONE_OF;
+import static org.openapitools.codegen.utils.ModelUtils.isOneOfOfConsts;
+import static org.openapitools.codegen.utils.ModelUtils.simplifyOneOfAnyOfWithOnlyOneNonNullSubSchema;
+import static org.openapitools.codegen.utils.StringUtils.getUniqueString;
+
+public class OpenAPINormalizer {
+    protected OpenAPI openAPI;
+<span class="fc" id="L52">    private Map&lt;String, String&gt; inputRules = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L53">    private final Map&lt;String, Boolean&gt; rules = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L55">    private final TreeSet&lt;String&gt; anyTypeTreeSet = new TreeSet&lt;&gt;();</span>
+
+<span class="fc" id="L57">    protected static final Logger LOGGER = LoggerFactory.getLogger(OpenAPINormalizer.class);</span>
+    protected static final String APPLICATION_OCTET_STREAM = &quot;application/octet-stream&quot;;
+
+<span class="fc" id="L60">    Set&lt;String&gt; ruleNames = new TreeSet&lt;&gt;();</span>
+<span class="fc" id="L61">    Set&lt;String&gt; rulesDefaultToTrue = new TreeSet&lt;&gt;();</span>
+
+    // ============= a list of rules =============
+    // when set to true, all rules (true or false) are enabled
+    static final String ENABLE_ALL = &quot;ENABLE_ALL&quot;;
+    boolean enableAll;
+
+    // when set to true, all rules (true or false) are disabled
+    static final String DISABLE_ALL = &quot;DISABLE_ALL&quot;;
+    boolean disableAll;
+
+    // when defined, use the class name to instantiate the normalizer
+    static final String NORMALIZER_CLASS = &quot;NORMALIZER_CLASS&quot;;
+
+    // when set to true, $ref in allOf is treated as parent so that x-parent: true will be added
+    // to the schema in $ref (if x-parent is not present)
+    static final String REF_AS_PARENT_IN_ALLOF = &quot;REF_AS_PARENT_IN_ALLOF&quot;;
+
+    // when set to true, only keep the first tag in operation if there are more than one tag defined.
+    static final String KEEP_ONLY_FIRST_TAG_IN_OPERATION = &quot;KEEP_ONLY_FIRST_TAG_IN_OPERATION&quot;;
+
+    // when set to true, complex composed schemas (a mix of oneOf/anyOf/anyOf and properties) with
+    // oneOf/anyOf containing only `required` and no properties (these are properties inter-dependency rules)
+    // are removed as most generators cannot handle such case at the moment
+    static final String REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY = &quot;REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY&quot;;
+
+    // when set to true, oneOf is removed and is converted into mappings in a discriminator mapping
+    static final String REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING = &quot;REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING&quot;;
+
+
+    // when set to true, oneOf/anyOf with either string or enum string as sub schemas will be simplified
+    // to just string
+    static final String SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING = &quot;SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING&quot;;
+
+    // when set to true, oneOf/anyOf schema with only one sub-schema is simplified to just the sub-schema
+    // and if sub-schema contains &quot;null&quot;, remove it and set nullable to true instead
+    // and if sub-schema contains enum of &quot;null&quot;, remove it and set nullable to true instead
+    static final String SIMPLIFY_ONEOF_ANYOF = &quot;SIMPLIFY_ONEOF_ANYOF&quot;;
+
+    // when set to true, boolean enum will be converted to just boolean
+    static final String SIMPLIFY_BOOLEAN_ENUM = &quot;SIMPLIFY_BOOLEAN_ENUM&quot;;
+
+    // when set to true, oneOf/anyOf with enum sub-schemas containing single values will be converted to a single enum
+    static final String SIMPLIFY_ONEOF_ANYOF_ENUM = &quot;SIMPLIFY_ONEOF_ANYOF_ENUM&quot;;
+
+    // when set to a string value, tags in all operations will be reset to the string value provided
+    static final String SET_TAGS_FOR_ALL_OPERATIONS = &quot;SET_TAGS_FOR_ALL_OPERATIONS&quot;;
+    String setTagsForAllOperations;
+
+    // when set to true, tags in all operations will be set to operationId or &quot;default&quot; if operationId
+    // is empty
+    static final String SET_TAGS_TO_OPERATIONID = &quot;SET_TAGS_TO_OPERATIONID&quot;;
+    String setTagsToOperationId;
+
+    // when set to a string value, tags will be set to the value of the provided vendor extension
+    static final String SET_TAGS_TO_VENDOR_EXTENSION = &quot;SET_TAGS_TO_VENDOR_EXTENSION&quot;;
+    String setTagsToVendorExtension;
+
+    // when set to true, tags in all operations will be set to operationId or &quot;default&quot; if operationId
+    // is empty
+    static final String FIX_DUPLICATED_OPERATIONID = &quot;FIX_DUPLICATED_OPERATIONID&quot;;
+    String fixDuplicatedOperationId;
+<span class="fc" id="L123">    HashSet&lt;String&gt; operationIdSet = new HashSet&lt;&gt;();</span>
+
+    // when set to true, if a securityScheme is found with the specified name, it will be converted to bearerAuth
+    static final String SET_BEARER_AUTH_FOR_NAME = &quot;SET_BEARER_AUTH_FOR_NAME&quot;;
+    String bearerAuthSecuritySchemeName;
+
+    // when set to true, auto fix integer with maximum value 4294967295 (2^32-1) or long with 18446744073709551615 (2^64-1)
+    // by adding x-unsigned to the schema
+    static final String ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE = &quot;ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE&quot;;
+
+    // when set to true, refactor schema with allOf and properties in the same level to a schema with allOf only and
+    // the allOf contains a new schema containing the properties in the top level
+    static final String REFACTOR_ALLOF_WITH_PROPERTIES_ONLY = &quot;REFACTOR_ALLOF_WITH_PROPERTIES_ONLY&quot;;
+
+    // when set to true, remove the &quot;properties&quot; of a schema with type other than &quot;object&quot;
+    static final String REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT = &quot;REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT&quot;;
+
+    // when set to true, normalize OpenAPI 3.1 spec to make it work with the generator
+    static final String NORMALIZE_31SPEC = &quot;NORMALIZE_31SPEC&quot;;
+
+    // when set to true, remove x-internal: true from models, operations
+    static final String REMOVE_X_INTERNAL = &quot;REMOVE_X_INTERNAL&quot;;
+    boolean removeXInternal;
+
+    // when set (e.g. operationId:getPetById|addPet), filter out (or remove) everything else
+    static final String FILTER = &quot;FILTER&quot;;
+
+    // when set (e.g. type:http|oauth2), filter out (or remove) everything else
+    static final String SECURITY_SCHEMES_FILTER = &quot;SECURITY_SCHEMES_FILTER&quot;;
+
+    // when set (e.g. operationId:getPetById|addPet), filter out (or remove) everything else
+    static final String SET_CONTAINER_TO_NULLABLE = &quot;SET_CONTAINER_TO_NULLABLE&quot;;
+<span class="fc" id="L155">    HashSet&lt;String&gt; setContainerToNullable = new HashSet&lt;&gt;();</span>
+    boolean updateArrayToNullable;
+    boolean updateSetToNullable;
+    boolean updateMapToNullable;
+
+    // when set (e.g. operationId:getPetById|addPet), filter out (or remove) everything else
+    static final String SET_PRIMITIVE_TYPES_TO_NULLABLE = &quot;SET_PRIMITIVE_TYPES_TO_NULLABLE&quot;;
+<span class="fc" id="L162">    HashSet&lt;String&gt; setPrimitiveTypesToNullable = new HashSet&lt;&gt;();</span>
+    boolean updateStringToNullable;
+    boolean updateIntegerToNullable;
+    boolean updateNumberToNullable;
+    boolean updateBooleanToNullable;
+
+    // when set to true, sort model properties by name to ensure deterministic output
+    static final String SORT_MODEL_PROPERTIES = &quot;SORT_MODEL_PROPERTIES&quot;;
+
+    // when set to true, some more schema definitions are considered as `null` in 3.1 spec
+    static final String LOOSE_NULL_DEFINITIONS = &quot;LOOSE_NULL_DEFINITIONS&quot;;
+
+    // ============= end of rules =============
+
+    private static final String ONE_OF_ANY_OF_ENUM_SIMPLIFIED = &quot;Simplified {} with enum sub-schemas to single enum: {} since rule {} was enabled&quot;;
+
+    // JSON schema type names used by several rules
+    private static final String TYPE_STRING = &quot;string&quot;;
+    private static final String TYPE_NUMBER = &quot;number&quot;;
+    private static final String TYPE_INTEGER = &quot;integer&quot;;
+    private static final String TYPE_BOOLEAN = &quot;boolean&quot;;
+
+    /**
+     * Factory constructor for OpenAPINormalizer.
+     *
+     * Default can be overriden by setting the NORMALIZER_CLASS rule
+     */
+    public static OpenAPINormalizer createNormalizer(OpenAPI openAPI, Map&lt;String, String&gt; inputRules) {
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (inputRules.containsKey(NORMALIZER_CLASS)) {</span>
+<span class="fc" id="L191">            String className = inputRules.get(NORMALIZER_CLASS);</span>
+            Class&lt;?&gt; clazz;
+            try {
+<span class="fc" id="L194">                clazz = loadNormalizerClass(className);</span>
+<span class="fc" id="L195">            } catch (ClassNotFoundException e) {</span>
+<span class="fc" id="L196">                throw new RuntimeException(</span>
+                        &quot;Failed to load custom &quot; + NORMALIZER_CLASS + &quot; '&quot; + className + &quot;'. This class must be &quot;
+                                + &quot;visible on the generation runtime classpath (i.e. resolvable either by the &quot;
+                                + &quot;current thread's context classloader or by the classloader that loaded &quot;
+                                + &quot;openapi-generator itself). Ensure the class (and its dependencies) is on the &quot;
+                                + &quot;classpath used to launch the generator.&quot;, e);
+<span class="fc" id="L202">            }</span>
+            try {
+<span class="fc" id="L204">                Constructor&lt;?&gt; constructor = clazz.getConstructor(OpenAPI.class, Map.class);</span>
+<span class="fc" id="L205">                return (OpenAPINormalizer) constructor.newInstance(openAPI, inputRules);</span>
+<span class="fc" id="L206">            } catch (ReflectiveOperationException e) {</span>
+<span class="fc" id="L207">                throw new RuntimeException(</span>
+                        &quot;Failed to instantiate custom &quot; + NORMALIZER_CLASS + &quot; '&quot; + className + &quot;'. The class was &quot;
+                                + &quot;found but could not be constructed; it must declare a public constructor &quot;
+                                + &quot;accepting (OpenAPI, Map&lt;String, String&gt;) and that constructor must not throw.&quot;, e);
+            }
+        } else {
+<span class="fc" id="L213">            return new OpenAPINormalizer(openAPI, inputRules);</span>
+        }
+    }
+
+    /**
+     * Loads a custom normalizer class, preferring the current thread's context classloader (which
+     * frameworks such as Gradle's Worker API set to a classloader that includes any user-supplied
+     * classpath) and falling back to the classloader that defined {@link OpenAPINormalizer} itself
+     * (the original, pre-existing behavior) so that normalizers already visible on the default
+     * classpath keep working unchanged.
+     *
+     * @param className fully qualified name of the custom {@link OpenAPINormalizer} subclass
+     * @return the resolved {@link Class}
+     * @throws ClassNotFoundException if the class cannot be resolved via either classloader
+     */
+    private static Class&lt;?&gt; loadNormalizerClass(String className) throws ClassNotFoundException {
+<span class="fc" id="L229">        ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (contextClassLoader != null) {</span>
+            try {
+<span class="fc" id="L232">                return Class.forName(className, true, contextClassLoader);</span>
+<span class="fc" id="L233">            } catch (ClassNotFoundException ignored) {</span>
+                // fall through and try the defining classloader below
+            }
+        }
+<span class="fc" id="L237">        return Class.forName(className, true, OpenAPINormalizer.class.getClassLoader());</span>
+    }
+
+    /**
+     * Initializes OpenAPI Normalizer with a set of rules
+     *
+     * @param openAPI    OpenAPI
+     * @param inputRules a map of rules
+     */
+<span class="fc" id="L246">    public OpenAPINormalizer(OpenAPI openAPI, Map&lt;String, String&gt; inputRules) {</span>
+<span class="fc" id="L247">        this.openAPI = openAPI;</span>
+<span class="fc" id="L248">        this.inputRules = inputRules;</span>
+
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (Boolean.parseBoolean(inputRules.get(DISABLE_ALL))) {</span>
+<span class="fc" id="L251">            this.disableAll = true;</span>
+<span class="fc" id="L252">            return; // skip the rest</span>
+        }
+
+        // a set of ruleNames
+<span class="fc" id="L256">        ruleNames.add(NORMALIZER_CLASS);</span>
+<span class="fc" id="L257">        ruleNames.add(REF_AS_PARENT_IN_ALLOF);</span>
+<span class="fc" id="L258">        ruleNames.add(REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY);</span>
+<span class="fc" id="L259">        ruleNames.add(SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING);</span>
+<span class="fc" id="L260">        ruleNames.add(SIMPLIFY_ONEOF_ANYOF);</span>
+<span class="fc" id="L261">        ruleNames.add(SIMPLIFY_BOOLEAN_ENUM);</span>
+<span class="fc" id="L262">        ruleNames.add(KEEP_ONLY_FIRST_TAG_IN_OPERATION);</span>
+<span class="fc" id="L263">        ruleNames.add(SET_TAGS_FOR_ALL_OPERATIONS);</span>
+<span class="fc" id="L264">        ruleNames.add(SET_TAGS_TO_OPERATIONID);</span>
+<span class="fc" id="L265">        ruleNames.add(SET_TAGS_TO_VENDOR_EXTENSION);</span>
+<span class="fc" id="L266">        ruleNames.add(FIX_DUPLICATED_OPERATIONID);</span>
+<span class="fc" id="L267">        ruleNames.add(SET_BEARER_AUTH_FOR_NAME);</span>
+<span class="fc" id="L268">        ruleNames.add(ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE);</span>
+<span class="fc" id="L269">        ruleNames.add(REFACTOR_ALLOF_WITH_PROPERTIES_ONLY);</span>
+<span class="fc" id="L270">        ruleNames.add(NORMALIZE_31SPEC);</span>
+<span class="fc" id="L271">        ruleNames.add(REMOVE_X_INTERNAL);</span>
+<span class="fc" id="L272">        ruleNames.add(FILTER);</span>
+<span class="fc" id="L273">        ruleNames.add(SECURITY_SCHEMES_FILTER);</span>
+<span class="fc" id="L274">        ruleNames.add(SET_CONTAINER_TO_NULLABLE);</span>
+<span class="fc" id="L275">        ruleNames.add(SET_PRIMITIVE_TYPES_TO_NULLABLE);</span>
+<span class="fc" id="L276">        ruleNames.add(SIMPLIFY_ONEOF_ANYOF_ENUM);</span>
+<span class="fc" id="L277">        ruleNames.add(REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT);</span>
+<span class="fc" id="L278">        ruleNames.add(SORT_MODEL_PROPERTIES);</span>
+<span class="fc" id="L279">        ruleNames.add(LOOSE_NULL_DEFINITIONS);</span>
+<span class="fc" id="L280">        ruleNames.add(REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING);</span>
+
+        // rules that are default to true
+<span class="fc" id="L283">        rules.put(SIMPLIFY_ONEOF_ANYOF, true);</span>
+<span class="fc" id="L284">        rules.put(SIMPLIFY_BOOLEAN_ENUM, true);</span>
+<span class="fc" id="L285">        rules.put(SIMPLIFY_ONEOF_ANYOF_ENUM, true);</span>
+<span class="fc" id="L286">        rules.put(REFACTOR_ALLOF_WITH_PROPERTIES_ONLY, true);</span>
+
+<span class="fc" id="L288">        processRules(inputRules);</span>
+
+        // represent any type in tree set
+<span class="fc" id="L291">        anyTypeTreeSet.add(TYPE_STRING);</span>
+<span class="fc" id="L292">        anyTypeTreeSet.add(TYPE_NUMBER);</span>
+<span class="fc" id="L293">        anyTypeTreeSet.add(TYPE_INTEGER);</span>
+<span class="fc" id="L294">        anyTypeTreeSet.add(TYPE_BOOLEAN);</span>
+<span class="fc" id="L295">        anyTypeTreeSet.add(&quot;object&quot;);</span>
+<span class="fc" id="L296">        anyTypeTreeSet.add(&quot;array&quot;);</span>
+<span class="fc" id="L297">    }</span>
+
+    /**
+     * Get the rule.
+     *
+     * @param ruleName the name of the rule
+     * @return true if the rule is set
+     */
+    public boolean getRule(String ruleName) {
+<span class="fc bfc" id="L306" title="All 2 branches covered.">        if (!rules.containsKey(ruleName)) {</span>
+<span class="fc" id="L307">            return false;</span>
+        }
+<span class="fc" id="L309">        return rules.get(ruleName);</span>
+    }
+
+    /**
+     * Process the rules.
+     *
+     * @param inputRules a map of rules
+     */
+    public void processRules(Map&lt;String, String&gt; inputRules) {
+<span class="pc bpc" id="L318" title="1 of 2 branches missed.">        if (Boolean.TRUE.equals(rules.get(&quot;enableAll&quot;))) {</span>
+<span class="nc" id="L319">            enableAll = true;</span>
+        }
+
+        // loop through all the rules
+<span class="fc bfc" id="L323" title="All 2 branches covered.">        for (Map.Entry&lt;String, String&gt; rule : inputRules.entrySet()) {</span>
+<span class="fc" id="L324">            LOGGER.debug(&quot;processing rule {} =&gt; {}&quot;, rule.getKey(), rule.getValue());</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">            if (!ruleNames.contains(rule.getKey())) { // invalid rule name</span>
+<span class="fc" id="L326">                LOGGER.warn(&quot;Invalid openapi-normalizer rule name: {}&quot;, rule.getKey());</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">            } else if (enableAll) {</span>
+<span class="fc" id="L328">                rules.put(rule.getKey(), true); // set rule</span>
+            } else {
+<span class="fc" id="L330">                rules.put(rule.getKey(), Boolean.parseBoolean(rule.getValue()));</span>
+            }
+<span class="fc" id="L332">        }</span>
+
+        // non-boolean rule(s)
+<span class="fc" id="L335">        setTagsForAllOperations = inputRules.get(SET_TAGS_FOR_ALL_OPERATIONS);</span>
+<span class="fc" id="L336">        enableRuleIfDefined(SET_TAGS_FOR_ALL_OPERATIONS, setTagsForAllOperations);</span>
+
+<span class="fc" id="L338">        setTagsToVendorExtension = inputRules.get(SET_TAGS_TO_VENDOR_EXTENSION);</span>
+<span class="fc" id="L339">        enableRuleIfDefined(SET_TAGS_TO_VENDOR_EXTENSION, setTagsToVendorExtension);</span>
+
+        // actual parsing of the filters is delayed to allow customization of the Filter processing
+<span class="fc" id="L342">        enableRuleIfDefined(FILTER, inputRules.get(FILTER));</span>
+<span class="fc" id="L343">        enableRuleIfDefined(SECURITY_SCHEMES_FILTER, inputRules.get(SECURITY_SCHEMES_FILTER));</span>
+
+<span class="fc" id="L345">        processSetContainerToNullableRule(inputRules.get(SET_CONTAINER_TO_NULLABLE));</span>
+<span class="fc" id="L346">        processSetPrimitiveTypesToNullableRule(inputRules.get(SET_PRIMITIVE_TYPES_TO_NULLABLE));</span>
+
+<span class="fc" id="L348">        bearerAuthSecuritySchemeName = inputRules.get(SET_BEARER_AUTH_FOR_NAME);</span>
+<span class="fc" id="L349">        enableRuleIfDefined(SET_BEARER_AUTH_FOR_NAME, bearerAuthSecuritySchemeName);</span>
+
+        // update ModelUtils to allow loose null definitions if the normalizer rule LOOSE_NULL_DEFINITIONS is set
+<span class="fc bfc" id="L352" title="All 2 branches covered.">        if (Boolean.TRUE.equals(rules.get(LOOSE_NULL_DEFINITIONS))) {</span>
+<span class="fc" id="L353">            enableLooseNullDefinitions();</span>
+        }
+<span class="fc" id="L355">    }</span>
+
+    /**
+     * Enables a non-boolean rule when a value was provided for it.
+     *
+     * @param ruleName  the name of the rule
+     * @param ruleValue the value provided for the rule (may be null)
+     */
+    private void enableRuleIfDefined(String ruleName, String ruleValue) {
+<span class="fc bfc" id="L364" title="All 2 branches covered.">        if (ruleValue != null) {</span>
+<span class="fc" id="L365">            rules.put(ruleName, true);</span>
+        }
+<span class="fc" id="L367">    }</span>
+
+    /**
+     * Parses the value of SET_CONTAINER_TO_NULLABLE (e.g. `array|map`).
+     *
+     * @param ruleValue the value provided for the rule (may be null)
+     */
+    private void processSetContainerToNullableRule(String ruleValue) {
+<span class="fc bfc" id="L375" title="All 2 branches covered.">        if (ruleValue == null) {</span>
+<span class="fc" id="L376">            return;</span>
+        }
+
+<span class="fc" id="L379">        rules.put(SET_CONTAINER_TO_NULLABLE, true);</span>
+<span class="fc" id="L380">        setContainerToNullable = new HashSet&lt;&gt;(Arrays.asList(ruleValue.split(&quot;[|]&quot;)));</span>
+<span class="fc bfc" id="L381" title="All 2 branches covered.">        if (setContainerToNullable.contains(&quot;array&quot;)) {</span>
+<span class="fc" id="L382">            updateArrayToNullable = true;</span>
+        }
+<span class="fc bfc" id="L384" title="All 2 branches covered.">        if (setContainerToNullable.contains(&quot;set&quot;)) {</span>
+<span class="fc" id="L385">            updateSetToNullable = true;</span>
+        }
+<span class="fc bfc" id="L387" title="All 2 branches covered.">        if (setContainerToNullable.contains(&quot;map&quot;)) {</span>
+<span class="fc" id="L388">            updateMapToNullable = true;</span>
+        }
+<span class="fc bfc" id="L390" title="All 6 branches covered.">        if (!updateArrayToNullable &amp;&amp; !updateSetToNullable &amp;&amp; !updateMapToNullable) {</span>
+<span class="fc" id="L391">            LOGGER.error(&quot;SET_CONTAINER_TO_NULLABLE rule must be in the form of `array|set|map`, e.g. `set`, `array|map`: {}&quot;, ruleValue);</span>
+        }
+<span class="fc" id="L393">    }</span>
+
+    /**
+     * Parses the value of SET_PRIMITIVE_TYPES_TO_NULLABLE (e.g. `string|integer`).
+     *
+     * @param ruleValue the value provided for the rule (may be null)
+     */
+    private void processSetPrimitiveTypesToNullableRule(String ruleValue) {
+<span class="fc bfc" id="L401" title="All 2 branches covered.">        if (ruleValue == null) {</span>
+<span class="fc" id="L402">            return;</span>
+        }
+
+<span class="fc" id="L405">        rules.put(SET_PRIMITIVE_TYPES_TO_NULLABLE, true);</span>
+<span class="fc" id="L406">        setPrimitiveTypesToNullable = new HashSet&lt;&gt;(Arrays.asList(ruleValue.split(&quot;[|]&quot;)));</span>
+<span class="fc bfc" id="L407" title="All 2 branches covered.">        if (setPrimitiveTypesToNullable.contains(TYPE_STRING)) {</span>
+<span class="fc" id="L408">            updateStringToNullable = true;</span>
+        }
+<span class="fc bfc" id="L410" title="All 2 branches covered.">        if (setPrimitiveTypesToNullable.contains(TYPE_INTEGER)) {</span>
+<span class="fc" id="L411">            updateIntegerToNullable = true;</span>
+        }
+<span class="fc bfc" id="L413" title="All 2 branches covered.">        if (setPrimitiveTypesToNullable.contains(TYPE_NUMBER)) {</span>
+<span class="fc" id="L414">            updateNumberToNullable = true;</span>
+        }
+<span class="fc bfc" id="L416" title="All 2 branches covered.">        if (setPrimitiveTypesToNullable.contains(TYPE_BOOLEAN)) {</span>
+<span class="fc" id="L417">            updateBooleanToNullable = true;</span>
+        }
+<span class="fc bfc" id="L419" title="All 8 branches covered.">        if (!updateStringToNullable &amp;&amp; !updateIntegerToNullable &amp;&amp; !updateNumberToNullable &amp;&amp; !updateBooleanToNullable) {</span>
+<span class="fc" id="L420">            LOGGER.error(&quot;SET_PRIMITIVE_TYPES_TO_NULLABLE rule must be in the form of `string|integer|number|boolean`, e.g. `string`, `integer|number`: {}&quot;, ruleValue);</span>
+        }
+<span class="fc" id="L422">    }</span>
+
+    /**
+     * Turns on the loose null definitions in {@link ModelUtils}. That flag is global (static),
+     * so it is changed only here, in a static method.
+     */
+    private static void enableLooseNullDefinitions() {
+<span class="fc" id="L429">        ModelUtils.looseNullDefinitions = true;</span>
+<span class="fc" id="L430">    }</span>
+
+    /**
+     * Create the operations filter to process the FILTER normalizer.
+     * Override this to create a custom filter normalizer.
+     *
+     * @param openApi Contract used in the filtering (could be used for customization).
+     * @param input full input value
+     *
+     * @return an Filter containing the parsed filters.
+     */
+    protected Filter createFilter(OpenAPI openApi, String input) {
+<span class="fc" id="L442">        return new Filter(input);</span>
+    }
+
+    /**
+     * Create the security schemes filter to process the FILTER normalizer.
+     * Override this to create a custom filter normalizer.
+     *
+     * @param openApi Contract used in the filtering (could be used for customization).
+     * @param input full input value
+     *
+     * @return an SecuritySchemesFilter containing the parsed filters.
+     */
+    protected SecuritySchemesFilter createSecuritySchemesFilter(OpenAPI openApi, String input) {
+<span class="fc" id="L455">        return new SecuritySchemesFilter(input);</span>
+    }
+
+    /**
+     * Normalizes the OpenAPI input, which may not perfectly conform to
+     * the specification.
+     */
+    protected void normalize() {
+<span class="pc bpc" id="L463" title="1 of 6 branches missed.">        if (rules == null || rules.isEmpty() || disableAll) {</span>
+<span class="fc" id="L464">            return;</span>
+        }
+
+<span class="fc bfc" id="L467" title="All 2 branches covered.">        if (this.openAPI.getComponents() == null) {</span>
+<span class="fc" id="L468">            this.openAPI.setComponents(new Components());</span>
+        }
+
+<span class="fc bfc" id="L471" title="All 2 branches covered.">        if (this.openAPI.getComponents().getSchemas() == null) {</span>
+<span class="fc" id="L472">            this.openAPI.getComponents().setSchemas(new HashMap&lt;String, Schema&gt;());</span>
+        }
+
+<span class="fc" id="L475">        normalizeInfo();</span>
+<span class="fc" id="L476">        normalizePaths();</span>
+<span class="fc" id="L477">        normalizeComponentsSecuritySchemes();</span>
+<span class="fc" id="L478">        normalizeComponentsSchemas();</span>
+<span class="fc" id="L479">        normalizeComponentsResponses();</span>
+<span class="fc" id="L480">        normalizeComponentsHeaders();</span>
+<span class="fc" id="L481">    }</span>
+
+    /**
+     * Pre-populate info if it's not defined.
+     */
+    protected void normalizeInfo() {
+<span class="fc bfc" id="L487" title="All 2 branches covered.">        if (this.openAPI.getInfo() == null) {</span>
+<span class="fc" id="L488">            Info info = new Info();</span>
+<span class="fc" id="L489">            info.setTitle(&quot;OpenAPI&quot;);</span>
+<span class="fc" id="L490">            info.setVersion(&quot;0.0.1&quot;);</span>
+<span class="fc" id="L491">            info.setDescription(&quot;OpenAPI&quot;);</span>
+<span class="fc" id="L492">            this.openAPI.setInfo(info);</span>
+        }
+<span class="fc" id="L494">    }</span>
+
+    /**
+     * Normalizes inline models in Paths
+     */
+    protected void normalizePaths() {
+<span class="fc" id="L500">        Paths paths = openAPI.getPaths();</span>
+<span class="fc bfc" id="L501" title="All 2 branches covered.">        if (paths == null) {</span>
+<span class="fc" id="L502">            return;</span>
+        }
+
+<span class="fc" id="L505">        Filter filter = null;</span>
+<span class="fc bfc" id="L506" title="All 2 branches covered.">        if (Boolean.TRUE.equals(getRule(FILTER))) {</span>
+<span class="fc" id="L507">            String filters = inputRules.get(FILTER);</span>
+<span class="fc" id="L508">            filter = createFilter(this.openAPI, filters);</span>
+<span class="fc bfc" id="L509" title="All 2 branches covered.">            if (!filter.parse()) {</span>
+<span class="fc" id="L510">                filter = null;</span>
+            }
+        }
+
+<span class="fc bfc" id="L514" title="All 2 branches covered.">        for (Map.Entry&lt;String, PathItem&gt; pathsEntry : paths.entrySet()) {</span>
+<span class="fc" id="L515">            PathItem path = pathsEntry.getValue();</span>
+<span class="fc" id="L516">            List&lt;Operation&gt; operations = new ArrayList&lt;&gt;(path.readOperations());</span>
+
+<span class="fc" id="L518">            Map&lt;String, Function&lt;PathItem, Operation&gt;&gt; methodMap = Map.of(</span>
+                    &quot;get&quot;, PathItem::getGet,
+                    &quot;put&quot;, PathItem::getPut,
+                    &quot;head&quot;, PathItem::getHead,
+                    &quot;post&quot;, PathItem::getPost,
+                    &quot;delete&quot;, PathItem::getDelete,
+                    &quot;patch&quot;, PathItem::getPatch,
+                    &quot;options&quot;, PathItem::getOptions,
+                    &quot;trace&quot;, PathItem::getTrace
+            );
+
+<span class="pc bpc" id="L529" title="1 of 4 branches missed.">            if (filter != null &amp;&amp; filter.hasFilter()) {</span>
+                // Iterates over each HTTP method in methodMap, retrieves the corresponding Operations from the PathItem,
+                // and marks it as internal (`x-internal=true`) if the method/operationId/tag/path is not in the filters.
+<span class="fc" id="L532">                filter.apply(pathsEntry.getKey(), path, methodMap);</span>
+            }
+
+            // Include callback operation as well
+<span class="fc bfc" id="L536" title="All 2 branches covered.">            for (Operation operation : path.readOperations()) {</span>
+<span class="fc" id="L537">                Map&lt;String, Callback&gt; callbacks = operation.getCallbacks();</span>
+<span class="fc bfc" id="L538" title="All 2 branches covered.">                if (callbacks != null) {</span>
+<span class="fc" id="L539">                    operations.addAll(callbacks.values().stream()</span>
+<span class="fc" id="L540">                            .flatMap(callback -&gt; callback.values().stream())</span>
+<span class="fc" id="L541">                            .flatMap(pathItem -&gt; pathItem.readOperations().stream())</span>
+<span class="fc" id="L542">                            .collect(Collectors.toList()));</span>
+                }
+<span class="fc" id="L544">            }</span>
+
+            // normalize PathItem common parameters
+<span class="fc" id="L547">            normalizeParameters(path.getParameters());</span>
+
+<span class="fc bfc" id="L549" title="All 2 branches covered.">            for (Operation operation : operations) {</span>
+<span class="fc" id="L550">                normalizeOperation(operation);</span>
+<span class="fc" id="L551">                normalizeRequestBody(operation);</span>
+<span class="fc" id="L552">                normalizeParameters(operation.getParameters());</span>
+<span class="fc" id="L553">                normalizeResponses(operation);</span>
+<span class="fc" id="L554">            }</span>
+<span class="fc" id="L555">        }</span>
+<span class="fc" id="L556">    }</span>
+
+    /**
+     * Normalizes operation
+     *
+     * @param operation Operation
+     */
+    protected void normalizeOperation(Operation operation) {
+<span class="fc" id="L564">        processRemoveXInternalFromOperation(operation);</span>
+
+<span class="fc" id="L566">        processKeepOnlyFirstTagInOperation(operation);</span>
+
+<span class="fc" id="L568">        processSetTagsForAllOperations(operation);</span>
+
+<span class="fc" id="L570">        processSetTagsToOperationId(operation);</span>
+
+<span class="fc" id="L572">        processSetTagsToVendorExtension(operation);</span>
+
+<span class="fc" id="L574">        processFixDuplicatedOperationId(operation);</span>
+<span class="fc" id="L575">    }</span>
+
+    /**
+     * Normalizes schemas in content
+     *
+     * @param content target content
+     */
+    protected void normalizeContent(Content content) {
+<span class="fc bfc" id="L583" title="All 4 branches covered.">        if (content == null || content.isEmpty()) {</span>
+<span class="fc" id="L584">            return;</span>
+        }
+
+<span class="fc bfc" id="L587" title="All 2 branches covered.">        for (MediaType mediaType : content.values()) {</span>
+<span class="fc bfc" id="L588" title="All 4 branches covered.">            if (mediaType != null &amp;&amp; mediaType.getSchema() != null) {</span>
+<span class="fc" id="L589">                Schema newSchema = normalizeSchema(mediaType.getSchema(), new HashSet&lt;&gt;());</span>
+<span class="fc" id="L590">                mediaType.setSchema(newSchema);</span>
+            }
+<span class="fc" id="L592">        }</span>
+<span class="fc" id="L593">    }</span>
+
+
+    /**
+     * Normalizes schemas in RequestBody
+     *
+     * @param operation target operation
+     */
+    protected void normalizeRequestBody(Operation operation) {
+<span class="fc" id="L602">        RequestBody requestBody = operation.getRequestBody();</span>
+<span class="fc bfc" id="L603" title="All 2 branches covered.">        if (requestBody == null) {</span>
+<span class="fc" id="L604">            return;</span>
+        }
+
+        // unalias $ref
+<span class="pc bpc" id="L608" title="1 of 2 branches missed.">        if (requestBody.get$ref() != null) {</span>
+<span class="fc" id="L609">            String ref = ModelUtils.getSimpleRef(requestBody.get$ref());</span>
+<span class="fc" id="L610">            requestBody = openAPI.getComponents().getRequestBodies().get(ref);</span>
+
+<span class="fc bfc" id="L612" title="All 2 branches covered.">            if (requestBody == null) {</span>
+<span class="fc" id="L613">                return;</span>
+            }
+        }
+
+<span class="fc" id="L617">        normalizeContent(requestBody.getContent());</span>
+<span class="fc" id="L618">    }</span>
+
+    /**
+     * Normalizes schemas in parameters
+     *
+     * @param parameters List parameters
+     */
+    protected void normalizeParameters(List&lt;Parameter&gt; parameters) {
+<span class="fc bfc" id="L626" title="All 2 branches covered.">        if (parameters == null) {</span>
+<span class="fc" id="L627">            return;</span>
+        }
+
+<span class="fc bfc" id="L630" title="All 2 branches covered.">        for (Parameter parameter : parameters) {</span>
+            // dereference parameter
+<span class="fc bfc" id="L632" title="All 2 branches covered.">            if (StringUtils.isNotEmpty(parameter.get$ref())) {</span>
+<span class="fc" id="L633">                parameter = ModelUtils.getReferencedParameter(openAPI, parameter);</span>
+            }
+
+<span class="fc bfc" id="L636" title="All 2 branches covered.">            if (parameter.getSchema() != null) {</span>
+<span class="fc" id="L637">                Schema newSchema = normalizeSchema(parameter.getSchema(), new HashSet&lt;&gt;());</span>
+<span class="fc" id="L638">                parameter.setSchema(newSchema);</span>
+            }
+<span class="fc" id="L640">        }</span>
+<span class="fc" id="L641">    }</span>
+
+    /**
+     * Normalizes schemas in ApiResponses
+     *
+     * @param operation target operation
+     */
+    protected void normalizeResponses(Operation operation) {
+<span class="fc" id="L649">        ApiResponses responses = operation.getResponses();</span>
+<span class="fc bfc" id="L650" title="All 2 branches covered.">        if (responses == null) {</span>
+<span class="fc" id="L651">            return;</span>
+        }
+
+<span class="fc bfc" id="L654" title="All 2 branches covered.">        for (Map.Entry&lt;String, ApiResponse&gt; responsesEntry : responses.entrySet()) {</span>
+<span class="fc" id="L655">            normalizeResponse(responsesEntry.getValue());</span>
+<span class="fc" id="L656">        }</span>
+<span class="fc" id="L657">    }</span>
+
+    /**
+     * Normalizes schemas in ApiResponse
+     *
+     * @param apiResponse API response
+     */
+    protected void normalizeResponse(ApiResponse apiResponse) {
+<span class="fc bfc" id="L665" title="All 2 branches covered.">        if (apiResponse != null) {</span>
+<span class="fc" id="L666">            normalizeContent(ModelUtils.getReferencedApiResponse(openAPI, apiResponse).getContent());</span>
+<span class="fc" id="L667">            normalizeHeaders(ModelUtils.getReferencedApiResponse(openAPI, apiResponse).getHeaders());</span>
+        }
+<span class="fc" id="L669">    }</span>
+
+    /**
+     * Normalizes schemas in headers
+     *
+     * @param headers a map of headers
+     */
+    protected void normalizeHeaders(Map&lt;String, Header&gt; headers) {
+<span class="fc bfc" id="L677" title="All 4 branches covered.">        if (headers == null || headers.isEmpty()) {</span>
+<span class="fc" id="L678">            return;</span>
+        }
+
+<span class="fc bfc" id="L681" title="All 2 branches covered.">        for (Header h : headers.values()) {</span>
+<span class="fc bfc" id="L682" title="All 2 branches covered.">            if (h.getSchema() != null) { // not a $ref header</span>
+                // example of header class
+                //    description: null
+                //    required: null
+                //    deprecated: null
+                //    style: null
+                //    explode: null
+                //    schema: null
+                //    examples: null
+                //    example: null
+                //    content: null
+                //    $ref: #/components/headers/Location
+<span class="fc" id="L694">                Schema updatedHeader = normalizeSchema(h.getSchema(), new HashSet&lt;&gt;());</span>
+<span class="fc" id="L695">                h.setSchema(updatedHeader);</span>
+            }
+<span class="fc" id="L697">        }</span>
+<span class="fc" id="L698">    }</span>
+
+    /**
+     * Normalizes securitySchemes in components
+     */
+    protected void normalizeComponentsSecuritySchemes() {
+<span class="fc" id="L704">        Map&lt;String, SecurityScheme&gt; schemes = openAPI.getComponents().getSecuritySchemes();</span>
+<span class="fc bfc" id="L705" title="All 2 branches covered.">        if (schemes == null) {</span>
+<span class="fc" id="L706">            return;</span>
+        }
+
+<span class="fc" id="L709">        SecuritySchemesFilter filter = null;</span>
+<span class="fc bfc" id="L710" title="All 2 branches covered.">        if (Boolean.TRUE.equals(getRule(SECURITY_SCHEMES_FILTER))) {</span>
+<span class="fc" id="L711">            filter = createSecuritySchemesFilter(openAPI, inputRules.get(SECURITY_SCHEMES_FILTER));</span>
+<span class="fc bfc" id="L712" title="All 2 branches covered.">            if (!filter.parse()) {</span>
+<span class="fc" id="L713">                filter = null;</span>
+            }
+        }
+
+<span class="fc" id="L717">        List&lt;String&gt; deletedSchemes = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L718">        Iterator&lt;Map.Entry&lt;String, SecurityScheme&gt;&gt; it = schemes.entrySet().iterator();</span>
+<span class="fc bfc" id="L719" title="All 2 branches covered.">        while (it.hasNext()) {</span>
+<span class="fc" id="L720">            Map.Entry&lt;String, SecurityScheme&gt; entry = it.next();</span>
+<span class="fc" id="L721">            String schemeKey = entry.getKey();</span>
+<span class="fc" id="L722">            SecurityScheme scheme = entry.getValue();</span>
+
+<span class="fc bfc" id="L724" title="All 2 branches covered.">            if (schemeKey.equals(bearerAuthSecuritySchemeName)) {</span>
+<span class="fc" id="L725">                scheme.setType(SecurityScheme.Type.HTTP);</span>
+<span class="fc" id="L726">                scheme.setScheme(&quot;bearer&quot;);</span>
+<span class="fc" id="L727">                scheme.setIn(null);</span>
+<span class="fc" id="L728">                scheme.setName(null);</span>
+<span class="fc" id="L729">                scheme.setBearerFormat(null);</span>
+<span class="fc" id="L730">                scheme.setFlows(null);</span>
+<span class="fc" id="L731">                scheme.setOpenIdConnectUrl(null);</span>
+<span class="fc" id="L732">                scheme.setExtensions(null);</span>
+<span class="fc" id="L733">                scheme.set$ref(null);</span>
+<span class="fc" id="L734">                schemes.put(schemeKey, scheme);</span>
+            }
+
+            // At first we transform a scheme to HTTP bearer and then apply the filter.
+            // It may happen that bearer scheme will be filtered out on this step.
+            // To keep the scheme - change filter input.
+<span class="pc bpc" id="L740" title="1 of 4 branches missed.">            if (filter != null &amp;&amp; filter.hasFilter()) {</span>
+<span class="fc" id="L741">                boolean keep = filter.apply(schemeKey, scheme);</span>
+<span class="fc bfc" id="L742" title="All 2 branches covered.">                if (!keep) {</span>
+<span class="fc" id="L743">                    deletedSchemes.add(schemeKey);</span>
+<span class="fc" id="L744">                    it.remove();</span>
+                }
+            }
+<span class="fc" id="L747">        }</span>
+
+        // Cleanup all the references to schemes we just deleted.
+<span class="fc" id="L750">        cleanupSecuritySchemeReferences(deletedSchemes);</span>
+<span class="fc" id="L751">    }</span>
+
+    /**
+     * Cleans up the references to the security schemes that are removed by the filter.
+     *
+     * @param schemesToClean the security schemes keys to clean up
+     */
+    private void cleanupSecuritySchemeReferences(Iterable&lt;String&gt; schemesToClean) {
+<span class="pc bpc" id="L759" title="1 of 2 branches missed.">        if (schemesToClean == null) {</span>
+<span class="nc" id="L760">            return;</span>
+        }
+
+        // Global security requirements
+<span class="fc" id="L764">        cleanupGlobalSecurityRequirements(schemesToClean);</span>
+
+        // Paths
+<span class="fc bfc" id="L767" title="All 2 branches covered.">        if (openAPI.getPaths() != null) {</span>
+<span class="fc" id="L768">            cleanupPathItemsSecuritySchemes(openAPI.getPaths().values(), schemesToClean);</span>
+        }
+
+        // Webhooks
+<span class="fc bfc" id="L772" title="All 2 branches covered.">        if (openAPI.getWebhooks() != null) {</span>
+<span class="fc" id="L773">            cleanupPathItemsSecuritySchemes(openAPI.getWebhooks().values(), schemesToClean);</span>
+        }
+
+<span class="fc" id="L776">        Components components = openAPI.getComponents();</span>
+<span class="pc bpc" id="L777" title="1 of 2 branches missed.">        if (components == null) {</span>
+<span class="nc" id="L778">            return;</span>
+        }
+
+        // Callbacks from Components
+<span class="fc bfc" id="L782" title="All 2 branches covered.">        if (components.getCallbacks() != null) {</span>
+<span class="fc bfc" id="L783" title="All 2 branches covered.">            for (Callback callback : components.getCallbacks().values()) {</span>
+<span class="fc bfc" id="L784" title="All 2 branches covered.">                if (callback != null) {</span>
+<span class="fc" id="L785">                    cleanupPathItemsSecuritySchemes(callback.values(), schemesToClean);</span>
+                }
+<span class="fc" id="L787">            }</span>
+        }
+
+        // Path items from Components
+<span class="fc bfc" id="L791" title="All 2 branches covered.">        if (components.getPathItems() != null) {</span>
+<span class="fc" id="L792">            cleanupPathItemsSecuritySchemes(components.getPathItems().values(), schemesToClean);</span>
+        }
+<span class="fc" id="L794">    }</span>
+
+    /**
+     * Cleans up the global security requirements.
+     *
+     * @param schemesToClean the security schemes keys to clean up
+     */
+    private void cleanupGlobalSecurityRequirements(Iterable&lt;String&gt; schemesToClean) {
+<span class="fc bfc" id="L802" title="All 2 branches covered.">        if (openAPI.getSecurity() == null) {</span>
+<span class="fc" id="L803">            return;</span>
+        }
+
+<span class="fc" id="L806">        List&lt;SecurityRequirement&gt; cleanRequirements = cleanupSecurityRequirements(openAPI.getSecurity(),</span>
+                schemesToClean);
+<span class="fc bfc" id="L808" title="All 2 branches covered.">        if (cleanRequirements.size() != openAPI.getSecurity().size()) {</span>
+<span class="fc" id="L809">            openAPI.setSecurity(cleanRequirements);</span>
+        }
+<span class="fc" id="L811">    }</span>
+
+    /**
+     * Cleans up the references to the removed security schemes in several PathItems.
+     *
+     * @param pathItems      the PathItems to clean up
+     * @param schemesToClean the security schemes keys to remove
+     */
+    private void cleanupPathItemsSecuritySchemes(Collection&lt;PathItem&gt; pathItems, Iterable&lt;String&gt; schemesToClean) {
+<span class="fc bfc" id="L820" title="All 2 branches covered.">        for (PathItem path : pathItems) {</span>
+<span class="fc" id="L821">            cleanupPathItemSecuritySchemes(path, schemesToClean);</span>
+<span class="fc" id="L822">        }</span>
+<span class="fc" id="L823">    }</span>
+
+    /**
+     * Cleans up the references to the security schemes that are removed by the
+     * filter in a given PathItem.
+     *
+     * @param path           the PathItem to clean up
+     * @param schemesToClean the security schemes keys to remove
+     */
+    private void cleanupPathItemSecuritySchemes(PathItem path, Iterable&lt;String&gt; schemesToClean) {
+<span class="pc bpc" id="L833" title="1 of 4 branches missed.">        if (path == null || schemesToClean == null) {</span>
+<span class="fc" id="L834">            return;</span>
+        }
+
+<span class="fc" id="L837">        List&lt;Operation&gt; operations = new LinkedList&lt;&gt;(path.readOperations());</span>
+        // An infinite loop is impossible here because it is impossible without using
+        // references from components and we clean up components separately
+<span class="fc bfc" id="L840" title="All 2 branches covered.">        while (!operations.isEmpty()) {</span>
+<span class="fc" id="L841">            Operation operation = operations.remove(0);</span>
+<span class="fc" id="L842">            addCallbackOperations(operation, operations);</span>
+<span class="fc" id="L843">            cleanupOperationSecurityRequirements(operation, schemesToClean);</span>
+<span class="fc" id="L844">        }</span>
+<span class="fc" id="L845">    }</span>
+
+    /**
+     * Adds the operations of the callbacks of an operation to a list.
+     *
+     * @param operation  the operation whose callbacks are read
+     * @param operations the list that receives the callback operations
+     */
+    private void addCallbackOperations(Operation operation, List&lt;Operation&gt; operations) {
+<span class="fc" id="L854">        Map&lt;String, Callback&gt; callbacks = operation.getCallbacks();</span>
+<span class="fc bfc" id="L855" title="All 2 branches covered.">        if (callbacks == null) {</span>
+<span class="fc" id="L856">            return;</span>
+        }
+
+<span class="fc bfc" id="L859" title="All 2 branches covered.">        for (Callback callback : callbacks.values()) {</span>
+<span class="fc bfc" id="L860" title="All 2 branches covered.">            for (PathItem callbackPath : callback.values()) {</span>
+<span class="fc" id="L861">                operations.addAll(callbackPath.readOperations());</span>
+<span class="fc" id="L862">            }</span>
+<span class="fc" id="L863">        }</span>
+<span class="fc" id="L864">    }</span>
+
+    /**
+     * Cleans up the security requirements of a single operation.
+     *
+     * @param operation      the operation to clean up
+     * @param schemesToClean the security schemes keys to remove
+     */
+    private void cleanupOperationSecurityRequirements(Operation operation, Iterable&lt;String&gt; schemesToClean) {
+<span class="fc bfc" id="L873" title="All 2 branches covered.">        if (operation.getSecurity() == null) {</span>
+<span class="fc" id="L874">            return;</span>
+        }
+
+<span class="fc" id="L877">        List&lt;SecurityRequirement&gt; cleanRequirements = cleanupSecurityRequirements(operation.getSecurity(),</span>
+                schemesToClean);
+<span class="fc bfc" id="L879" title="All 2 branches covered.">        if (cleanRequirements.size() != operation.getSecurity().size()) {</span>
+<span class="fc" id="L880">            operation.setSecurity(cleanRequirements);</span>
+        }
+<span class="fc" id="L882">    }</span>
+
+    /**
+     * Removes given security schemes from the list of security requirements and remove the requirement if it becomes empty after the cleanup.
+     *
+     * @param requirements the list of security requirements to clean up
+     * @param schemesToClean the security schemes keys to clean up
+     * @return the cleaned list of security requirements
+     */
+    private List&lt;SecurityRequirement&gt; cleanupSecurityRequirements(List&lt;SecurityRequirement&gt; requirements, Iterable&lt;String&gt; schemesToClean) {
+<span class="pc bpc" id="L892" title="2 of 4 branches missed.">        if (requirements == null || schemesToClean == null) {</span>
+<span class="nc" id="L893">            return requirements;</span>
+        }
+
+<span class="fc" id="L896">        List&lt;SecurityRequirement&gt; cleanRequirements = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L897" title="All 2 branches covered.">        for (SecurityRequirement req : requirements) {</span>
+<span class="fc" id="L898">            boolean hasSchemeToClean = false;</span>
+<span class="fc bfc" id="L899" title="All 2 branches covered.">            for (String schemeKey : schemesToClean) {</span>
+<span class="fc bfc" id="L900" title="All 2 branches covered.">                if (req.containsKey(schemeKey)) {</span>
+<span class="fc" id="L901">                    req.remove(schemeKey);</span>
+<span class="fc" id="L902">                    hasSchemeToClean = true;</span>
+                }
+<span class="fc" id="L904">            }</span>
+            // Remove the requirement if it becomes empty after the cleanup.
+            // The requirement could be empty from the beginning we leave it in such a case.
+<span class="fc bfc" id="L907" title="All 4 branches covered.">            if (!req.isEmpty() || !hasSchemeToClean) {</span>
+<span class="fc" id="L908">                cleanRequirements.add(req);</span>
+            }
+<span class="fc" id="L910">        }</span>
+<span class="fc" id="L911">        return cleanRequirements;</span>
+    }
+
+    /**
+     * Normalizes schemas in components
+     */
+    protected void normalizeComponentsSchemas() {
+<span class="fc" id="L918">        Map&lt;String, Schema&gt; schemas = openAPI.getComponents().getSchemas();</span>
+<span class="fc bfc" id="L919" title="All 2 branches covered.">        if (schemas == null) {</span>
+<span class="fc" id="L920">            return;</span>
+        }
+
+<span class="fc" id="L923">        List&lt;String&gt; schemaNames = new ArrayList&lt;String&gt;(schemas.keySet());</span>
+<span class="fc bfc" id="L924" title="All 2 branches covered.">        for (String schemaName : schemaNames) {</span>
+<span class="fc" id="L925">            Schema schema = schemas.get(schemaName);</span>
+<span class="fc bfc" id="L926" title="All 2 branches covered.">            if (schema == null) {</span>
+<span class="fc" id="L927">                LOGGER.warn(&quot;{} not found in openapi/components/schemas.&quot;, schemaName);</span>
+            } else {
+                // remove x-internal if needed
+<span class="fc" id="L930">                removeXInternalFromSchema(schema);</span>
+
+                // auto fix self reference schema to avoid stack overflow
+<span class="fc" id="L933">                fixSelfReferenceSchema(schemaName, schema);</span>
+
+                // normalize the schemas
+<span class="fc" id="L936">                schemas.put(schemaName, normalizeSchema(schema, new HashSet&lt;&gt;()));</span>
+
+<span class="fc bfc" id="L938" title="All 2 branches covered.">                if (getRule(REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING)) {</span>
+<span class="fc" id="L939">                    ensureInheritanceForDiscriminatorMappings(schema, schemaName);</span>
+                }
+            }
+<span class="fc" id="L942">        }</span>
+<span class="fc" id="L943">    }</span>
+
+    /**
+     * Removes `x-internal: true` from a schema if the rule REMOVE_X_INTERNAL is enabled.
+     *
+     * @param schema Schema
+     */
+    private void removeXInternalFromSchema(Schema schema) {
+<span class="fc bfc" id="L951" title="All 4 branches covered.">        if (schema.getExtensions() != null &amp;&amp; getRule(REMOVE_X_INTERNAL)</span>
+<span class="pc bpc" id="L952" title="1 of 2 branches missed.">                &amp;&amp; Boolean.parseBoolean(String.valueOf(schema.getExtensions().get(X_INTERNAL)))) {</span>
+<span class="fc" id="L953">            schema.getExtensions().remove(X_INTERNAL);</span>
+        }
+<span class="fc" id="L955">    }</span>
+
+    /**
+     * Normalizes schemas in component's responses.
+     */
+    protected void normalizeComponentsResponses() {
+<span class="fc" id="L961">        Map&lt;String, ApiResponse&gt; apiResponses = openAPI.getComponents().getResponses();</span>
+<span class="fc bfc" id="L962" title="All 2 branches covered.">        if (apiResponses == null) {</span>
+<span class="fc" id="L963">            return;</span>
+        }
+
+<span class="fc bfc" id="L966" title="All 2 branches covered.">        for (Map.Entry&lt;String, ApiResponse&gt; entry : apiResponses.entrySet()) {</span>
+<span class="fc" id="L967">            normalizeResponse(entry.getValue());</span>
+<span class="fc" id="L968">        }</span>
+<span class="fc" id="L969">    }</span>
+
+    /**
+     * Normalizes schemas in component's headers.
+     */
+    protected void normalizeComponentsHeaders() {
+<span class="fc" id="L975">        Map&lt;String, Header&gt; headers = openAPI.getComponents().getHeaders();</span>
+<span class="fc bfc" id="L976" title="All 2 branches covered.">        if (headers == null) {</span>
+<span class="fc" id="L977">            return;</span>
+        }
+
+<span class="fc" id="L980">        normalizeHeaders(headers);</span>
+<span class="fc" id="L981">    }</span>
+
+    /**
+     * Auto fix a self referencing schema using any type to replace the self-referencing sub-item.
+     *
+     * @param name   Schema name
+     * @param schema Schema
+     */
+    public void fixSelfReferenceSchema(String name, Schema schema) {
+<span class="pc bpc" id="L990" title="1 of 4 branches missed.">        if (ModelUtils.isArraySchema(schema) &amp;&amp; isSelfReference(name, schema.getItems())) {</span>
+<span class="fc" id="L991">            LOGGER.error(&quot;Array schema {} has a sub-item referencing itself. Worked around the self-reference schema using any type instead.&quot;, name);</span>
+<span class="fc" id="L992">            schema.setItems(new Schema&lt;&gt;());</span>
+        }
+
+<span class="fc bfc" id="L995" title="All 2 branches covered.">        if (ModelUtils.isOneOf(schema)) {</span>
+<span class="fc" id="L996">            removeSelfReferences(name, schema.getOneOf(), ONE_OF);</span>
+        }
+
+<span class="fc bfc" id="L999" title="All 2 branches covered.">        if (ModelUtils.isAnyOf(schema)) {</span>
+<span class="fc" id="L1000">            removeSelfReferences(name, schema.getAnyOf(), ANY_OF);</span>
+        }
+
+<span class="fc bfc" id="L1003" title="All 2 branches covered.">        if (schema.getAdditionalProperties() instanceof Schema</span>
+<span class="fc bfc" id="L1004" title="All 2 branches covered.">                &amp;&amp; isSelfReference(name, (Schema) schema.getAdditionalProperties())) {</span>
+<span class="fc" id="L1005">            LOGGER.error(&quot;Schema {} (with additional properties) has a sub-item referencing itself. Worked around the self-reference schema using any type instead.&quot;, name);</span>
+<span class="fc" id="L1006">            schema.setAdditionalProperties(new Schema&lt;&gt;());</span>
+        }
+<span class="fc" id="L1008">    }</span>
+
+    /**
+     * Removes the sub-schemas of a oneOf/anyOf that reference the schema itself.
+     * The iterator removes every self reference, including consecutive ones.
+     *
+     * @param name         Schema name
+     * @param subSchemas   oneOf or anyOf sub-schemas
+     * @param composedType &quot;oneOf&quot; or &quot;anyOf&quot; (used in the log)
+     */
+    private void removeSelfReferences(String name, List&lt;Schema&gt; subSchemas, String composedType) {
+<span class="fc" id="L1019">        Iterator&lt;Schema&gt; iterator = subSchemas.iterator();</span>
+<span class="fc bfc" id="L1020" title="All 2 branches covered.">        while (iterator.hasNext()) {</span>
+<span class="fc bfc" id="L1021" title="All 2 branches covered.">            if (isSelfReference(name, iterator.next())) {</span>
+<span class="fc" id="L1022">                LOGGER.error(&quot;{} schema {} has a sub-item referencing itself. Worked around the self-reference schema by removing it.&quot;, composedType, name);</span>
+<span class="fc" id="L1023">                iterator.remove();</span>
+            }
+        }
+<span class="fc" id="L1026">    }</span>
+
+    protected boolean isSelfReference(String name, Schema subSchema) {
+<span class="fc bfc" id="L1029" title="All 4 branches covered.">        return subSchema != null &amp;&amp; name.equals(ModelUtils.getSimpleRef(subSchema.get$ref()));</span>
+    }
+
+    /**
+     * Normalizes a schema
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    public Schema normalizeSchema(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+        // normalize reference schema
+<span class="fc bfc" id="L1041" title="All 4 branches covered.">        if (schema != null &amp;&amp; StringUtils.isNotEmpty(schema.get$ref())) {</span>
+<span class="fc" id="L1042">            normalizeReferenceSchema(schema);</span>
+        }
+
+<span class="fc bfc" id="L1045" title="All 2 branches covered.">        if (skipNormalization(schema, visitedSchemas)) {</span>
+<span class="fc" id="L1046">            return schema;</span>
+        }
+
+        // Normalize contentMediaType-only schemas before type-less JsonSchema instances
+        // are treated as empty/null schemas.
+<span class="fc" id="L1051">        normalizeBinaryContentSchema31(schema);</span>
+
+<span class="fc bfc" id="L1053" title="All 2 branches covered.">        if (ModelUtils.isNullTypeSchema(openAPI, schema)) {</span>
+<span class="fc" id="L1054">            return schema;</span>
+        }
+
+<span class="fc" id="L1057">        markSchemaAsVisited(schema, visitedSchemas);</span>
+
+<span class="fc" id="L1059">        processNormalizeOtherThanObjectWithProperties(schema);</span>
+
+<span class="fc" id="L1061">        return normalizeSchemaByKind(schema, visitedSchemas);</span>
+    }
+
+    /**
+     * Dispatches a (non-null, not yet visited) schema to the normalization of its kind.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    private Schema normalizeSchemaByKind(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc bfc" id="L1072" title="All 2 branches covered.">        if (ModelUtils.isArraySchema(schema)) { // array</span>
+<span class="fc" id="L1073">            Schema result = normalizeArraySchema(schema);</span>
+<span class="fc" id="L1074">            normalizeSchema(result.getItems(), visitedSchemas);</span>
+<span class="fc" id="L1075">            return result;</span>
+<span class="fc bfc" id="L1076" title="All 2 branches covered.">        } else if (ModelUtils.isOneOf(schema)) { // oneOf</span>
+<span class="fc" id="L1077">            return normalizeOneOf(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1078" title="All 2 branches covered.">        } else if (ModelUtils.isAnyOf(schema)) { // anyOf</span>
+<span class="fc" id="L1079">            return normalizeAnyOf(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1080" title="All 2 branches covered.">        } else if (ModelUtils.isAllOfWithProperties(schema)) { // allOf with properties</span>
+<span class="fc" id="L1081">            return normalizeAllOfWithProperties(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1082" title="All 2 branches covered.">        } else if (ModelUtils.isAllOf(schema)) { // allOf</span>
+<span class="fc" id="L1083">            return normalizeAllOf(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1084" title="All 2 branches covered.">        } else if (ModelUtils.isComposedSchema(schema)) { // composed schema</span>
+<span class="fc" id="L1085">            return normalizeComposedSchema(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1086" title="All 2 branches covered.">        } else if (ModelUtils.hasProperties(schema)) {</span>
+<span class="fc" id="L1087">            normalizeSchemaWithProperties(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1088" title="All 2 branches covered.">        } else if (schema.getAdditionalProperties() instanceof Schema) { // map</span>
+<span class="fc" id="L1089">            return normalizeMapSchemaAndValues(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1090" title="All 2 branches covered.">        } else if (schema instanceof BooleanSchema) {</span>
+<span class="fc" id="L1091">            normalizeBooleanSchema(schema, visitedSchemas);</span>
+<span class="fc bfc" id="L1092" title="All 2 branches covered.">        } else if (schema instanceof IntegerSchema) {</span>
+<span class="fc" id="L1093">            normalizeIntegerSchema(schema, visitedSchemas);</span>
+        } else {
+<span class="fc" id="L1095">            return normalizeSimpleSchema(schema, visitedSchemas);</span>
+        }
+<span class="fc" id="L1097">        return schema;</span>
+    }
+
+    /**
+     * Normalizes a composed schema that is not a plain oneOf/anyOf/allOf (e.g. a mix of them
+     * with properties).
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    private Schema normalizeComposedSchema(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1109">        Schema result = schema;</span>
+<span class="fc bfc" id="L1110" title="All 2 branches covered.">        if (ModelUtils.isComplexComposedSchema(result)) {</span>
+<span class="fc" id="L1111">            result = normalizeComplexComposedSchema(result, visitedSchemas);</span>
+        }
+
+<span class="fc bfc" id="L1114" title="All 2 branches covered.">        if (ModelUtils.hasAllOf(result)) {</span>
+<span class="fc" id="L1115">            return normalizeAllOf(result, visitedSchemas);</span>
+        }
+
+<span class="fc bfc" id="L1118" title="All 2 branches covered.">        if (ModelUtils.hasOneOf(result)) {</span>
+<span class="fc" id="L1119">            return normalizeOneOf(result, visitedSchemas);</span>
+        }
+
+<span class="fc bfc" id="L1122" title="All 2 branches covered.">        if (ModelUtils.hasAnyOf(result)) {</span>
+<span class="fc" id="L1123">            return normalizeAnyOf(result, visitedSchemas);</span>
+        }
+
+<span class="fc bfc" id="L1126" title="All 2 branches covered.">        if (ModelUtils.hasProperties(result)) {</span>
+<span class="fc" id="L1127">            normalizeProperties(result, visitedSchemas);</span>
+        }
+
+<span class="fc" id="L1130">        return result;</span>
+    }
+
+    /**
+     * Normalizes a schema with properties.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     */
+    private void normalizeSchemaWithProperties(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+        // OAS 3.1: if the type array includes &quot;null&quot;, extract it and set nullable:true
+        // on the parent schema before normalizing its child properties.
+        // We intentionally do NOT call the full processNormalize31Spec here because
+        // that method can replace a JsonSchema with properties (but no explicit type)
+        // with an empty schema, discarding all properties.
+<span class="pc bpc" id="L1145" title="2 of 6 branches missed.">        if (getRule(NORMALIZE_31SPEC) &amp;&amp; schema.getTypes() != null &amp;&amp; schema.getTypes().contains(&quot;null&quot;)) {</span>
+<span class="fc" id="L1146">            schema.setNullable(true);</span>
+<span class="fc" id="L1147">            schema.getTypes().remove(&quot;null&quot;);</span>
+<span class="fc bfc" id="L1148" title="All 2 branches covered.">            if (schema.getTypes().size() == 1) {</span>
+<span class="fc" id="L1149">                schema.setType(String.valueOf(schema.getTypes().iterator().next()));</span>
+            }
+        }
+<span class="fc" id="L1152">        normalizeProperties(schema, visitedSchemas);</span>
+<span class="fc" id="L1153">    }</span>
+
+    /**
+     * Normalizes a map schema (additionalProperties is a schema) and its value schema.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    private Schema normalizeMapSchemaAndValues(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1163">        Schema result = normalizeMapSchema(schema);</span>
+<span class="fc" id="L1164">        Schema additionalProperties = (Schema) result.getAdditionalProperties();</span>
+<span class="fc bfc" id="L1165" title="All 4 branches covered.">        if (getRule(NORMALIZE_31SPEC) &amp;&amp; ModelUtils.isNullTypeSchema(openAPI, additionalProperties)) {</span>
+            // OAS 3.1 allows a map value schema of `type: &quot;null&quot;` (e.g.
+            // `additionalProperties: { type: &quot;null&quot; }`). There's no OAS 3.0 equivalent type,
+            // so generators emit a fictional `Null` / `ModelNull` value type that fails to
+            // compile. Normalize it to an any-type nullable schema so the map value is
+            // generated as a normal (nullable) object instead.
+<span class="fc" id="L1171">            Schema anyTypeNullable = new Schema();</span>
+<span class="fc" id="L1172">            anyTypeNullable.setNullable(true);</span>
+<span class="fc" id="L1173">            result.setAdditionalProperties(anyTypeNullable);</span>
+<span class="fc" id="L1174">        } else {</span>
+<span class="fc" id="L1175">            Schema normalized = normalizeSchema(additionalProperties, visitedSchemas);</span>
+<span class="fc bfc" id="L1176" title="All 2 branches covered.">            if (getRule(NORMALIZE_31SPEC)) {</span>
+                // capture the normalized value schema (e.g. an OAS 3.1 `type: [array, &quot;null&quot;]`
+                // value is rewritten to a proper array schema), which would otherwise be lost.
+<span class="fc" id="L1179">                result.setAdditionalProperties(normalized);</span>
+            }
+        }
+
+<span class="fc" id="L1183">        return result;</span>
+    }
+
+    /**
+     * Normalize reference schema with allOf to support sibling properties
+     *
+     * @param schema         Schema
+     */
+    protected void normalizeReferenceSchema(Schema schema) {
+<span class="fc bfc" id="L1192" title="All 6 branches covered.">        if (schema.getType() != null || schema.getTypes() != null &amp;&amp; !schema.getTypes().isEmpty()) {</span>
+            // clears type(s) given that $ref is set
+<span class="fc" id="L1194">            schema.setType(null);</span>
+<span class="fc" id="L1195">            schema.setTypes(null);</span>
+<span class="fc" id="L1196">            LOGGER.warn(&quot;Type(s) cleared (set to null) given $ref is set to {}.&quot;, schema.get$ref());</span>
+        }
+
+<span class="fc bfc" id="L1199" title="All 4 branches covered.">        if (schema.getTitle() != null || schema.getDescription() != null</span>
+<span class="fc bfc" id="L1200" title="All 6 branches covered.">                || schema.getNullable() != null || schema.getDefault() != null || schema.getDeprecated() != null</span>
+<span class="fc bfc" id="L1201" title="All 4 branches covered.">                || schema.getMaximum() != null || schema.getMinimum() != null</span>
+<span class="fc bfc" id="L1202" title="All 4 branches covered.">                || schema.getExclusiveMaximum() != null || schema.getExclusiveMinimum() != null</span>
+<span class="fc bfc" id="L1203" title="All 4 branches covered.">                || schema.getMaxItems() != null || schema.getMinItems() != null</span>
+<span class="fc bfc" id="L1204" title="All 4 branches covered.">                || schema.getMaxProperties() != null || schema.getMinProperties() != null</span>
+<span class="fc bfc" id="L1205" title="All 4 branches covered.">                || schema.getMaxLength() != null || schema.getMinLength() != null</span>
+<span class="fc bfc" id="L1206" title="All 4 branches covered.">                || schema.getWriteOnly() != null || schema.getReadOnly() != null</span>
+<span class="fc bfc" id="L1207" title="All 6 branches covered.">                || schema.getExample() != null || (schema.getExamples() != null &amp;&amp; !schema.getExamples().isEmpty())</span>
+<span class="fc bfc" id="L1208" title="All 4 branches covered.">                || schema.getMultipleOf() != null || schema.getPattern() != null</span>
+<span class="fc bfc" id="L1209" title="All 4 branches covered.">                || (schema.getExtensions() != null &amp;&amp; !schema.getExtensions().isEmpty())</span>
+        ) {
+            // create allOf with a $ref schema
+<span class="fc" id="L1212">            schema.addAllOfItem(new Schema&lt;&gt;().$ref(schema.get$ref()));</span>
+            // clear $ref in original schema
+<span class="fc" id="L1214">            schema.set$ref(null);</span>
+        }
+<span class="fc" id="L1216">    }</span>
+
+    /**
+     * Check if normalization is needed.
+     *
+     * No normalization needed if the schema is null or is a $ref or already processed.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return false if normalization is needed
+     */
+    protected boolean skipNormalization(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc bfc" id="L1228" title="All 2 branches covered.">        if (schema == null) {</span>
+<span class="fc" id="L1229">            return true;</span>
+        }
+
+<span class="fc bfc" id="L1232" title="All 2 branches covered.">        if (StringUtils.isNotEmpty(schema.get$ref())) {</span>
+            // no need to process $ref
+<span class="fc" id="L1234">            return true;</span>
+        }
+
+        // skip due to circular reference
+<span class="fc" id="L1238">        return visitedSchemas.contains(schema);</span>
+    }
+
+    /**
+     * Add the schema to the collection of visited schemas.
+     *
+     * @param schema schema to add
+     * @param visitedSchemas current visited schemas
+     */
+    protected void markSchemaAsVisited(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc bfc" id="L1248" title="All 2 branches covered.">        if (schema != null) {</span>
+<span class="fc" id="L1249">            visitedSchemas.add(schema);</span>
+        }
+<span class="fc" id="L1251">    }</span>
+
+    protected Schema normalizeArraySchema(Schema schema) {
+<span class="fc" id="L1254">        Schema result = processNormalize31Spec(schema, new HashSet&lt;&gt;());</span>
+<span class="fc" id="L1255">        return processSetArraytoNullable(result);</span>
+    }
+
+    protected Schema normalizeMapSchema(Schema schema) {
+<span class="fc" id="L1259">        Schema result = processNormalize31Spec(schema, new HashSet&lt;&gt;());</span>
+<span class="fc" id="L1260">        return processSetMapToNullable(result);</span>
+    }
+
+    protected Schema normalizeSimpleSchema(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1264">        Schema result = processNormalize31Spec(schema, visitedSchemas);</span>
+<span class="fc" id="L1265">        return processSetPrimitiveTypesToNullable(result);</span>
+    }
+
+    protected void normalizeBooleanSchema(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1269">        processSimplifyBooleanEnum(schema);</span>
+<span class="fc" id="L1270">        processSetPrimitiveTypesToNullable(schema);</span>
+<span class="fc" id="L1271">    }</span>
+
+    protected void normalizeIntegerSchema(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1274">        processAddUnsignedToIntegerWithInvalidMaxValue(schema);</span>
+<span class="fc" id="L1275">        processSetPrimitiveTypesToNullable(schema);</span>
+<span class="fc" id="L1276">    }</span>
+
+    protected void normalizeProperties(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1279">        Map&lt;String, Schema&gt; properties = schema.getProperties();</span>
+<span class="pc bpc" id="L1280" title="1 of 2 branches missed.">        if (properties == null) {</span>
+<span class="nc" id="L1281">            return;</span>
+        }
+
+        // Sort properties by name if rule is enabled
+<span class="fc bfc" id="L1285" title="All 2 branches covered.">        if (getRule(SORT_MODEL_PROPERTIES)) {</span>
+<span class="fc" id="L1286">            Map&lt;String, Schema&gt; sortedProperties = new TreeMap&lt;&gt;(properties);</span>
+<span class="fc" id="L1287">            schema.setProperties(sortedProperties);</span>
+<span class="fc" id="L1288">            properties = sortedProperties;</span>
+        }
+
+<span class="fc bfc" id="L1291" title="All 2 branches covered.">        for (Map.Entry&lt;String, Schema&gt; propertiesEntry : properties.entrySet()) {</span>
+<span class="fc" id="L1292">            Schema property = propertiesEntry.getValue();</span>
+
+            // remove x-internal if needed (same logic as normalizeComponentsSchemas)
+<span class="fc bfc" id="L1295" title="All 4 branches covered.">            if (property.getExtensions() != null &amp;&amp; getRule(REMOVE_X_INTERNAL)) {</span>
+<span class="fc" id="L1296">                Object xInternalValue = property.getExtensions().get(X_INTERNAL);</span>
+<span class="fc" id="L1297">                boolean isInternal = false;</span>
+<span class="fc bfc" id="L1298" title="All 2 branches covered.">                if (xInternalValue instanceof Boolean) {</span>
+<span class="fc" id="L1299">                    isInternal = (Boolean) xInternalValue;</span>
+<span class="fc bfc" id="L1300" title="All 2 branches covered.">                } else if (xInternalValue instanceof String) {</span>
+<span class="fc" id="L1301">                    isInternal = Boolean.parseBoolean((String) xInternalValue);</span>
+                }
+<span class="fc bfc" id="L1303" title="All 2 branches covered.">                if (isInternal) {</span>
+<span class="fc" id="L1304">                    property.getExtensions().remove(X_INTERNAL);</span>
+                }
+            }
+<span class="fc" id="L1307">            Schema newProperty = normalizeSchema(property, new HashSet&lt;&gt;());</span>
+<span class="fc" id="L1308">            propertiesEntry.setValue(newProperty);</span>
+<span class="fc" id="L1309">        }</span>
+<span class="fc" id="L1310">    }</span>
+
+    protected void refactorAllOfWithMetadataOnlySchemas(Schema schema) {
+<span class="fc bfc" id="L1313" title="All 2 branches covered.">        if (schema.getAllOf() == null) {</span>
+<span class="fc" id="L1314">            return;</span>
+        }
+
+        // Check if there are metadata schemas.
+        // For example, there may be an `description` only schema that is used to override the descrption.
+<span class="fc" id="L1319">        List&lt;Schema&gt; nonMetadataOnlySchemas = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L1320">        List&lt;Schema&gt; metadataOnlySchemas = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L1322" title="All 2 branches covered.">        for (Object s: schema.getAllOf()) {</span>
+<span class="pc bpc" id="L1323" title="1 of 2 branches missed.">            if (s instanceof Schema) {</span>
+<span class="fc bfc" id="L1324" title="All 2 branches covered.">                if (ModelUtils.isMetadataOnlySchema((Schema) s)) {</span>
+<span class="fc" id="L1325">                    metadataOnlySchemas.add((Schema) s);</span>
+                } else {
+<span class="fc" id="L1327">                    nonMetadataOnlySchemas.add((Schema) s);</span>
+                }
+            }
+<span class="fc" id="L1330">        }</span>
+
+        //      ReferenceNumber:
+        //       allOf:
+        //       - $ref: '#/components/schemas/IEAN8'
+        //       - description: Product Ref
+        //       - example: IEAN1234
+        //
+        // becomes the following after the following code block
+        //
+        //     ReferenceNumber:
+        //      allOf:
+        //      - $ref: '#/components/schemas/IEAN8'
+        //      description: Product Ref
+        //      example: IEAN1234
+        //
+        // which can be further processed by the generator
+<span class="fc bfc" id="L1347" title="All 2 branches covered.">        if (!nonMetadataOnlySchemas.isEmpty()) {</span>
+            // keep the non metadata schema(s)
+<span class="fc" id="L1349">            schema.setAllOf(nonMetadataOnlySchemas);</span>
+
+            // copy metadata to the allOf schema
+<span class="fc bfc" id="L1352" title="All 2 branches covered.">            for (Schema metadataOnlySchema: metadataOnlySchemas) {</span>
+<span class="fc" id="L1353">                ModelUtils.copyMetadata(metadataOnlySchema, schema);</span>
+<span class="fc" id="L1354">            }</span>
+        }
+<span class="fc" id="L1356">    }</span>
+
+    /**
+     * Remove unsupported schemas (e.g. if, then) from allOf.
+     *
+     * @param schema Schema
+     */
+    protected void removeUnsupportedSchemasFromAllOf(Schema schema) {
+<span class="pc bpc" id="L1364" title="1 of 2 branches missed.">        if (schema.getAllOf() == null) {</span>
+<span class="nc" id="L1365">            return;</span>
+        }
+
+<span class="fc" id="L1368">        Iterator&lt;Schema&gt; iterator = schema.getAllOf().iterator();</span>
+<span class="fc bfc" id="L1369" title="All 2 branches covered.">        while (iterator.hasNext()) {</span>
+<span class="fc" id="L1370">            Schema item = iterator.next();</span>
+
+            // remove unsupported schemas (e.g. if, then)
+<span class="fc bfc" id="L1373" title="All 2 branches covered.">            if (ModelUtils.isUnsupportedSchema(openAPI, item)) {</span>
+<span class="fc" id="L1374">                LOGGER.debug(&quot;Removed allOf sub-schema that's not yet supported: {}&quot;, item);</span>
+<span class="fc" id="L1375">                iterator.remove();</span>
+            }
+<span class="fc" id="L1377">        }</span>
+
+<span class="fc bfc" id="L1379" title="All 2 branches covered.">        if (schema.getAllOf().isEmpty()) {</span>
+            // no more schema in allOf so reset to null instead
+<span class="fc" id="L1381">            LOGGER.info(&quot;Unset/Removed allOf after cleaning up allOf sub-schemas that are not yet supported.&quot;);</span>
+<span class="fc" id="L1382">            schema.setAllOf(null);</span>
+        }
+<span class="fc" id="L1384">    }</span>
+
+    protected Schema normalizeAllOf(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1387">        removeUnsupportedSchemasFromAllOf(schema);</span>
+
+<span class="fc" id="L1389">        refactorAllOfWithMetadataOnlySchemas(schema);</span>
+
+<span class="fc bfc" id="L1391" title="All 2 branches covered.">        if (schema.getAllOf() == null) {</span>
+<span class="fc" id="L1392">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L1395" title="All 2 branches covered.">        for (Object item : schema.getAllOf()) {</span>
+<span class="pc bpc" id="L1396" title="1 of 2 branches missed.">            if (!(item instanceof Schema)) {</span>
+<span class="nc" id="L1397">                throw new IllegalArgumentException(&quot;Error! allOf schema is not of the type Schema: &quot; + item);</span>
+            }
+            // normalize allOf sub schemas one by one
+<span class="fc" id="L1400">            normalizeSchema((Schema) item, visitedSchemas);</span>
+<span class="fc" id="L1401">        }</span>
+
+        // process rules here
+<span class="fc" id="L1404">        processUseAllOfRefAsParent(schema);</span>
+
+<span class="fc" id="L1406">        return schema;</span>
+    }
+
+    protected Schema normalizeAllOfWithProperties(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1410">        removeUnsupportedSchemasFromAllOf(schema);</span>
+
+<span class="fc bfc" id="L1412" title="All 2 branches covered.">        if (schema.getAllOf() == null) {</span>
+<span class="fc" id="L1413">            return schema;</span>
+        }
+
+        // process rule to refactor properties into allOf sub-schema
+<span class="fc" id="L1417">        schema = processRefactorAllOfWithPropertiesOnly(schema);</span>
+
+<span class="fc bfc" id="L1419" title="All 2 branches covered.">        for (Object item : schema.getAllOf()) {</span>
+<span class="pc bpc" id="L1420" title="1 of 2 branches missed.">            if (!(item instanceof Schema)) {</span>
+<span class="nc" id="L1421">                throw new IllegalArgumentException(&quot;Error! allOf schema is not of the type Schema: &quot; + item);</span>
+            }
+            // normalize allOf sub schemas one by one
+<span class="fc" id="L1424">            normalizeSchema((Schema) item, visitedSchemas);</span>
+<span class="fc" id="L1425">        }</span>
+
+<span class="fc" id="L1427">        return schema;</span>
+    }
+
+    protected Schema normalizeOneOf(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+        // Remove duplicate oneOf entries
+<span class="fc" id="L1432">        ModelUtils.deduplicateOneOfSchema(schema);</span>
+
+<span class="fc" id="L1434">        schema = processSimplifyOneOfEnum(schema);</span>
+
+        // simplify first as the schema may no longer be a oneOf after processing the rule below
+<span class="fc" id="L1437">        schema = processSimplifyOneOf(schema);</span>
+
+        // if it's still a oneOf, loop through the sub-schemas
+<span class="fc bfc" id="L1440" title="All 2 branches covered.">        if (schema.getOneOf() != null) {</span>
+<span class="fc bfc" id="L1441" title="All 2 branches covered.">            for (int i = 0; i &lt; schema.getOneOf().size(); i++) {</span>
+                // normalize oneOf sub schemas one by one
+<span class="fc" id="L1443">                Object item = schema.getOneOf().get(i);</span>
+
+<span class="fc bfc" id="L1445" title="All 2 branches covered.">                if (item == null) {</span>
+<span class="fc" id="L1446">                    continue;</span>
+                }
+<span class="pc bpc" id="L1448" title="1 of 2 branches missed.">                if (!(item instanceof Schema)) {</span>
+<span class="nc" id="L1449">                    throw new IllegalArgumentException(&quot;Error! oneOf schema is not of the type Schema: &quot; + item);</span>
+                }
+
+                // update sub-schema with the updated schema
+<span class="fc" id="L1453">                schema.getOneOf().set(i, normalizeSchema((Schema) item, visitedSchemas));</span>
+            }
+<span class="fc" id="L1455">            schema = processReplaceOneOfByMapping(schema);</span>
+        } else {
+            // normalize it as it's no longer an oneOf
+<span class="fc" id="L1458">            schema = normalizeSchema(schema, visitedSchemas);</span>
+        }
+
+<span class="fc" id="L1461">        return schema;</span>
+    }
+
+    protected Schema normalizeAnyOf(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+        //transform anyOf into enums if needed
+<span class="fc" id="L1466">        schema = processSimplifyAnyOfEnum(schema);</span>
+<span class="fc bfc" id="L1467" title="All 2 branches covered.">        if (schema.getAnyOf() == null) {</span>
+<span class="fc" id="L1468">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L1471" title="All 2 branches covered.">        for (int i = 0; i &lt; schema.getAnyOf().size(); i++) {</span>
+            // normalize anyOf sub schemas one by one
+<span class="fc" id="L1473">            Object item = schema.getAnyOf().get(i);</span>
+
+<span class="fc bfc" id="L1475" title="All 2 branches covered.">            if (item == null) {</span>
+<span class="fc" id="L1476">                continue;</span>
+            }
+
+<span class="pc bpc" id="L1479" title="1 of 2 branches missed.">            if (!(item instanceof Schema)) {</span>
+<span class="nc" id="L1480">                throw new IllegalArgumentException(&quot;Error! anyOf schema is not of the type Schema: &quot; + item);</span>
+            }
+
+            // update sub-schema with the updated schema
+<span class="fc" id="L1484">            schema.getAnyOf().set(i, normalizeSchema((Schema) item, visitedSchemas));</span>
+        }
+
+        // process rules here
+<span class="fc" id="L1488">        schema = processSimplifyAnyOf(schema);</span>
+
+        // last rule to process as the schema may become String schema (not &quot;anyOf&quot;) after the completion
+<span class="fc" id="L1491">        return normalizeSchema(processSimplifyAnyOfStringAndEnumString(schema), visitedSchemas);</span>
+    }
+
+    protected Schema normalizeComplexComposedSchema(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+        // loop through properties, if any
+<span class="fc bfc" id="L1496" title="All 2 branches covered.">        if (ModelUtils.hasProperties(schema)) {</span>
+<span class="fc" id="L1497">            normalizeProperties(schema, visitedSchemas);</span>
+        }
+
+<span class="fc" id="L1500">        processRemoveAnyOfOneOfAndKeepPropertiesOnly(schema);</span>
+
+<span class="fc" id="L1502">        return normalizeSchema(schema, visitedSchemas);</span>
+    }
+
+    // ===================== a list of rules =====================
+    // all rules (functions ) start with the word &quot;process&quot;
+
+    /**
+     * Child schemas in `allOf` is considered a parent if it's a `$ref` (instead of inline schema).
+     *
+     * @param schema Schema
+     */
+    protected void processUseAllOfRefAsParent(Schema schema) {
+<span class="fc bfc" id="L1514" title="All 2 branches covered.">        if (!getRule(REF_AS_PARENT_IN_ALLOF)) {</span>
+<span class="fc" id="L1515">            return;</span>
+        }
+
+<span class="fc bfc" id="L1518" title="All 2 branches covered.">        if (schema.getAllOf() == null) {</span>
+<span class="fc" id="L1519">            return;</span>
+        }
+
+<span class="fc bfc" id="L1522" title="All 2 branches covered.">        if (schema.getAllOf().size() == 1) {</span>
+<span class="fc" id="L1523">            return;</span>
+        }
+
+<span class="fc bfc" id="L1526" title="All 2 branches covered.">        for (Object item : schema.getAllOf()) {</span>
+<span class="fc bfc" id="L1527" title="All 2 branches covered.">            if (!(item instanceof Schema)) {</span>
+<span class="fc" id="L1528">                throw new IllegalArgumentException(&quot;Error! allOf schema is not of the type Schema: &quot; + item);</span>
+            }
+<span class="fc" id="L1530">            Schema s = (Schema) item;</span>
+
+<span class="fc bfc" id="L1532" title="All 2 branches covered.">            if (StringUtils.isNotEmpty(s.get$ref())) {</span>
+<span class="fc" id="L1533">                markReferencedSchemaAsParent(ModelUtils.getSimpleRef(s.get$ref()));</span>
+            }
+<span class="fc" id="L1535">        }</span>
+<span class="fc" id="L1536">    }</span>
+
+    /**
+     * Adds `x-parent: true` to the component schema referenced in an allOf (if x-parent is not present).
+     * An allOf item is a schema, so its $ref can only point to components/schemas (a schema
+     * cannot reference a request body).
+     *
+     * @param ref simple name of the referenced schema
+     */
+    private void markReferencedSchemaAsParent(String ref) {
+<span class="fc" id="L1546">        Schema refSchema = openAPI.getComponents().getSchemas().get(ref);</span>
+<span class="fc bfc" id="L1547" title="All 2 branches covered.">        if (refSchema == null) {</span>
+<span class="fc" id="L1548">            throw new IllegalArgumentException(&quot;schema cannot be null with ref &quot; + ref);</span>
+        }
+<span class="fc bfc" id="L1550" title="All 2 branches covered.">        if (refSchema.getExtensions() == null) {</span>
+<span class="fc" id="L1551">            refSchema.setExtensions(new HashMap&lt;&gt;());</span>
+        }
+
+        // keep x-parent if it already exists
+<span class="fc bfc" id="L1555" title="All 2 branches covered.">        if (!refSchema.getExtensions().containsKey(X_PARENT)) {</span>
+<span class="fc" id="L1556">            refSchema.getExtensions().put(X_PARENT, true);</span>
+        }
+
+<span class="fc" id="L1559">        LOGGER.debug(&quot;processUseAllOfRefAsParent added `x-parent: true` to {}&quot;, refSchema);</span>
+<span class="fc" id="L1560">    }</span>
+
+    /**
+     * Remove/hide the x-internal in operations and model.
+     *
+     * @param operation Operation
+     */
+    protected void processRemoveXInternalFromOperation(Operation operation) {
+<span class="fc bfc" id="L1568" title="All 2 branches covered.">        if (!getRule(REMOVE_X_INTERNAL)) {</span>
+<span class="fc" id="L1569">            return;</span>
+        }
+
+<span class="fc bfc" id="L1572" title="All 2 branches covered.">        if (operation.getExtensions() == null) {</span>
+<span class="fc" id="L1573">            return;</span>
+        }
+
+<span class="fc bfc" id="L1576" title="All 2 branches covered.">        if (Boolean.parseBoolean(String.valueOf(operation.getExtensions().get(X_INTERNAL)))) {</span>
+<span class="fc" id="L1577">            operation.getExtensions().remove(X_INTERNAL);</span>
+        }
+<span class="fc" id="L1579">    }</span>
+
+    /**
+     * Keep only first tag in the operation if the operation has more than
+     * one tag.
+     *
+     * @param operation Operation
+     */
+    protected void processKeepOnlyFirstTagInOperation(Operation operation) {
+<span class="fc bfc" id="L1588" title="All 2 branches covered.">        if (!getRule(KEEP_ONLY_FIRST_TAG_IN_OPERATION)) {</span>
+<span class="fc" id="L1589">            return;</span>
+        }
+
+<span class="fc bfc" id="L1592" title="All 6 branches covered.">        if (operation.getTags() != null &amp;&amp; !operation.getTags().isEmpty() &amp;&amp; operation.getTags().size() &gt; 1) {</span>
+            // has more than 1 tag
+<span class="fc" id="L1594">            String firstTag = operation.getTags().get(0);</span>
+<span class="fc" id="L1595">            operation.setTags(null);</span>
+<span class="fc" id="L1596">            operation.addTagsItem(firstTag);</span>
+        }
+<span class="fc" id="L1598">    }</span>
+
+    /**
+     * Set the tag name for all operations
+     *
+     * @param operation Operation
+     */
+    protected void processSetTagsForAllOperations(Operation operation) {
+<span class="fc bfc" id="L1606" title="All 2 branches covered.">        if (StringUtils.isEmpty(setTagsForAllOperations)) {</span>
+<span class="fc" id="L1607">            return;</span>
+        }
+
+<span class="fc" id="L1610">        operation.setTags(null);</span>
+<span class="fc" id="L1611">        operation.addTagsItem(setTagsForAllOperations);</span>
+<span class="fc" id="L1612">    }</span>
+
+    /**
+     * Set the tag name to operationId (or &quot;default&quot; if operationId is empty)
+     *
+     * @param operation Operation
+     */
+    protected void processSetTagsToOperationId(Operation operation) {
+<span class="fc bfc" id="L1620" title="All 2 branches covered.">        if (!getRule(SET_TAGS_TO_OPERATIONID)) {</span>
+<span class="fc" id="L1621">            return;</span>
+        }
+
+<span class="fc" id="L1624">        operation.setTags(null);</span>
+<span class="fc bfc" id="L1625" title="All 2 branches covered.">        if (StringUtils.isNotEmpty(operation.getOperationId())) {</span>
+<span class="fc" id="L1626">            operation.addTagsItem(operation.getOperationId());</span>
+        } else { // default to &quot;default&quot; if operationId is empty
+<span class="fc" id="L1628">            operation.addTagsItem(&quot;default&quot;);</span>
+        }
+<span class="fc" id="L1630">    }</span>
+
+    /**
+     * Set the tag name to the value of the provided vendor extension
+     *
+     * @param operation Operation
+     */
+    protected void processSetTagsToVendorExtension(Operation operation) {
+<span class="fc bfc" id="L1638" title="All 2 branches covered.">        if (StringUtils.isEmpty(setTagsToVendorExtension)) {</span>
+<span class="fc" id="L1639">            return;</span>
+        }
+
+<span class="fc bfc" id="L1642" title="All 2 branches covered.">        if (operation.getExtensions() == null) {</span>
+<span class="fc" id="L1643">            return;</span>
+        }
+
+<span class="fc bfc" id="L1646" title="All 2 branches covered.">        if (operation.getExtensions().containsKey(setTagsToVendorExtension)) {</span>
+<span class="fc" id="L1647">            operation.setTags(null);</span>
+<span class="fc" id="L1648">            Object argObj = operation.getExtensions().get(setTagsToVendorExtension);</span>
+<span class="fc bfc" id="L1649" title="All 2 branches covered.">            if (argObj instanceof List) {</span>
+<span class="fc" id="L1650">                List&lt;String&gt; tags = (List&lt;String&gt;) argObj;</span>
+<span class="fc bfc" id="L1651" title="All 2 branches covered.">                for (String tag : tags) {</span>
+<span class="fc" id="L1652">                    operation.addTagsItem(tag);</span>
+<span class="fc" id="L1653">                }</span>
+<span class="fc" id="L1654">            } else {</span>
+<span class="fc" id="L1655">                operation.addTagsItem(String.valueOf(argObj));</span>
+            }
+        }
+<span class="fc" id="L1658">    }</span>
+
+    protected void processFixDuplicatedOperationId(Operation operation) {
+<span class="fc bfc" id="L1661" title="All 2 branches covered.">        if (!getRule(FIX_DUPLICATED_OPERATIONID)) {</span>
+<span class="fc" id="L1662">            return;</span>
+        }
+
+        // skip null as default codegen will automatically generate one using path, http verb, etc
+<span class="fc bfc" id="L1666" title="All 2 branches covered.">        if (operation.getOperationId() == null) {</span>
+<span class="fc" id="L1667">            return;</span>
+        }
+
+<span class="fc" id="L1670">        String uniqueName = getUniqueString(operationIdSet, operation.getOperationId());</span>
+
+<span class="fc bfc" id="L1672" title="All 2 branches covered.">        if (!uniqueName.equals(operation.getOperationId())) {</span>
+<span class="fc" id="L1673">            LOGGER.info(&quot;operationId {} renamed to {} to ensure uniqueness (enabled by openapi normalizer rule `FIX_DUPLICATED_OPERATIONID`)&quot;, operation.getOperationId(), uniqueName);</span>
+<span class="fc" id="L1674">            operation.setOperationId(uniqueName);</span>
+        }
+<span class="fc" id="L1676">    }</span>
+
+    /**
+     * If the schema contains anyOf/oneOf and properties, remove oneOf/anyOf as these serve as rules to
+     * ensure inter-dependency between properties. It's a workaround as such validation is not supported at the moment.
+     *
+     * @param schema Schema
+     */
+    protected void processRemoveAnyOfOneOfAndKeepPropertiesOnly(Schema schema) {
+<span class="fc bfc" id="L1685" title="All 2 branches covered.">        if (!getRule(REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY)) {</span>
+<span class="fc" id="L1686">            return;</span>
+        }
+
+<span class="fc bfc" id="L1689" title="All 4 branches covered.">        boolean hasAnyOfOrOneOf = ModelUtils.hasOneOf(schema) || ModelUtils.hasAnyOf(schema);</span>
+<span class="fc bfc" id="L1690" title="All 2 branches covered.">        boolean notAllOf = schema.getAllOf() == null;</span>
+<span class="fc bfc" id="L1691" title="All 6 branches covered.">        if (hasAnyOfOrOneOf &amp;&amp; ModelUtils.hasProperties(schema) &amp;&amp; notAllOf) {</span>
+            // clear oneOf, anyOf
+<span class="fc" id="L1693">            schema.setOneOf(null);</span>
+<span class="fc" id="L1694">            schema.setAnyOf(null);</span>
+        }
+<span class="fc" id="L1696">    }</span>
+
+    /**
+     * If the schema is anyOf and the sub-schemas are either string or enum of string,
+     * then simplify it to just enum of string as many generators do not yet support anyOf.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSimplifyAnyOfStringAndEnumString(Schema schema) {
+<span class="fc bfc" id="L1706" title="All 2 branches covered.">        if (!getRule(SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING)) {</span>
+<span class="fc" id="L1707">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L1710" title="All 2 branches covered.">        if (schema.getAnyOf() == null) {</span>
+            // ComposedSchema, Schema with `type: null`
+<span class="fc" id="L1712">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L1715" title="All 2 branches covered.">        if (schema.getAnyOf().size() != 2) {</span>
+<span class="fc" id="L1716">            return schema;</span>
+        }
+
+<span class="fc" id="L1719">        Schema s0 = ModelUtils.unaliasSchema(openAPI, (Schema) schema.getAnyOf().get(0));</span>
+<span class="fc" id="L1720">        Schema s1 = ModelUtils.unaliasSchema(openAPI, (Schema) schema.getAnyOf().get(1));</span>
+<span class="fc" id="L1721">        s0 = ModelUtils.getReferencedSchema(openAPI, s0);</span>
+<span class="fc" id="L1722">        s1 = ModelUtils.getReferencedSchema(openAPI, s1);</span>
+
+        // find the string schema (enum)
+        Schema result;
+<span class="pc bpc" id="L1726" title="1 of 4 branches missed.">        if (s0 instanceof StringSchema &amp;&amp; s1 instanceof StringSchema) {</span>
+<span class="fc bfc" id="L1727" title="All 2 branches covered.">            if (((StringSchema) s0).getEnum() != null) { // s0 is enum, s1 is string</span>
+<span class="fc" id="L1728">                result = s0;</span>
+<span class="fc bfc" id="L1729" title="All 2 branches covered.">            } else if (((StringSchema) s1).getEnum() != null) { // s1 is enum, s0 is string</span>
+<span class="fc" id="L1730">                result = s1;</span>
+            } else { // both are string
+<span class="fc" id="L1732">                result = schema;</span>
+            }
+        } else {
+<span class="fc" id="L1735">            result = schema;</span>
+        }
+
+        // set nullable
+<span class="fc bfc" id="L1739" title="All 2 branches covered.">        if (schema.getNullable() != null) {</span>
+<span class="fc" id="L1740">            result.setNullable(schema.getNullable());</span>
+        }
+
+        // set default
+<span class="fc bfc" id="L1744" title="All 2 branches covered.">        if (schema.getDefault() != null) {</span>
+<span class="fc" id="L1745">            result.setDefault(schema.getDefault());</span>
+        }
+
+<span class="fc" id="L1748">        return result;</span>
+    }
+
+
+    /**
+     * If the schema is anyOf and all sub-schemas are enums (with one or more values),
+     * then simplify it to a single enum schema containing all the values.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSimplifyAnyOfEnum(Schema schema) {
+<span class="fc bfc" id="L1760" title="All 2 branches covered.">        if (!getRule(SIMPLIFY_ONEOF_ANYOF_ENUM)) {</span>
+<span class="fc" id="L1761">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L1764" title="All 4 branches covered.">        if (schema.getAnyOf() == null || schema.getAnyOf().isEmpty()) {</span>
+<span class="fc" id="L1765">            return schema;</span>
+        }
+<span class="fc bfc" id="L1767" title="All 6 branches covered.">        if(ModelUtils.hasOneOf(schema) || ModelUtils.hasAllOf(schema) || schema.getNot() != null) {</span>
+            //only convert to enum if anyOf is the only composition
+<span class="fc" id="L1769">            return schema;</span>
+        }
+
+<span class="fc" id="L1772">        return simplifyComposedSchemaWithEnums(schema, schema.getAnyOf(), &quot;anyOf&quot;);</span>
+    }
+
+    /**
+     * If the schema is oneOf and all sub-schemas are enums (with one or more values),
+     * then simplify it to a single enum schema containing all the values.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSimplifyOneOfEnum(Schema schema) {
+<span class="fc bfc" id="L1783" title="All 2 branches covered.">        if (!getRule(SIMPLIFY_ONEOF_ANYOF_ENUM)) {</span>
+<span class="fc" id="L1784">            return schema;</span>
+        }
+
+<span class="pc bpc" id="L1787" title="1 of 4 branches missed.">        if (schema.getOneOf() == null || schema.getOneOf().isEmpty()) {</span>
+<span class="fc" id="L1788">            return schema;</span>
+        }
+<span class="fc bfc" id="L1790" title="All 6 branches covered.">        if(ModelUtils.hasAnyOf(schema) || ModelUtils.hasAllOf(schema) || schema.getNot() != null) {</span>
+            //only convert to enum if oneOf is the only composition
+<span class="fc" id="L1792">            return schema;</span>
+        }
+
+<span class="fc" id="L1795">        return simplifyComposedSchemaWithEnums(schema, schema.getOneOf(), &quot;oneOf&quot;);</span>
+    }
+
+    /**
+     * Simplifies a composed schema (oneOf/anyOf) where all sub-schemas are enums
+     * to a single enum schema containing all the values.
+     *
+     * @param schema Schema to modify
+     * @param subSchemas List of sub-schemas to check
+     * @param composedType Type of composed schema (&quot;oneOf&quot; or &quot;anyOf&quot;)
+     * @return Simplified schema
+     */
+    protected Schema simplifyComposedSchemaWithEnums(Schema schema, List&lt;Object&gt; subSchemas, String composedType) {
+<span class="fc" id="L1808">        Schema enumSchema = EnumUtils.simplifyComposedSchemaWithEnums(schema, subSchemas, composedType, openAPI);</span>
+<span class="fc bfc" id="L1809" title="All 2 branches covered.">        if (hasComposedSchemaWithEnumsBeenSimplified(schema, composedType)) {</span>
+<span class="fc" id="L1810">            LOGGER.debug(ONE_OF_ANY_OF_ENUM_SIMPLIFIED, composedType, enumSchema, SIMPLIFY_ONEOF_ANYOF_ENUM);</span>
+        }
+<span class="fc" id="L1812">        return enumSchema;</span>
+    }
+
+    private boolean hasComposedSchemaWithEnumsBeenSimplified(Schema schema, String composedType) {
+<span class="fc bfc" id="L1816" title="All 4 branches covered.">        boolean oneOfSimplified = ONE_OF.equals(composedType) &amp;&amp; schema.getOneOf() == null;</span>
+<span class="fc bfc" id="L1817" title="All 4 branches covered.">        boolean anyOfSimplified = ANY_OF.equals(composedType) &amp;&amp; schema.getAnyOf() == null;</span>
+<span class="fc bfc" id="L1818" title="All 4 branches covered.">        return oneOfSimplified || anyOfSimplified;</span>
+    }
+
+    /**
+     * If the schema is oneOf and the sub-schemas is null, set `nullable: true`
+     * instead.
+     * If there's only one sub-schema, simply return the sub-schema directly.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSimplifyOneOf(Schema schema) {
+<span class="fc bfc" id="L1830" title="All 2 branches covered.">        if (!getRule(SIMPLIFY_ONEOF_ANYOF)) {</span>
+<span class="fc" id="L1831">            return schema;</span>
+        }
+
+<span class="fc" id="L1834">        List&lt;Schema&gt; oneOfSchemas = schema.getOneOf();</span>
+<span class="fc bfc" id="L1835" title="All 2 branches covered.">        if (oneOfSchemas != null) {</span>
+            // simplify any type with 6 sub-schemas (string, integer, etc) in oneOf
+<span class="fc bfc" id="L1837" title="All 2 branches covered.">            if (oneOfSchemas.size() == 6) {</span>
+<span class="fc" id="L1838">                TreeSet&lt;String&gt; ts = new TreeSet&lt;&gt;();</span>
+<span class="fc bfc" id="L1839" title="All 2 branches covered.">                for (Schema s : oneOfSchemas) {</span>
+<span class="fc" id="L1840">                    s = ModelUtils.getReferencedSchema(openAPI, s);</span>
+<span class="fc" id="L1841">                    String type = ModelUtils.getType(s);</span>
+<span class="fc bfc" id="L1842" title="All 2 branches covered.">                    if (type == null) {</span>
+<span class="fc" id="L1843">                        LOGGER.debug(&quot;Error null type found in schema when simplifying any type with 6 sub-schemas: {}&quot;, s);</span>
+                    } else {
+<span class="fc" id="L1845">                        ts.add(type);</span>
+                    }
+<span class="fc" id="L1847">                }</span>
+
+<span class="fc bfc" id="L1849" title="All 2 branches covered.">                if (ts.equals(anyTypeTreeSet)) {</span>
+<span class="fc" id="L1850">                    Schema anyType = new Schema();</span>
+<span class="fc" id="L1851">                    anyType.setDescription(schema.getDescription());</span>
+<span class="fc" id="L1852">                    anyType.setNullable(schema.getNullable());</span>
+<span class="fc" id="L1853">                    anyType.setExtensions(schema.getExtensions());</span>
+<span class="fc" id="L1854">                    anyType.setTitle(schema.getTitle());</span>
+<span class="fc" id="L1855">                    anyType.setExample(schema.getExample());</span>
+<span class="fc" id="L1856">                    anyType.setExamples(schema.getExamples());</span>
+<span class="fc" id="L1857">                    anyType.setDefault(schema.getDefault());</span>
+<span class="fc" id="L1858">                    anyType.setDeprecated(schema.getDeprecated());</span>
+<span class="fc" id="L1859">                    return anyType;</span>
+                }
+            }
+
+<span class="fc" id="L1863">            schema = simplifyOneOfAnyOfWithOnlyOneNonNullSubSchema(openAPI, schema, oneOfSchemas);</span>
+<span class="fc" id="L1864">            clearOneOf(schema);</span>
+        }
+
+<span class="fc" id="L1867">        return schema;</span>
+    }
+
+    /**
+     * Removes the {@code oneOf} from the schema if it is considered to not contain information that the generator can
+     * currently act upon. The schema is left untouched if all the {@code oneOf} branches contain an OAS 3.1 {@code const}.
+     * This since that structure can potentially be used for enum interpretation.
+     */
+    private void clearOneOf(Schema schema) {
+<span class="fc bfc" id="L1876" title="All 6 branches covered.">        if ((ModelUtils.isIntegerSchema(schema) || ModelUtils.isNumberSchema(schema) || ModelUtils.isStringSchema(schema))</span>
+<span class="fc bfc" id="L1877" title="All 2 branches covered.">                &amp;&amp; !isOneOfOfConsts(schema)) {</span>
+<span class="fc" id="L1878">            schema.setOneOf(null);</span>
+        }
+<span class="fc" id="L1880">    }</span>
+
+    /**
+     * Ensure inheritance is correctly defined for OneOf and Discriminators.
+     *
+     * For schemas containing oneOf and discriminator.propertyName:
+     * &lt;ul&gt;
+     *  &lt;li&gt;Create the mappings as $refs&lt;/li&gt;
+     *  &lt;li&gt;Remove OneOf&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+    protected Schema processReplaceOneOfByMapping(Schema schema) {
+<span class="fc bfc" id="L1892" title="All 4 branches covered.">        if (!getRule(REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING) || schema.getOneOf() == null) {</span>
+<span class="fc" id="L1893">            return schema;</span>
+        }
+<span class="fc" id="L1895">        Discriminator discriminator = schema.getDiscriminator();</span>
+<span class="fc bfc" id="L1896" title="All 2 branches covered.">        if (discriminator == null) {</span>
+<span class="fc" id="L1897">            return schema;</span>
+        }
+<span class="fc bfc" id="L1899" title="All 2 branches covered.">        if (isInlineSchema(schema)) {</span>
+            // the For referenced schemas, ensure that there is an allOf with this schema.
+<span class="fc" id="L1901">            LOGGER.warn(&quot;Inline oneOf schema not supported by REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization&quot;);</span>
+<span class="fc" id="L1902">            return schema;</span>
+        }
+<span class="fc bfc" id="L1904" title="All 4 branches covered.">        if (discriminator.getMapping() == null &amp;&amp; discriminator.getPropertyName() != null) {</span>
+<span class="fc" id="L1905">            replaceOneOfByNewMapping(schema, discriminator);</span>
+<span class="fc bfc" id="L1906" title="All 2 branches covered.">        } else if (discriminator.getPropertyName() == null) {</span>
+<span class="fc" id="L1907">            LOGGER.warn(&quot;Missing property name in discriminator&quot;);</span>
+<span class="fc bfc" id="L1908" title="All 2 branches covered.">        } else if (discriminator.getMapping().size() != schema.getOneOf().size()) {</span>
+            // the mapping is not null here: the first branch handles a null mapping with a property name
+<span class="fc" id="L1910">            LOGGER.warn(&quot;Discriminator mapping size {} mismatch with oneOf size {}&quot;, discriminator.getMapping().size(), schema.getOneOf().size());</span>
+        } else {
+            // remove oneOf and only keep the discriminator mapping
+<span class="fc" id="L1913">            LOGGER.info(&quot;Removing oneOf, discriminator mapping takes precedences on OneOfs&quot;);</span>
+<span class="fc" id="L1914">            schema.oneOf(null);</span>
+        }
+
+<span class="fc" id="L1917">        return schema;</span>
+    }
+
+    /**
+     * Creates the discriminator mapping from the oneOf $refs and removes the oneOf.
+     *
+     * @param schema        Schema with oneOf and discriminator.propertyName (no mapping)
+     * @param discriminator the discriminator of the schema
+     */
+    private void replaceOneOfByNewMapping(Schema schema, Discriminator discriminator) {
+<span class="fc" id="L1927">        List&lt;Schema&gt; oneOfs = schema.getOneOf();</span>
+<span class="fc bfc" id="L1928" title="All 4 branches covered.">        if (oneOfs.stream().anyMatch(oneOf -&gt; oneOf.get$ref() == null)) {</span>
+<span class="fc" id="L1929">            LOGGER.warn(&quot;oneOf should only contain $ref for REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization&quot;);</span>
+<span class="fc" id="L1930">            return;</span>
+        }
+<span class="fc" id="L1932">        Map&lt;String, String&gt; mappings = new TreeMap&lt;&gt;();</span>
+        // is the discriminator attribute already in this schema?
+        // if yes, it will be deleted in references oneOf to avoid duplicates
+<span class="fc bfc" id="L1935" title="All 2 branches covered.">        boolean hasProperty = findProperty(schema, discriminator.getPropertyName(), false, new HashSet&lt;&gt;()) != null;</span>
+<span class="fc" id="L1936">        discriminator.setMapping(mappings);</span>
+<span class="fc bfc" id="L1937" title="All 2 branches covered.">        for (Schema oneOf : oneOfs) {</span>
+<span class="fc" id="L1938">            String refSchema = oneOf.get$ref();</span>
+<span class="fc" id="L1939">            String name = getDiscriminatorValue(refSchema, discriminator.getPropertyName(), hasProperty, new HashSet&lt;&gt;(List.of(schema)));</span>
+<span class="fc" id="L1940">            mappings.put(name, refSchema);</span>
+<span class="fc" id="L1941">        }</span>
+        // remove oneOf and only keep the new discriminator mapping
+<span class="fc" id="L1943">        schema.oneOf(null);</span>
+<span class="fc" id="L1944">    }</span>
+
+    private boolean isInlineSchema(Schema schema) {
+<span class="pc bpc" id="L1947" title="2 of 4 branches missed.">        if (openAPI.getComponents()!=null &amp;&amp; openAPI.getComponents().getSchemas()!=null) {</span>
+<span class="fc" id="L1948">            int identity = System.identityHashCode(schema);</span>
+<span class="fc bfc" id="L1949" title="All 2 branches covered.">            for (Schema componentSchema: openAPI.getComponents().getSchemas().values()) {</span>
+<span class="fc bfc" id="L1950" title="All 2 branches covered.">                if (System.identityHashCode(componentSchema) == identity) {</span>
+<span class="fc" id="L1951">                    return false;</span>
+                }
+<span class="fc" id="L1953">            }</span>
+        }
+<span class="fc" id="L1955">        return true;</span>
+    }
+
+    /**
+     * Best effort to retrieve a good discriminator value.
+     * By order of precedence:
+     * &lt;ul&gt;
+     *  &lt;li&gt;x-discriminator-value&lt;/li&gt;
+     *  &lt;li&gt;single enum value for attribute used by the discriminator.propertyName&lt;/li&gt;
+     *  &lt;li&gt;hame of the schema&lt;/li&gt;
+     * &lt;/ul&gt;
+     *
+     * @param refSchema $ref value like #/components/schemas/Dog
+     * @param discriminatorPropertyName name of the property used in the discriminator mapping
+     * @param propertyAlreadyPresent if true, delete the property in the referenced schemas to avoid duplicates
+     *
+     * @return the name
+     */
+    protected String getDiscriminatorValue(String refSchema, String discriminatorPropertyName, boolean propertyAlreadyPresent, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L1974">        String schemaName = ModelUtils.getSimpleRef(refSchema);</span>
+<span class="fc" id="L1975">        Schema schema = ModelUtils.getSchema(openAPI, schemaName);</span>
+<span class="fc" id="L1976">        Schema property = findProperty(schema, discriminatorPropertyName, propertyAlreadyPresent, visitedSchemas);</span>
+<span class="fc bfc" id="L1977" title="All 4 branches covered.">        if (schema != null &amp;&amp; schema.getExtensions() != null) {</span>
+<span class="fc" id="L1978">            Object discriminatorValue = schema.getExtensions().get(&quot;x-discriminator-value&quot;);</span>
+<span class="pc bpc" id="L1979" title="1 of 2 branches missed.">            if (discriminatorValue != null) {</span>
+<span class="fc" id="L1980">                return discriminatorValue.toString();</span>
+            }
+        }
+
+        // find the discriminator value as a unique enum value
+<span class="fc" id="L1985">        property = ModelUtils.getReferencedSchema(openAPI, property);</span>
+<span class="fc bfc" id="L1986" title="All 2 branches covered.">        if (property != null) {</span>
+<span class="fc" id="L1987">            List enums = property.getEnum();</span>
+<span class="pc bpc" id="L1988" title="1 of 4 branches missed.">            if (enums != null &amp;&amp; enums.size() == 1) {</span>
+<span class="fc" id="L1989">                return enums.get(0).toString();</span>
+            }
+        }
+
+<span class="fc" id="L1993">        return schemaName;</span>
+    }
+
+    /**
+     * find a property under the schema.
+     *
+     * @param schema
+     * @param propertyName property to find
+     * @param toDelete if true delete the found property
+     * @param visitedSchemas avoid infinite recursion
+     * @return found property or null if not found.
+     */
+    private Schema findProperty(Schema schema, String propertyName, boolean toDelete, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L2006">        schema = ModelUtils.getReferencedSchema(openAPI, schema);</span>
+<span class="pc bpc" id="L2007" title="1 of 6 branches missed.">        if (propertyName == null || schema == null || visitedSchemas.contains(schema)) {</span>
+<span class="fc" id="L2008">            return null;</span>
+        }
+<span class="fc" id="L2010">        visitedSchemas.add(schema);</span>
+<span class="fc" id="L2011">        Map&lt;String, Schema&gt; properties = schema.getProperties();</span>
+<span class="fc bfc" id="L2012" title="All 2 branches covered.">        if (properties != null) {</span>
+<span class="fc" id="L2013">            Schema property = ModelUtils.getReferencedSchema(openAPI, properties.get(propertyName));</span>
+<span class="fc bfc" id="L2014" title="All 2 branches covered.">            if (property != null) {</span>
+<span class="fc bfc" id="L2015" title="All 2 branches covered.">                if (toDelete) {</span>
+<span class="fc" id="L2016">                    removeProperty(schema, propertyName);</span>
+                }
+<span class="fc" id="L2018">                return property;</span>
+            }
+        }
+
+<span class="fc" id="L2022">        return findPropertyInAllOf(schema.getAllOf(), propertyName, toDelete, visitedSchemas);</span>
+    }
+
+    /**
+     * Removes a property from a schema (and the properties map, if it becomes empty).
+     *
+     * @param schema       Schema
+     * @param propertyName property to remove
+     */
+    private void removeProperty(Schema schema, String propertyName) {
+<span class="pc bpc" id="L2032" title="1 of 2 branches missed.">        if (schema.getProperties().remove(propertyName) != null) {</span>
+<span class="fc" id="L2033">            LOGGER.info(&quot;property {} has been removed in REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization&quot;, propertyName);</span>
+<span class="fc bfc" id="L2034" title="All 2 branches covered.">            if (schema.getProperties().isEmpty()) {</span>
+<span class="fc" id="L2035">                schema.setProperties(null);</span>
+            }
+        }
+<span class="fc" id="L2038">    }</span>
+
+    /**
+     * find a property in the allOf sub-schemas.
+     *
+     * @param allOfs         allOf sub-schemas (may be null)
+     * @param propertyName   property to find
+     * @param toDelete       if true delete the found property
+     * @param visitedSchemas avoid infinite recursion
+     * @return found property or null if not found.
+     */
+    private Schema findPropertyInAllOf(List&lt;Schema&gt; allOfs, String propertyName, boolean toDelete, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc bfc" id="L2050" title="All 2 branches covered.">        if (allOfs == null) {</span>
+<span class="fc" id="L2051">            return null;</span>
+        }
+
+<span class="pc bpc" id="L2054" title="1 of 2 branches missed.">        for (Schema child : allOfs) {</span>
+<span class="fc" id="L2055">            Schema found = findProperty(child, propertyName, toDelete, visitedSchemas);</span>
+<span class="fc bfc" id="L2056" title="All 2 branches covered.">            if (found != null) {</span>
+<span class="fc" id="L2057">                return found;</span>
+            }
+<span class="fc" id="L2059">        }</span>
+
+<span class="nc" id="L2061">        return null;</span>
+    }
+
+
+    /**
+     * ensure that all schemas referenced in the discriminator mapping has an allOf to the parent schema.
+     *
+     * This allows DefaultCodeGen to detect inheritance.
+     *
+     * @param parent parent schma
+     * @param parentName name of the parent schema
+     */
+    protected void ensureInheritanceForDiscriminatorMappings(Schema parent, String parentName) {
+<span class="fc" id="L2074">        Discriminator discriminator = parent.getDiscriminator();</span>
+<span class="fc bfc" id="L2075" title="All 4 branches covered.">        if (discriminator != null &amp;&amp; discriminator.getMapping() != null) {</span>
+<span class="fc bfc" id="L2076" title="All 2 branches covered.">            for (String mapping : discriminator.getMapping().values()) {</span>
+<span class="fc" id="L2077">                String refSchemaName = ModelUtils.getSimpleRef(mapping);</span>
+<span class="fc" id="L2078">                Schema child = ModelUtils.getSchema(openAPI, refSchemaName);</span>
+<span class="fc bfc" id="L2079" title="All 4 branches covered.">                if (child != null &amp;&amp; parentName != null) {</span>
+<span class="fc" id="L2080">                    ensureInheritanceForDiscriminatorMapping(parent, child, parentName, new HashSet&lt;&gt;());</span>
+                }
+<span class="fc" id="L2082">            }</span>
+        }
+<span class="fc" id="L2084">    }</span>
+
+    /**
+     * If not already present, add in the child an allOf referencing the parent.
+     */
+    protected void ensureInheritanceForDiscriminatorMapping(Schema parent, Schema child, String parentName, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L2090">        String reference = &quot;#/components/schemas/&quot; + parentName;</span>
+<span class="fc" id="L2091">        List&lt;Schema&gt; allOf = child.getAllOf();</span>
+<span class="fc bfc" id="L2092" title="All 2 branches covered.">        if (allOf != null) {</span>
+<span class="fc bfc" id="L2093" title="All 2 branches covered.">            if (isParentReferencedInChild(parent, child, reference, visitedSchemas)) {</span>
+                // already done, so no need to add
+<span class="fc" id="L2095">                return;</span>
+            }
+<span class="fc" id="L2097">            Schema refToParent = new Schema&lt;&gt;().$ref(reference);</span>
+<span class="fc" id="L2098">            allOf.add(refToParent);</span>
+<span class="fc" id="L2099">        } else {</span>
+<span class="fc" id="L2100">            allOf = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L2101">            child.setAllOf(allOf);</span>
+<span class="fc" id="L2102">            Schema refToParent = new Schema&lt;&gt;().$ref(reference);</span>
+<span class="fc" id="L2103">            allOf.add(refToParent);</span>
+<span class="fc" id="L2104">            Map&lt;String, Schema&gt; childProperties = child.getProperties();</span>
+<span class="fc bfc" id="L2105" title="All 2 branches covered.">            if (childProperties != null) {</span>
+                // move the properties inside the new allOf.
+<span class="fc" id="L2107">                Schema newChildProperties = new Schema&lt;&gt;()</span>
+<span class="fc" id="L2108">                        .properties(childProperties)</span>
+<span class="fc" id="L2109">                        .additionalProperties(child.getAdditionalProperties());</span>
+<span class="fc" id="L2110">                ModelUtils.copyMetadata(child, newChildProperties);</span>
+<span class="fc" id="L2111">                allOf.add(newChildProperties);</span>
+<span class="fc" id="L2112">                child.properties(null)</span>
+<span class="fc" id="L2113">                        .type(null)</span>
+<span class="fc" id="L2114">                        .additionalProperties(null)</span>
+<span class="fc" id="L2115">                        .description(null)</span>
+<span class="fc" id="L2116">                        ._default(null)</span>
+<span class="fc" id="L2117">                        .deprecated(null)</span>
+<span class="fc" id="L2118">                        .example(null)</span>
+<span class="fc" id="L2119">                        .examples(null)</span>
+<span class="fc" id="L2120">                        .readOnly(null)</span>
+<span class="fc" id="L2121">                        .writeOnly(null)</span>
+<span class="fc" id="L2122">                        .title(null);</span>
+            }
+        }
+<span class="fc" id="L2125">    }</span>
+
+    /**
+     * return true if the child as an allOf referencing the parent schema.
+     */
+    private boolean isParentReferencedInChild(Schema parent, Schema child, String reference, Set&lt;Schema&gt; visitedSchemas) {
+<span class="pc bpc" id="L2131" title="1 of 4 branches missed.">        if (child == null || visitedSchemas.contains(child)) {</span>
+<span class="fc" id="L2132">            return false;</span>
+        }
+<span class="fc bfc" id="L2134" title="All 4 branches covered.">        if (child.get$ref() != null &amp;&amp; child.get$ref().equals(reference)) {</span>
+<span class="fc" id="L2135">            return true;</span>
+        }
+<span class="fc" id="L2137">        child = ModelUtils.getReferencedSchema(openAPI, child);</span>
+<span class="fc bfc" id="L2138" title="All 2 branches covered.">        if (visitedSchemas.contains(child)) {</span>
+<span class="fc" id="L2139">            return false;</span>
+        }
+<span class="fc" id="L2141">        visitedSchemas.add(child);</span>
+<span class="fc" id="L2142">        List&lt;Schema&gt; allOf = child.getAllOf();</span>
+<span class="fc bfc" id="L2143" title="All 2 branches covered.">        if (allOf != null) {</span>
+<span class="fc bfc" id="L2144" title="All 2 branches covered.">            for (Schema  schema : allOf) {</span>
+<span class="fc bfc" id="L2145" title="All 2 branches covered.">                if (isParentReferencedInChild(parent, schema, reference, visitedSchemas)) {</span>
+<span class="fc" id="L2146">                    return true;</span>
+                }
+<span class="fc" id="L2148">            }</span>
+        }
+<span class="fc" id="L2150">        return false;</span>
+    }
+
+    /**
+     * Set nullable to true in array/set if needed.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSetArraytoNullable(Schema schema) {
+<span class="fc bfc" id="L2160" title="All 2 branches covered.">        if (!getRule(SET_CONTAINER_TO_NULLABLE)) {</span>
+<span class="fc" id="L2161">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L2164" title="All 2 branches covered.">        if (Boolean.TRUE.equals(schema.getUniqueItems())) { // a set</span>
+<span class="fc bfc" id="L2165" title="All 2 branches covered.">            if (updateSetToNullable) {</span>
+<span class="fc" id="L2166">                return setNullable(schema);</span>
+            }
+        } else { // array
+<span class="fc bfc" id="L2169" title="All 2 branches covered.">            if (updateArrayToNullable) {</span>
+<span class="fc" id="L2170">                return setNullable(schema);</span>
+            }
+        }
+
+<span class="fc" id="L2174">        return schema;</span>
+    }
+
+    /**
+     * Set nullable to true in primitive types (e.g. string) if needed.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSetPrimitiveTypesToNullable(Schema schema) {
+<span class="fc bfc" id="L2184" title="All 2 branches covered.">        if (!getRule(SET_PRIMITIVE_TYPES_TO_NULLABLE)) {</span>
+<span class="fc" id="L2185">            return schema;</span>
+        }
+
+<span class="fc" id="L2188">        String type = schema.getType();</span>
+<span class="fc bfc" id="L2189" title="All 6 branches covered.">        if ((updateStringToNullable &amp;&amp; TYPE_STRING.equals(type))</span>
+<span class="fc bfc" id="L2190" title="All 4 branches covered.">                || (updateIntegerToNullable &amp;&amp; TYPE_INTEGER.equals(type))</span>
+<span class="fc bfc" id="L2191" title="All 4 branches covered.">                || (updateNumberToNullable &amp;&amp; TYPE_NUMBER.equals(type))</span>
+<span class="fc bfc" id="L2192" title="All 2 branches covered.">                || (updateBooleanToNullable &amp;&amp; TYPE_BOOLEAN.equals(type))) {</span>
+<span class="fc" id="L2193">            return setNullable(schema);</span>
+        }
+
+<span class="fc" id="L2196">        return schema;</span>
+    }
+
+    protected Schema setNullable(Schema schema) {
+<span class="fc bfc" id="L2200" title="All 6 branches covered.">        if (schema.getNullable() != null || (schema.getExtensions() != null &amp;&amp; schema.getExtensions().containsKey(X_NULLABLE))) {</span>
+            // already set, don't overwrite
+<span class="fc" id="L2202">            return schema;</span>
+        }
+<span class="fc" id="L2204">        schema.setNullable(true);</span>
+<span class="fc" id="L2205">        return schema;</span>
+    }
+
+    /**
+     * Set nullable to true in map if needed.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSetMapToNullable(Schema schema) {
+<span class="fc bfc" id="L2215" title="All 2 branches covered.">        if (!getRule(SET_CONTAINER_TO_NULLABLE)) {</span>
+<span class="fc" id="L2216">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L2219" title="All 2 branches covered.">        if (updateMapToNullable) {</span>
+<span class="fc" id="L2220">            return setNullable(schema);</span>
+        }
+
+<span class="fc" id="L2223">        return schema;</span>
+    }
+
+    /**
+     * If the schema is anyOf and the sub-schemas is null, set `nullable: true` instead.
+     * If there's only one sub-schema, simply return the sub-schema directly.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processSimplifyAnyOf(Schema schema) {
+<span class="fc bfc" id="L2234" title="All 2 branches covered.">        if (!getRule(SIMPLIFY_ONEOF_ANYOF)) {</span>
+<span class="fc" id="L2235">            return schema;</span>
+        }
+
+<span class="fc" id="L2238">        List&lt;Schema&gt; anyOfSchemas = schema.getAnyOf();</span>
+<span class="pc bpc" id="L2239" title="1 of 2 branches missed.">        if (anyOfSchemas != null) {</span>
+            // simplify any type with 6 sub-schemas (string, integer, etc) in anyOf
+<span class="fc bfc" id="L2241" title="All 2 branches covered.">            if (anyOfSchemas.size() == 6) {</span>
+<span class="fc" id="L2242">                TreeSet&lt;String&gt; ts = new TreeSet&lt;&gt;();</span>
+<span class="fc bfc" id="L2243" title="All 2 branches covered.">                for (Schema s : anyOfSchemas) {</span>
+<span class="fc" id="L2244">                    s = ModelUtils.getReferencedSchema(openAPI, s);</span>
+<span class="fc" id="L2245">                    String type = ModelUtils.getType(s);</span>
+<span class="fc bfc" id="L2246" title="All 2 branches covered.">                    if (type == null) {</span>
+<span class="fc" id="L2247">                        LOGGER.debug(&quot;Error null type found in schema when simplifying any type with 6 sub-schemas: {}&quot;, s);</span>
+                    } else {
+<span class="fc" id="L2249">                        ts.add(type);</span>
+                    }
+<span class="fc" id="L2251">                }</span>
+
+<span class="fc bfc" id="L2253" title="All 2 branches covered.">                if (ts.equals(anyTypeTreeSet)) {</span>
+<span class="fc" id="L2254">                    Schema anyType = new Schema();</span>
+<span class="fc" id="L2255">                    anyType.setDescription(schema.getDescription());</span>
+<span class="fc" id="L2256">                    anyType.setNullable(schema.getNullable());</span>
+<span class="fc" id="L2257">                    anyType.setExtensions(schema.getExtensions());</span>
+<span class="fc" id="L2258">                    anyType.setTitle(schema.getTitle());</span>
+<span class="fc" id="L2259">                    anyType.setExample(schema.getExample());</span>
+<span class="fc" id="L2260">                    anyType.setExamples(schema.getExamples());</span>
+<span class="fc" id="L2261">                    anyType.setDefault(schema.getDefault());</span>
+<span class="fc" id="L2262">                    anyType.setDeprecated(schema.getDeprecated());</span>
+<span class="fc" id="L2263">                    return anyType;</span>
+                }
+            }
+
+<span class="fc" id="L2267">            schema = simplifyOneOfAnyOfWithOnlyOneNonNullSubSchema(openAPI, schema, anyOfSchemas);</span>
+        }
+
+<span class="fc" id="L2270">        return schema;</span>
+    }
+
+    /**
+     * If the schema is boolean and its enum is defined,
+     * then simply it to just boolean.
+     *
+     * @param schema Schema
+     */
+    protected void processSimplifyBooleanEnum(Schema schema) {
+<span class="fc bfc" id="L2280" title="All 2 branches covered.">        if (!getRule(SIMPLIFY_BOOLEAN_ENUM)) {</span>
+<span class="fc" id="L2281">            return;</span>
+        }
+
+<span class="fc bfc" id="L2284" title="All 2 branches covered.">        if (schema instanceof BooleanSchema) {</span>
+<span class="fc" id="L2285">            BooleanSchema bs = (BooleanSchema) schema;</span>
+<span class="fc bfc" id="L2286" title="All 4 branches covered.">            if (bs.getEnum() != null &amp;&amp; !bs.getEnum().isEmpty()) { // enum defined</span>
+<span class="fc" id="L2287">                bs.setEnum(null);</span>
+            }
+        }
+<span class="fc" id="L2290">    }</span>
+
+    /**
+     * If the schema is integer and the max value is invalid (out of bound)
+     * then add x-unsigned to use unsigned integer/long instead.
+     *
+     * @param schema Schema
+     */
+    protected void processAddUnsignedToIntegerWithInvalidMaxValue(Schema schema) {
+<span class="fc bfc" id="L2299" title="All 2 branches covered.">        if (!getRule(ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE)) {</span>
+<span class="fc" id="L2300">            return;</span>
+        }
+
+<span class="fc bfc" id="L2303" title="All 2 branches covered.">        if (schema instanceof IntegerSchema) {</span>
+<span class="fc bfc" id="L2304" title="All 2 branches covered.">            if (ModelUtils.isLongSchema(schema)) {</span>
+<span class="fc bfc" id="L2305" title="All 2 branches covered.">                if (&quot;18446744073709551615&quot;.equals(String.valueOf(schema.getMaximum())) &amp;&amp;</span>
+<span class="fc bfc" id="L2306" title="All 2 branches covered.">                        &quot;0&quot;.equals(String.valueOf(schema.getMinimum()))) {</span>
+<span class="fc" id="L2307">                    schema.addExtension(&quot;x-unsigned&quot;, true);</span>
+                }
+            } else {
+<span class="fc bfc" id="L2310" title="All 2 branches covered.">                if (&quot;4294967295&quot;.equals(String.valueOf(schema.getMaximum())) &amp;&amp;</span>
+<span class="fc bfc" id="L2311" title="All 2 branches covered.">                        &quot;0&quot;.equals(String.valueOf(schema.getMinimum()))) {</span>
+<span class="fc" id="L2312">                    schema.addExtension(&quot;x-unsigned&quot;, true);</span>
+                }
+            }
+        }
+<span class="fc" id="L2316">    }</span>
+
+    /**
+     * When set to true, refactor schema with allOf and properties in the same level to a schema with allOf only and
+     * the allOf contains a new schema containing the properties in the top level.
+     *
+     * @param schema Schema
+     * @return Schema
+     */
+    protected Schema processRefactorAllOfWithPropertiesOnly(Schema schema) {
+<span class="fc bfc" id="L2326" title="All 2 branches covered.">        if (!getRule(REFACTOR_ALLOF_WITH_PROPERTIES_ONLY)) {</span>
+<span class="fc" id="L2327">            return schema;</span>
+        }
+
+<span class="fc" id="L2330">        ObjectSchema os = new ObjectSchema();</span>
+        // set the properties, etc of the new schema to the properties of schema
+<span class="fc" id="L2332">        os.setProperties(schema.getProperties());</span>
+<span class="fc" id="L2333">        os.setRequired(schema.getRequired());</span>
+<span class="fc" id="L2334">        os.setAdditionalProperties(schema.getAdditionalProperties());</span>
+<span class="fc" id="L2335">        os.setNullable(schema.getNullable());</span>
+<span class="fc" id="L2336">        os.setDescription(schema.getDescription());</span>
+<span class="fc" id="L2337">        os.setDeprecated(schema.getDeprecated());</span>
+<span class="fc" id="L2338">        os.setExample(schema.getExample());</span>
+<span class="fc" id="L2339">        os.setExamples(schema.getExamples());</span>
+<span class="fc" id="L2340">        os.setTitle(schema.getTitle());</span>
+<span class="fc" id="L2341">        schema.getAllOf().add(os); // move new schema as a child schema of allOf</span>
+        // clean up by removing properties, etc
+<span class="fc" id="L2343">        schema.setProperties(null);</span>
+<span class="fc" id="L2344">        schema.setRequired(null);</span>
+<span class="fc" id="L2345">        schema.setAdditionalProperties(null);</span>
+<span class="fc" id="L2346">        schema.setNullable(null);</span>
+<span class="fc" id="L2347">        schema.setDescription(null);</span>
+<span class="fc" id="L2348">        schema.setDeprecated(null);</span>
+<span class="fc" id="L2349">        schema.setExample(null);</span>
+<span class="fc" id="L2350">        schema.setExamples(null);</span>
+<span class="fc" id="L2351">        schema.setTitle(null);</span>
+
+        // at this point the schema becomes a simple allOf (no properties) with an additional schema containing
+        // the properties. Normalize it before returning.
+<span class="fc" id="L2355">        return normalizeSchema(schema, new HashSet&lt;&gt;());</span>
+    }
+
+    /**
+     * When set to true, normalize schema so that it works well with the generator.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    protected Schema processNormalize31Spec(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc bfc" id="L2366" title="All 2 branches covered.">        if (!getRule(NORMALIZE_31SPEC)) {</span>
+<span class="fc" id="L2367">            return schema;</span>
+        }
+
+<span class="fc bfc" id="L2370" title="All 2 branches covered.">        if (schema == null) {</span>
+<span class="fc" id="L2371">            return null;</span>
+        }
+
+<span class="fc" id="L2374">        normalizeExclusiveMinMax31(schema);</span>
+
+<span class="fc bfc" id="L2376" title="All 2 branches covered.">        if (schema instanceof JsonSchema &amp;&amp;</span>
+<span class="pc bpc" id="L2377" title="1 of 6 branches missed.">                schema.get$schema() == null &amp;&amp; schema.getTypes() == null &amp;&amp; schema.getType() == null) {</span>
+            // convert any type in v3.1 to empty schema (any type in v3.0 spec), for example
+            // a component schema declared as an empty object (any_type: {})
+<span class="fc" id="L2380">            return toAnyTypeSchema(schema);</span>
+        }
+
+        // return schema if nothing in 3.1 spec types to normalize
+<span class="fc bfc" id="L2384" title="All 2 branches covered.">        if (schema.getTypes() == null) {</span>
+<span class="fc" id="L2385">            return schema;</span>
+        }
+
+        // process null
+<span class="fc bfc" id="L2389" title="All 2 branches covered.">        if (schema.getTypes().contains(&quot;null&quot;)) {</span>
+<span class="fc" id="L2390">            schema.setNullable(true);</span>
+<span class="fc" id="L2391">            schema.getTypes().remove(&quot;null&quot;);</span>
+        }
+
+        // process const
+<span class="fc bfc" id="L2395" title="All 2 branches covered.">        if (schema.getConst() != null) {</span>
+<span class="fc" id="L2396">            schema.setEnum(Arrays.asList(schema.getConst()));</span>
+<span class="fc" id="L2397">            schema.setConst(null);</span>
+        }
+
+        // only one item (type) left
+<span class="fc bfc" id="L2401" title="All 2 branches covered.">        if (schema.getTypes().size() == 1) {</span>
+<span class="fc bfc" id="L2402" title="All 2 branches covered.">            if (ModelUtils.isArraySchema(schema)) {</span>
+<span class="fc" id="L2403">                return toArraySchema(schema, visitedSchemas);</span>
+            }
+            // other primitive type such as string: set type (3.0 spec) directly
+<span class="fc" id="L2406">            schema.setType(String.valueOf(schema.getTypes().iterator().next()));</span>
+        } else { // more than 1 item
+            // convert to anyOf and keep all other attributes (e.g. nullable, description)
+            // the same. No need to handle null as it should have been removed at this point.
+<span class="fc" id="L2410">            addAnyOfForTypes(schema);</span>
+        }
+
+<span class="fc" id="L2413">        return schema;</span>
+    }
+
+    /**
+     * Converts a 3.1 any type schema (JsonSchema without type) to an empty schema (any type in 3.0).
+     *
+     * @param schema Schema
+     * @return the new empty schema with the same metadata
+     */
+    private Schema toAnyTypeSchema(Schema schema) {
+<span class="fc" id="L2423">        Schema sc = new Schema&lt;&gt;();</span>
+
+        // copy description, title, etc
+<span class="fc" id="L2426">        ModelUtils.copyMetadata(schema, sc);</span>
+
+        // additional properties set?
+<span class="fc bfc" id="L2429" title="All 2 branches covered.">        if (schema.getAdditionalProperties() != null) {</span>
+<span class="fc" id="L2430">            sc.setAdditionalProperties(schema.getAdditionalProperties());</span>
+        }
+
+<span class="fc" id="L2433">        return sc;</span>
+    }
+
+    /**
+     * Converts a 3.1 schema with the single type array to an ArraySchema (3.0).
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return the new ArraySchema
+     */
+    private Schema toArraySchema(Schema schema, Set&lt;Schema&gt; visitedSchemas) {
+<span class="fc" id="L2444">        ArraySchema as = new ArraySchema();</span>
+<span class="fc" id="L2445">        as.setDescription(schema.getDescription());</span>
+<span class="fc" id="L2446">        as.setDefault(schema.getDefault());</span>
+<span class="fc" id="L2447">        as.setTitle(schema.getTitle());</span>
+<span class="fc bfc" id="L2448" title="All 2 branches covered.">        if (schema.getExample() != null) {</span>
+<span class="fc" id="L2449">            as.setExample(schema.getExample());</span>
+        }
+<span class="fc bfc" id="L2451" title="All 2 branches covered.">        if (schema.getExamples() != null) {</span>
+<span class="fc" id="L2452">            as.setExamples(schema.getExamples());</span>
+        }
+<span class="fc" id="L2454">        as.setMinItems(schema.getMinItems());</span>
+<span class="fc" id="L2455">        as.setMaxItems(schema.getMaxItems());</span>
+<span class="fc" id="L2456">        as.setExtensions(schema.getExtensions());</span>
+<span class="fc" id="L2457">        as.setXml(schema.getXml());</span>
+<span class="fc" id="L2458">        as.setNullable(schema.getNullable());</span>
+<span class="fc" id="L2459">        as.setUniqueItems(schema.getUniqueItems());</span>
+<span class="fc" id="L2460">        as.setDeprecated(schema.getDeprecated());</span>
+<span class="fc" id="L2461">        as.setReadOnly(schema.getReadOnly());</span>
+<span class="fc" id="L2462">        as.setWriteOnly(schema.getWriteOnly());</span>
+<span class="fc bfc" id="L2463" title="All 2 branches covered.">        if (schema.getItems() == null) {</span>
+            // when items is not defined, default to any type
+<span class="fc" id="L2465">            as.setItems(new Schema());</span>
+<span class="fc bfc" id="L2466" title="All 2 branches covered.">        } else if (StringUtils.isNotEmpty(schema.getItems().get$ref())) {</span>
+            // `items` is also a json schema
+<span class="fc" id="L2468">            Schema ref = new Schema();</span>
+<span class="fc" id="L2469">            ref.set$ref(schema.getItems().get$ref());</span>
+<span class="fc" id="L2470">            as.setItems(ref);</span>
+<span class="fc" id="L2471">        } else { // inline schema (e.g. model, string, etc)</span>
+<span class="fc" id="L2472">            Schema updatedItems = normalizeSchema(schema.getItems(), visitedSchemas);</span>
+<span class="fc" id="L2473">            as.setItems(updatedItems);</span>
+        }
+
+<span class="fc" id="L2476">        return as;</span>
+    }
+
+    /**
+     * Converts the 3.1 type array (more than one type) to anyOf sub-schemas.
+     *
+     * @param schema Schema
+     */
+    private void addAnyOfForTypes(Schema schema) {
+<span class="fc bfc" id="L2485" title="All 2 branches covered.">        for (Object type : schema.getTypes()) {</span>
+<span class="fc bfc" id="L2486" title="All 5 branches covered.">            switch (String.valueOf(type)) {</span>
+                case TYPE_STRING:
+<span class="fc" id="L2488">                    schema.addAnyOfItem(new StringSchema());</span>
+<span class="fc" id="L2489">                    break;</span>
+                case TYPE_INTEGER:
+<span class="fc" id="L2491">                    schema.addAnyOfItem(new IntegerSchema());</span>
+<span class="fc" id="L2492">                    break;</span>
+                case TYPE_NUMBER:
+<span class="fc" id="L2494">                    schema.addAnyOfItem(new NumberSchema());</span>
+<span class="fc" id="L2495">                    break;</span>
+                case TYPE_BOOLEAN:
+<span class="fc" id="L2497">                    schema.addAnyOfItem(new BooleanSchema());</span>
+<span class="fc" id="L2498">                    break;</span>
+                default:
+<span class="fc" id="L2500">                    LOGGER.error(&quot;Type {} not yet supported in openapi-normalizer to process OpenAPI 3.1 spec with multiple types.&quot;, type);</span>
+<span class="fc" id="L2501">                    LOGGER.error(&quot;Please report the issue via https://github.com/OpenAPITools/openapi-generator/issues/new/.&quot;);</span>
+            }
+<span class="fc" id="L2503">        }</span>
+<span class="fc" id="L2504">    }</span>
+
+    /**
+     * Normalizes OAS 3.1 binary content media schemas to the OAS 3.0 binary schema shape.
+     *
+     * @param schema Schema to normalize
+     */
+    protected void normalizeBinaryContentSchema31(Schema&lt;?&gt; schema) {
+<span class="fc bfc" id="L2512" title="All 2 branches covered.">        if (!getRule(NORMALIZE_31SPEC)) {</span>
+<span class="fc" id="L2513">            return;</span>
+        }
+<span class="fc bfc" id="L2515" title="All 4 branches covered.">        if (schema == null || schema.get$ref() != null) {</span>
+<span class="fc" id="L2516">            return;</span>
+        }
+<span class="fc bfc" id="L2518" title="All 4 branches covered.">        if (StringUtils.isNotBlank(schema.getFormat()) || StringUtils.isNotBlank(schema.getContentEncoding())) {</span>
+<span class="fc" id="L2519">            return;</span>
+        }
+<span class="fc bfc" id="L2521" title="All 2 branches covered.">        if (!isContentMediaType(schema.getContentMediaType(), APPLICATION_OCTET_STREAM)) {</span>
+<span class="fc" id="L2522">            return;</span>
+        }
+<span class="fc bfc" id="L2524" title="All 2 branches covered.">        if (!isStringTypeOrTypeAbsent(schema)) {</span>
+<span class="fc" id="L2525">            return;</span>
+        }
+
+<span class="pc bpc" id="L2528" title="1 of 4 branches missed.">        if (schema.getTypes() != null &amp;&amp; !schema.getTypes().isEmpty()) {</span>
+<span class="fc" id="L2529">            schema.setType(TYPE_STRING);</span>
+        } else {
+<span class="fc" id="L2531">            ModelUtils.setType(schema, TYPE_STRING);</span>
+        }
+<span class="fc" id="L2533">        schema.setFormat(&quot;binary&quot;);</span>
+<span class="fc" id="L2534">    }</span>
+
+    /**
+     * Checks whether the schema has no type or only string/null types.
+     *
+     * @param schema Schema to check
+     * @return true if the schema can be treated as a string schema
+     */
+    protected boolean isStringTypeOrTypeAbsent(Schema&lt;?&gt; schema) {
+<span class="fc" id="L2543">        boolean hasType = StringUtils.isNotBlank(schema.getType());</span>
+<span class="pc bpc" id="L2544" title="1 of 4 branches missed.">        boolean hasTypes = schema.getTypes() != null &amp;&amp; !schema.getTypes().isEmpty();</span>
+<span class="fc bfc" id="L2545" title="All 4 branches covered.">        if (!hasType &amp;&amp; !hasTypes) {</span>
+<span class="fc" id="L2546">            return true;</span>
+        }
+<span class="fc bfc" id="L2548" title="All 2 branches covered.">        if (hasType) {</span>
+<span class="fc" id="L2549">            return TYPE_STRING.equals(schema.getType());</span>
+        }
+<span class="fc" id="L2551">        return schema.getTypes().stream()</span>
+<span class="fc" id="L2552">                .map(String::valueOf)</span>
+<span class="fc bfc" id="L2553" title="All 4 branches covered.">                .allMatch(type -&gt; TYPE_STRING.equals(type) || &quot;null&quot;.equals(type));</span>
+    }
+
+    /**
+     * Compares media types without parameters and case sensitivity.
+     *
+     * @param actualContentMediaType   Actual media type
+     * @param expectedContentMediaType Expected media type
+     * @return true if the media types match
+     */
+    protected boolean isContentMediaType(String actualContentMediaType, String expectedContentMediaType) {
+<span class="fc" id="L2564">        String normalizedContentMediaType = StringUtils.substringBefore(actualContentMediaType, &quot;;&quot;);</span>
+<span class="fc" id="L2565">        return StringUtils.equalsIgnoreCase(StringUtils.trim(normalizedContentMediaType), expectedContentMediaType);</span>
+    }
+
+    private void normalizeExclusiveMinMax31(Schema&lt;?&gt; schema) {
+<span class="pc bpc" id="L2569" title="2 of 4 branches missed.">        if (schema == null || schema.get$ref() != null) return;</span>
+
+        // OAS 3.1 numeric exclusiveMinimum
+<span class="fc" id="L2572">        BigDecimal exclusiveMinValue = schema.getExclusiveMinimumValue();</span>
+<span class="fc bfc" id="L2573" title="All 2 branches covered.">        if (exclusiveMinValue != null) {</span>
+<span class="fc" id="L2574">            normalizeExclusiveMinimum31(schema, exclusiveMinValue);</span>
+        }
+
+        // OAS 3.1 numeric exclusiveMaximum
+<span class="fc" id="L2578">        BigDecimal exclusiveMaxValue = schema.getExclusiveMaximumValue();</span>
+<span class="fc bfc" id="L2579" title="All 2 branches covered.">        if (exclusiveMaxValue != null) {</span>
+<span class="fc" id="L2580">            normalizeExclusiveMaximum31(schema, exclusiveMaxValue);</span>
+        }
+<span class="fc" id="L2582">    }</span>
+
+    private static void normalizeExclusiveMinimum31(Schema&lt;?&gt; schema, BigDecimal exclusiveMinValue) {
+<span class="fc" id="L2585">        BigDecimal minimum = schema.getMinimum();</span>
+
+<span class="fc bfc" id="L2587" title="All 2 branches covered.">        if (minimum == null) {</span>
+<span class="fc" id="L2588">            schema.setMinimum(exclusiveMinValue);</span>
+<span class="fc" id="L2589">            schema.setExclusiveMinimum(Boolean.TRUE);</span>
+        } else {
+<span class="fc" id="L2591">            int cmp = exclusiveMinValue.compareTo(minimum);</span>
+
+<span class="fc bfc" id="L2593" title="All 2 branches covered.">            if (cmp &gt; 0) {</span>
+<span class="fc" id="L2594">                schema.setMinimum(exclusiveMinValue);</span>
+<span class="fc" id="L2595">                schema.setExclusiveMinimum(Boolean.TRUE);</span>
+<span class="fc bfc" id="L2596" title="All 2 branches covered.">            } else if (cmp == 0) {</span>
+<span class="fc" id="L2597">                schema.setExclusiveMinimum(Boolean.TRUE);</span>
+            }
+        }
+<span class="fc" id="L2600">    }</span>
+
+    private static void normalizeExclusiveMaximum31(Schema&lt;?&gt; schema, BigDecimal exclusiveMaxValue) {
+<span class="fc" id="L2603">        BigDecimal maximum = schema.getMaximum();</span>
+
+<span class="fc bfc" id="L2605" title="All 2 branches covered.">        if (maximum == null) {</span>
+<span class="fc" id="L2606">            schema.setMaximum(exclusiveMaxValue);</span>
+<span class="fc" id="L2607">            schema.setExclusiveMaximum(Boolean.TRUE);</span>
+        } else {
+<span class="fc" id="L2609">            int cmp = exclusiveMaxValue.compareTo(maximum);</span>
+
+<span class="fc bfc" id="L2611" title="All 2 branches covered.">            if (cmp &lt; 0) {</span>
+<span class="fc" id="L2612">                schema.setMaximum(exclusiveMaxValue);</span>
+<span class="fc" id="L2613">                schema.setExclusiveMaximum(Boolean.TRUE);</span>
+<span class="fc bfc" id="L2614" title="All 2 branches covered.">            } else if (cmp == 0) {</span>
+<span class="fc" id="L2615">                schema.setExclusiveMaximum(Boolean.TRUE);</span>
+            }
+        }
+<span class="fc" id="L2618">    }</span>
+
+
+    // ===================== end of rules =====================
+
+    // Base class for filters. It provides parsing logic and utility functions for filters.
+    // All filters should have the same syntax:
+    // `filterName:value1|value2|value3` and multiple filters can be separated by `;`.
+    protected abstract static class BaseFilter {
+        protected boolean hasFilter;
+        private final String input;
+        // Key - filtering method, value - set of accepted values.
+        // For example, to filter operations by method the key would be &quot;method&quot; and the value is a set of {&quot;get&quot;, &quot;post&quot;}.
+<span class="fc" id="L2631">        protected Map&lt;String, Set&lt;String&gt;&gt; filteringMethodsMap = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L2633">        protected BaseFilter(String input) {</span>
+<span class="fc" id="L2634">            this.input = input.trim();</span>
+<span class="fc" id="L2635">        }</span>
+
+        public boolean hasFilter() {
+<span class="fc" id="L2638">            return hasFilter;</span>
+        }
+
+        /**
+         * Perform the parsing of the filter string.
+         *
+         * @return true if filters need to be processed
+         */
+        public boolean parse() {
+<span class="fc bfc" id="L2647" title="All 2 branches covered.">            if (StringUtils.isEmpty(input)) {</span>
+<span class="fc" id="L2648">                return false;</span>
+            }
+            try {
+<span class="fc" id="L2651">                doParse();</span>
+<span class="fc" id="L2652">                return hasFilter();</span>
+<span class="fc" id="L2653">            } catch (RuntimeException e) {</span>
+<span class="fc" id="L2654">                String usage = usageMessage();</span>
+<span class="fc" id="L2655">                String message = String.format(Locale.ROOT, &quot;%s Input: `%s`. Error: %s&quot;, usage, input, e.getMessage());</span>
+                // throw an exception. This is a breaking change compared to pre 7.16.0
+                // Workaround: fix the syntax!
+<span class="fc" id="L2658">                throw new IllegalArgumentException(message);</span>
+            }
+        }
+
+        // Defines the filtering methods supported by the filter.
+        // Can be overridden by child classes to customize filtering.
+        public abstract Set&lt;String&gt; filteringMethods();
+
+        // Defines the usage message for the filter. This is used for logging purposes when the filter syntax is incorrect.
+        public abstract String usageMessage();
+
+        private void doParse() {
+<span class="fc" id="L2670">            Set&lt;String&gt; filteringMethods = filteringMethods();</span>
+<span class="fc bfc" id="L2671" title="All 2 branches covered.">            for (String filter : input.split(&quot;;&quot;)) {</span>
+<span class="fc" id="L2672">                filter = filter.trim();</span>
+<span class="fc" id="L2673">                String[] filterStrs = filter.split(&quot;:&quot;);</span>
+<span class="fc bfc" id="L2674" title="All 2 branches covered.">                if (filterStrs.length != 2) { // only support filter with : at the moment</span>
+<span class="fc" id="L2675">                    throw new IllegalArgumentException(&quot;filter with no value not supported :[&quot; + filter + &quot;]&quot;);</span>
+                } else {
+<span class="fc" id="L2677">                    String filterKey = filterStrs[0].trim();</span>
+<span class="fc" id="L2678">                    String filterValue = filterStrs[1];</span>
+<span class="fc" id="L2679">                    Set&lt;String&gt; parsedFilters = splitByPipe(filterValue);</span>
+<span class="fc" id="L2680">                    hasFilter = true;</span>
+
+<span class="fc" id="L2682">                    boolean found = false;</span>
+<span class="fc bfc" id="L2683" title="All 2 branches covered.">                    for (String method : filteringMethods) {</span>
+<span class="fc bfc" id="L2684" title="All 2 branches covered.">                        if (method.equals(filterKey)) {</span>
+<span class="fc" id="L2685">                            found = true;</span>
+<span class="fc" id="L2686">                            filteringMethodsMap.put(filterKey, parsedFilters);</span>
+<span class="fc" id="L2687">                            break;</span>
+                        }
+<span class="fc" id="L2689">                    }</span>
+<span class="fc bfc" id="L2690" title="All 2 branches covered.">                    if (!found) {</span>
+<span class="nc" id="L2691">                        parse(filterKey, filterValue);</span>
+                    }
+                }
+            }
+<span class="fc" id="L2695">        }</span>
+
+        /**
+         * Split the filterValue by pipe.
+         *
+         * @return the split values.
+         */
+        protected Set&lt;String&gt; splitByPipe(String filterValue) {
+<span class="fc" id="L2703">            return Arrays.stream(filterValue.split(&quot;[|]&quot;))</span>
+<span class="fc" id="L2704">                    .filter(Objects::nonNull)</span>
+<span class="fc" id="L2705">                    .map(String::trim)</span>
+<span class="fc" id="L2706">                    .collect(Collectors.toCollection(HashSet::new));</span>
+        }
+
+        /**
+         * Parse non default filtering methods.
+         *
+         * Override this method to add custom parsing logic.
+         *
+         * By default throws IllegalArgumentException.
+         *
+         * @param filterName name of the filter
+         * @param filterValue value of the filter
+         */
+        protected void parse(String filterName, String filterValue) {
+<span class="nc" id="L2720">            parseFails(filterName, filterValue);</span>
+<span class="nc" id="L2721">        }</span>
+
+        protected void parseFails(String filterName, String filterValue) {
+<span class="fc" id="L2724">            throw new IllegalArgumentException(&quot;filter not supported :[&quot; + filterName + &quot;:&quot; + filterValue + &quot;]&quot;);</span>
+        }
+
+        protected boolean logIfMatch(String filterName, String subjectId, boolean filterMatched) {
+<span class="fc bfc" id="L2728" title="All 2 branches covered.">            if (filterMatched) {</span>
+<span class="fc" id="L2729">                logMatch(filterName, subjectId);</span>
+            }
+<span class="fc" id="L2731">            return filterMatched;</span>
+        }
+
+        protected abstract void logMatch(String filterName, String subjectId);
+
+        protected Logger getLogger() {
+<span class="fc" id="L2737">            return OpenAPINormalizer.LOGGER;</span>
+        }
+    }
+
+    // Filter for API operations
+    protected static class Filter extends BaseFilter {
+        public static final String OPERATION_ID = &quot;operationId&quot;;
+        public static final String METHOD = &quot;method&quot;;
+        public static final String TAG = &quot;tag&quot;;
+        public static final String PATH = &quot;path&quot;;
+        // Keep next four fields for backward compatibility of custom made filters. New filters should use filteringMethodsMap directly.
+<span class="fc" id="L2748">        protected Set&lt;String&gt; operationIdFilters = Collections.emptySet();</span>
+<span class="fc" id="L2749">        protected Set&lt;String&gt; methodFilters = Collections.emptySet();</span>
+<span class="fc" id="L2750">        protected Set&lt;String&gt; tagFilters = Collections.emptySet();</span>
+<span class="fc" id="L2751">        protected Set&lt;String&gt; pathStartingWithFilters = Collections.emptySet();</span>
+
+        protected Filter(String filters) {
+<span class="fc" id="L2754">            super(filters);</span>
+<span class="fc" id="L2755">        }</span>
+
+        @Override
+        public Set&lt;String&gt; filteringMethods() {
+<span class="fc" id="L2759">            return Set.of(OPERATION_ID, METHOD, TAG, PATH);</span>
+        }
+
+        @Override
+        public String usageMessage() {
+<span class="fc" id="L2764">            return String.format(Locale.ROOT,</span>
+                        &quot;FILTER rule must be in the form of `%s:name1|name2|name3` or `%s:get|post|put` or `%s:tag1|tag2|tag3` or `%s:/v1|/v2`.&quot;,
+                        Filter.OPERATION_ID, Filter.METHOD, Filter.TAG, Filter.PATH);
+        }
+
+        @Override
+        protected void logMatch(String filterName, String subjectId) {
+<span class="fc" id="L2771">            getLogger().info(&quot;Operation `{}` matches the {} filter and remains&quot;, subjectId, filterName);</span>
+<span class="fc" id="L2772">        }</span>
+
+        // Having that just to fill the fields for backward compatibility of custom made filters
+        @Override
+        public boolean parse() {
+<span class="fc" id="L2777">            boolean result = super.parse();</span>
+<span class="fc" id="L2778">            operationIdFilters = filteringMethodsMap.getOrDefault(OPERATION_ID, Collections.emptySet());</span>
+<span class="fc" id="L2779">            methodFilters = filteringMethodsMap.getOrDefault(METHOD, Collections.emptySet());</span>
+<span class="fc" id="L2780">            tagFilters = filteringMethodsMap.getOrDefault(TAG, Collections.emptySet());</span>
+<span class="fc" id="L2781">            pathStartingWithFilters = filteringMethodsMap.getOrDefault(PATH, Collections.emptySet());</span>
+<span class="fc" id="L2782">            return result;</span>
+        }
+
+        // Keep next two methods for backward compatibility of custom made filters.
+        protected boolean logIfMatch(String filterName, Operation operation, boolean filterMatched) {
+<span class="fc bfc" id="L2787" title="All 2 branches covered.">            if (filterMatched) {</span>
+<span class="fc" id="L2788">                logMatch(filterName, operation);</span>
+            }
+<span class="fc" id="L2790">            return filterMatched;</span>
+        }
+
+        protected void logMatch(String filterName, Operation operation) {
+<span class="fc" id="L2794">            getLogger().info(&quot;operation `{}` marked as internal only (x-internal: true) by the {} FILTER&quot;, operation.getOperationId(), filterName);</span>
+<span class="fc" id="L2795">        }</span>
+
+        /**
+         * Test if the OpenAPI contract match an extra filter.
+         *
+         * Override this method to add custom logic.
+         *
+         * @param operation  Openapi Operation
+         * @param path  Path of the operation
+         *
+         * @return true if the operation of path match the filter
+         */
+        protected boolean hasCustomFilterMatch(String path, Operation operation) {
+<span class="fc" id="L2808">            return false;</span>
+        }
+
+        public void apply(String path, PathItem pathItem, Map&lt;String, Function&lt;PathItem, Operation&gt;&gt; methodMap) {
+<span class="fc" id="L2812">            methodMap.forEach((method, getter) -&gt; {</span>
+<span class="fc" id="L2813">                Operation operation = getter.apply(pathItem);</span>
+<span class="fc bfc" id="L2814" title="All 2 branches covered.">                if (operation != null) {</span>
+<span class="fc" id="L2815">                    boolean found = false;</span>
+<span class="fc" id="L2816">                    String operationId = operation.getOperationId();</span>
+<span class="fc" id="L2817">                    found |= logIfMatch(PATH, operationId, hasPathStarting(path));</span>
+<span class="fc" id="L2818">                    found |= logIfMatch(TAG, operationId, hasTag(operation));</span>
+<span class="fc" id="L2819">                    found |= logIfMatch(OPERATION_ID, operationId, hasOperationId(operation));</span>
+<span class="fc" id="L2820">                    found |= logIfMatch(METHOD, operationId, hasMethod(method));</span>
+<span class="fc" id="L2821">                    found |= hasCustomFilterMatch(path, operation);</span>
+
+<span class="fc bfc" id="L2823" title="All 2 branches covered.">                    operation.addExtension(X_INTERNAL, !found);</span>
+<span class="fc bfc" id="L2824" title="All 2 branches covered.">                    if (!found) {</span>
+<span class="fc" id="L2825">                        getLogger().info(&quot;Operation `{}` does not match any filter and is marked as internal only (x-internal: true)&quot;, operationId);</span>
+                    }
+                }
+<span class="fc" id="L2828">            });</span>
+<span class="fc" id="L2829">        }</span>
+
+        private boolean hasPathStarting(String path) {
+<span class="fc" id="L2832">            Set&lt;String&gt; pathFilters = filteringMethodsMap.getOrDefault(PATH, Collections.emptySet());</span>
+<span class="fc" id="L2833">            return pathFilters.stream().anyMatch(path::startsWith);</span>
+        }
+
+        private boolean hasTag(Operation operation) {
+<span class="fc" id="L2837">            Set&lt;String&gt; tags = filteringMethodsMap.getOrDefault(TAG, Collections.emptySet());</span>
+<span class="fc bfc" id="L2838" title="All 4 branches covered.">            return operation.getTags() != null &amp;&amp; operation.getTags().stream().anyMatch(tags::contains);</span>
+        }
+
+        private boolean hasOperationId(Operation operation) {
+<span class="fc" id="L2842">            Set&lt;String&gt; operationIds = filteringMethodsMap.getOrDefault(OPERATION_ID, Collections.emptySet());</span>
+<span class="fc" id="L2843">            return operationIds.contains(operation.getOperationId());</span>
+        }
+
+        private boolean hasMethod(String method) {
+<span class="fc" id="L2847">            Set&lt;String&gt; methods = filteringMethodsMap.getOrDefault(METHOD, Collections.emptySet());</span>
+<span class="fc" id="L2848">            return methods.contains(method);</span>
+        }
+    }
+
+    protected static class SecuritySchemesFilter extends BaseFilter {
+        public static final String KEY = &quot;key&quot;;
+        public static final String TYPE = &quot;type&quot;;
+
+        protected SecuritySchemesFilter(String filters) {
+<span class="fc" id="L2857">            super(filters);</span>
+<span class="fc" id="L2858">        }</span>
+
+        @Override
+        public Set&lt;String&gt; filteringMethods() {
+<span class="fc" id="L2862">            return Set.of(KEY, TYPE);</span>
+        }
+
+        @Override
+        public String usageMessage() {
+<span class="fc" id="L2867">            return String.format(Locale.ROOT,</span>
+                        &quot;SECURITY_SCHEMES_FILTER rule must be in the form of `%s:key1|key2|key3` or `%s:apiKey|http|mutualTLS|oauth2|openIdConnect`.&quot;,
+                        KEY, TYPE);
+        }
+
+        @Override
+        protected void logMatch(String filterName, String subjectId) {
+<span class="fc" id="L2874">            getLogger().info(&quot;Security scheme `{}` matches the {} filter and remains&quot;, subjectId, filterName);</span>
+<span class="fc" id="L2875">        }</span>
+
+        /**
+         * Test if the OpenAPI contract match an extra filter.
+         *
+         * Override this method to add custom logic.
+         *
+         * @param schemeKey  Security scheme key
+         * @param scheme  Security scheme
+         *
+         * @return true if the security scheme matches the filter
+         */
+        protected boolean hasCustomFilterMatch(String schemeKey, SecurityScheme scheme) {
+<span class="fc" id="L2888">            return false;</span>
+        }
+
+        public boolean apply(String schemeKey, SecurityScheme scheme) {
+<span class="fc" id="L2892">            boolean found = false;</span>
+<span class="fc" id="L2893">            found |= logIfMatch(KEY, schemeKey, hasKey(schemeKey));</span>
+<span class="fc bfc" id="L2894" title="All 4 branches covered.">            found |= logIfMatch(TYPE, schemeKey, scheme.getType() != null &amp;&amp; hasType(scheme.getType().toString()));</span>
+<span class="fc" id="L2895">            found |= hasCustomFilterMatch(schemeKey, scheme);</span>
+
+<span class="fc bfc" id="L2897" title="All 2 branches covered.">            if (!found) {</span>
+<span class="fc" id="L2898">                getLogger().info(&quot;Security scheme `{}` does not match any filter and is removed&quot;, schemeKey);</span>
+            }
+<span class="fc" id="L2900">            return found;</span>
+        }
+
+        private boolean hasKey(String key) {
+<span class="fc" id="L2904">            Set&lt;String&gt; keyFilters = filteringMethodsMap.getOrDefault(KEY, Collections.emptySet());</span>
+<span class="fc" id="L2905">            return keyFilters.contains(key);</span>
+        }
+
+        private boolean hasType(String type) {
+<span class="fc" id="L2909">            Set&lt;String&gt; typeFilters = filteringMethodsMap.getOrDefault(TYPE, Collections.emptySet());</span>
+<span class="fc" id="L2910">            return typeFilters.contains(type);</span>
+        }
+    }
+
+    /**
+     * When set to true, remove &quot;properties&quot; attribute on schema other than &quot;object&quot;
+     * since it should be ignored and may result in odd generated code
+     *
+     * @param schema         Schema
+     * @return Schema
+     */
+    protected void processNormalizeOtherThanObjectWithProperties(Schema schema) {
+        // Check object models / any type models / composed models for properties,
+        // if the schema has a type defined that is not &quot;object&quot; it should not define
+        // any properties
+<span class="fc bfc" id="L2925" title="All 2 branches covered.">        if (getRule(REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT)</span>
+<span class="fc bfc" id="L2926" title="All 4 branches covered.">                &amp;&amp; schema.getType() != null &amp;&amp; !ModelUtils.isObjectTypeOAS30(schema)) {</span>
+<span class="fc" id="L2927">            schema.setProperties(null);</span>
+        }
+<span class="fc" id="L2929">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

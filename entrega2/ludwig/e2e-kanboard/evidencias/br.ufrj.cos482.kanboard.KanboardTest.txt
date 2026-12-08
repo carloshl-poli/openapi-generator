@@ -1,0 +1,33 @@
+-------------------------------------------------------------------------------
+Test set: br.ufrj.cos482.kanboard.KanboardTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.928 s <<< FAILURE! -- in br.ufrj.cos482.kanboard.KanboardTest
+br.ufrj.cos482.kanboard.KanboardTest.k3ColumnTaskLimitHighlight -- Time elapsed: 3.913 s <<< FAILURE!
+org.opentest4j.MultipleFailuresError: 
+K3 (1 failure)
+	org.opentest4j.AssertionFailedError: passo 2 (V2, n = L): WIP deveria estar vermelha (limite atingido) ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:54)
+	at org.junit.jupiter.api.Assertions.assertAll(Assertions.java:2995)
+	at br.ufrj.cos482.kanboard.KanboardTest.k3ColumnTaskLimitHighlight(KanboardTest.java:143)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:583)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	Suppressed: org.opentest4j.AssertionFailedError: passo 2 (V2, n = L): WIP deveria estar vermelha (limite atingido) ==> expected: <true> but was: <false>
+		at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+		at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+		at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+		at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+		at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+		at br.ufrj.cos482.kanboard.KanboardTest.lambda$k3ColumnTaskLimitHighlight$8(KanboardTest.java:119)
+		at org.junit.jupiter.api.AssertAll.lambda$assertAll$0(AssertAll.java:68)
+		at java.base/java.util.stream.ReferencePipeline$3$1.accept(ReferencePipeline.java:214)
+		at java.base/java.util.ArrayList$ArrayListSpliterator.forEachRemaining(ArrayList.java:1724)
+		at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:570)
+		at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:560)
+		at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+		at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:265)
+		at java.base/java.util.stream.ReferencePipeline.collect(ReferencePipeline.java:723)
+		at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:77)
+		... 6 more
+

@@ -50,9 +50,9 @@ import static org.openapitools.codegen.utils.StringUtils.getUniqueString;
 public class OpenAPINormalizer {
     protected OpenAPI openAPI;
     private Map<String, String> inputRules = new HashMap<>();
-    private Map<String, Boolean> rules = new HashMap<>();
+    private final Map<String, Boolean> rules = new HashMap<>();
 
-    private TreeSet<String> anyTypeTreeSet = new TreeSet<>();
+    private final TreeSet<String> anyTypeTreeSet = new TreeSet<>();
 
     protected static final Logger LOGGER = LoggerFactory.getLogger(OpenAPINormalizer.class);
     protected static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
@@ -62,11 +62,11 @@ public class OpenAPINormalizer {
 
     // ============= a list of rules =============
     // when set to true, all rules (true or false) are enabled
-    final String ENABLE_ALL = "ENABLE_ALL";
+    static final String ENABLE_ALL = "ENABLE_ALL";
     boolean enableAll;
 
     // when set to true, all rules (true or false) are disabled
-    final String DISABLE_ALL = "DISABLE_ALL";
+    static final String DISABLE_ALL = "DISABLE_ALL";
     boolean disableAll;
 
     // when defined, use the class name to instantiate the normalizer
@@ -74,91 +74,91 @@ public class OpenAPINormalizer {
 
     // when set to true, $ref in allOf is treated as parent so that x-parent: true will be added
     // to the schema in $ref (if x-parent is not present)
-    final String REF_AS_PARENT_IN_ALLOF = "REF_AS_PARENT_IN_ALLOF";
+    static final String REF_AS_PARENT_IN_ALLOF = "REF_AS_PARENT_IN_ALLOF";
 
     // when set to true, only keep the first tag in operation if there are more than one tag defined.
-    final String KEEP_ONLY_FIRST_TAG_IN_OPERATION = "KEEP_ONLY_FIRST_TAG_IN_OPERATION";
+    static final String KEEP_ONLY_FIRST_TAG_IN_OPERATION = "KEEP_ONLY_FIRST_TAG_IN_OPERATION";
 
     // when set to true, complex composed schemas (a mix of oneOf/anyOf/anyOf and properties) with
     // oneOf/anyOf containing only `required` and no properties (these are properties inter-dependency rules)
     // are removed as most generators cannot handle such case at the moment
-    final String REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY = "REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY";
+    static final String REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY = "REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY";
 
     // when set to true, oneOf is removed and is converted into mappings in a discriminator mapping
-    final String REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING = "REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING";
+    static final String REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING = "REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING";
 
 
     // when set to true, oneOf/anyOf with either string or enum string as sub schemas will be simplified
     // to just string
-    final String SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING = "SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING";
+    static final String SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING = "SIMPLIFY_ANYOF_STRING_AND_ENUM_STRING";
 
     // when set to true, oneOf/anyOf schema with only one sub-schema is simplified to just the sub-schema
     // and if sub-schema contains "null", remove it and set nullable to true instead
     // and if sub-schema contains enum of "null", remove it and set nullable to true instead
-    final String SIMPLIFY_ONEOF_ANYOF = "SIMPLIFY_ONEOF_ANYOF";
+    static final String SIMPLIFY_ONEOF_ANYOF = "SIMPLIFY_ONEOF_ANYOF";
 
     // when set to true, boolean enum will be converted to just boolean
-    final String SIMPLIFY_BOOLEAN_ENUM = "SIMPLIFY_BOOLEAN_ENUM";
+    static final String SIMPLIFY_BOOLEAN_ENUM = "SIMPLIFY_BOOLEAN_ENUM";
 
     // when set to true, oneOf/anyOf with enum sub-schemas containing single values will be converted to a single enum
-    final String SIMPLIFY_ONEOF_ANYOF_ENUM = "SIMPLIFY_ONEOF_ANYOF_ENUM";
+    static final String SIMPLIFY_ONEOF_ANYOF_ENUM = "SIMPLIFY_ONEOF_ANYOF_ENUM";
 
     // when set to a string value, tags in all operations will be reset to the string value provided
-    final String SET_TAGS_FOR_ALL_OPERATIONS = "SET_TAGS_FOR_ALL_OPERATIONS";
+    static final String SET_TAGS_FOR_ALL_OPERATIONS = "SET_TAGS_FOR_ALL_OPERATIONS";
     String setTagsForAllOperations;
 
     // when set to true, tags in all operations will be set to operationId or "default" if operationId
     // is empty
-    final String SET_TAGS_TO_OPERATIONID = "SET_TAGS_TO_OPERATIONID";
+    static final String SET_TAGS_TO_OPERATIONID = "SET_TAGS_TO_OPERATIONID";
     String setTagsToOperationId;
 
     // when set to a string value, tags will be set to the value of the provided vendor extension
-    final String SET_TAGS_TO_VENDOR_EXTENSION = "SET_TAGS_TO_VENDOR_EXTENSION";
+    static final String SET_TAGS_TO_VENDOR_EXTENSION = "SET_TAGS_TO_VENDOR_EXTENSION";
     String setTagsToVendorExtension;
 
     // when set to true, tags in all operations will be set to operationId or "default" if operationId
     // is empty
-    final String FIX_DUPLICATED_OPERATIONID = "FIX_DUPLICATED_OPERATIONID";
+    static final String FIX_DUPLICATED_OPERATIONID = "FIX_DUPLICATED_OPERATIONID";
     String fixDuplicatedOperationId;
     HashSet<String> operationIdSet = new HashSet<>();
 
     // when set to true, if a securityScheme is found with the specified name, it will be converted to bearerAuth
-    final String SET_BEARER_AUTH_FOR_NAME = "SET_BEARER_AUTH_FOR_NAME";
+    static final String SET_BEARER_AUTH_FOR_NAME = "SET_BEARER_AUTH_FOR_NAME";
     String bearerAuthSecuritySchemeName;
 
     // when set to true, auto fix integer with maximum value 4294967295 (2^32-1) or long with 18446744073709551615 (2^64-1)
     // by adding x-unsigned to the schema
-    final String ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE = "ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE";
+    static final String ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE = "ADD_UNSIGNED_TO_INTEGER_WITH_INVALID_MAX_VALUE";
 
     // when set to true, refactor schema with allOf and properties in the same level to a schema with allOf only and
     // the allOf contains a new schema containing the properties in the top level
-    final String REFACTOR_ALLOF_WITH_PROPERTIES_ONLY = "REFACTOR_ALLOF_WITH_PROPERTIES_ONLY";
+    static final String REFACTOR_ALLOF_WITH_PROPERTIES_ONLY = "REFACTOR_ALLOF_WITH_PROPERTIES_ONLY";
 
     // when set to true, remove the "properties" of a schema with type other than "object"
-    final String REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT = "REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT";
+    static final String REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT = "REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT";
 
     // when set to true, normalize OpenAPI 3.1 spec to make it work with the generator
-    final String NORMALIZE_31SPEC = "NORMALIZE_31SPEC";
+    static final String NORMALIZE_31SPEC = "NORMALIZE_31SPEC";
 
     // when set to true, remove x-internal: true from models, operations
-    final String REMOVE_X_INTERNAL = "REMOVE_X_INTERNAL";
+    static final String REMOVE_X_INTERNAL = "REMOVE_X_INTERNAL";
     boolean removeXInternal;
 
     // when set (e.g. operationId:getPetById|addPet), filter out (or remove) everything else
-    final String FILTER = "FILTER";
+    static final String FILTER = "FILTER";
 
     // when set (e.g. type:http|oauth2), filter out (or remove) everything else
-    final String SECURITY_SCHEMES_FILTER = "SECURITY_SCHEMES_FILTER";
+    static final String SECURITY_SCHEMES_FILTER = "SECURITY_SCHEMES_FILTER";
 
     // when set (e.g. operationId:getPetById|addPet), filter out (or remove) everything else
-    final String SET_CONTAINER_TO_NULLABLE = "SET_CONTAINER_TO_NULLABLE";
+    static final String SET_CONTAINER_TO_NULLABLE = "SET_CONTAINER_TO_NULLABLE";
     HashSet<String> setContainerToNullable = new HashSet<>();
     boolean updateArrayToNullable;
     boolean updateSetToNullable;
     boolean updateMapToNullable;
 
     // when set (e.g. operationId:getPetById|addPet), filter out (or remove) everything else
-    final String SET_PRIMITIVE_TYPES_TO_NULLABLE = "SET_PRIMITIVE_TYPES_TO_NULLABLE";
+    static final String SET_PRIMITIVE_TYPES_TO_NULLABLE = "SET_PRIMITIVE_TYPES_TO_NULLABLE";
     HashSet<String> setPrimitiveTypesToNullable = new HashSet<>();
     boolean updateStringToNullable;
     boolean updateIntegerToNullable;
@@ -166,14 +166,20 @@ public class OpenAPINormalizer {
     boolean updateBooleanToNullable;
 
     // when set to true, sort model properties by name to ensure deterministic output
-    final String SORT_MODEL_PROPERTIES = "SORT_MODEL_PROPERTIES";
+    static final String SORT_MODEL_PROPERTIES = "SORT_MODEL_PROPERTIES";
 
     // when set to true, some more schema definitions are considered as `null` in 3.1 spec
-    final String LOOSE_NULL_DEFINITIONS = "LOOSE_NULL_DEFINITIONS";
+    static final String LOOSE_NULL_DEFINITIONS = "LOOSE_NULL_DEFINITIONS";
 
     // ============= end of rules =============
 
     private static final String ONE_OF_ANY_OF_ENUM_SIMPLIFIED = "Simplified {} with enum sub-schemas to single enum: {} since rule {} was enabled";
+
+    // JSON schema type names used by several rules
+    private static final String TYPE_STRING = "string";
+    private static final String TYPE_NUMBER = "number";
+    private static final String TYPE_INTEGER = "integer";
+    private static final String TYPE_BOOLEAN = "boolean";
 
     /**
      * Factory constructor for OpenAPINormalizer.
@@ -282,10 +288,10 @@ public class OpenAPINormalizer {
         processRules(inputRules);
 
         // represent any type in tree set
-        anyTypeTreeSet.add("string");
-        anyTypeTreeSet.add("number");
-        anyTypeTreeSet.add("integer");
-        anyTypeTreeSet.add("boolean");
+        anyTypeTreeSet.add(TYPE_STRING);
+        anyTypeTreeSet.add(TYPE_NUMBER);
+        anyTypeTreeSet.add(TYPE_INTEGER);
+        anyTypeTreeSet.add(TYPE_BOOLEAN);
         anyTypeTreeSet.add("object");
         anyTypeTreeSet.add("array");
     }
@@ -327,71 +333,100 @@ public class OpenAPINormalizer {
 
         // non-boolean rule(s)
         setTagsForAllOperations = inputRules.get(SET_TAGS_FOR_ALL_OPERATIONS);
-        if (setTagsForAllOperations != null) {
-            rules.put(SET_TAGS_FOR_ALL_OPERATIONS, true);
-        }
+        enableRuleIfDefined(SET_TAGS_FOR_ALL_OPERATIONS, setTagsForAllOperations);
 
         setTagsToVendorExtension = inputRules.get(SET_TAGS_TO_VENDOR_EXTENSION);
-        if (setTagsToVendorExtension != null) {
-            rules.put(SET_TAGS_TO_VENDOR_EXTENSION, true);
-        }
+        enableRuleIfDefined(SET_TAGS_TO_VENDOR_EXTENSION, setTagsToVendorExtension);
 
-        if (inputRules.get(FILTER) != null) {
-            rules.put(FILTER, true);
-            // actual parsing is delayed to allow customization of the Filter processing
-        }
+        // actual parsing of the filters is delayed to allow customization of the Filter processing
+        enableRuleIfDefined(FILTER, inputRules.get(FILTER));
+        enableRuleIfDefined(SECURITY_SCHEMES_FILTER, inputRules.get(SECURITY_SCHEMES_FILTER));
 
-        if (inputRules.get(SECURITY_SCHEMES_FILTER) != null) {
-            rules.put(SECURITY_SCHEMES_FILTER, true);
-            // actual parsing is delayed to allow customization of the Filter processing
-        }
-
-        if (inputRules.get(SET_CONTAINER_TO_NULLABLE) != null) {
-            rules.put(SET_CONTAINER_TO_NULLABLE, true);
-            setContainerToNullable = new HashSet<>(Arrays.asList(inputRules.get(SET_CONTAINER_TO_NULLABLE).split("[|]")));
-            if (setContainerToNullable.contains("array")) {
-                updateArrayToNullable = true;
-            }
-            if (setContainerToNullable.contains("set")) {
-                updateSetToNullable = true;
-            }
-            if (setContainerToNullable.contains("map")) {
-                updateMapToNullable = true;
-            }
-            if (!updateArrayToNullable && !updateSetToNullable && !updateMapToNullable) {
-                LOGGER.error("SET_CONTAINER_TO_NULLABLE rule must be in the form of `array|set|map`, e.g. `set`, `array|map`: {}", inputRules.get(SET_CONTAINER_TO_NULLABLE));
-            }
-        }
-
-        if (inputRules.get(SET_PRIMITIVE_TYPES_TO_NULLABLE) != null) {
-            rules.put(SET_PRIMITIVE_TYPES_TO_NULLABLE, true);
-            setPrimitiveTypesToNullable = new HashSet<>(Arrays.asList(inputRules.get(SET_PRIMITIVE_TYPES_TO_NULLABLE).split("[|]")));
-            if (setPrimitiveTypesToNullable.contains("string")) {
-                updateStringToNullable = true;
-            }
-            if (setPrimitiveTypesToNullable.contains("integer")) {
-                updateIntegerToNullable = true;
-            }
-            if (setPrimitiveTypesToNullable.contains("number")) {
-                updateNumberToNullable = true;
-            }
-            if (setPrimitiveTypesToNullable.contains("boolean")) {
-                updateBooleanToNullable = true;
-            }
-            if (!updateStringToNullable && !updateIntegerToNullable && !updateNumberToNullable && !updateBooleanToNullable) {
-                LOGGER.error("SET_PRIMITIVE_TYPES_TO_NULLABLE rule must be in the form of `string|integer|number|boolean`, e.g. `string`, `integer|number`: {}", inputRules.get(SET_PRIMITIVE_TYPES_TO_NULLABLE));
-            }
-        }
+        processSetContainerToNullableRule(inputRules.get(SET_CONTAINER_TO_NULLABLE));
+        processSetPrimitiveTypesToNullableRule(inputRules.get(SET_PRIMITIVE_TYPES_TO_NULLABLE));
 
         bearerAuthSecuritySchemeName = inputRules.get(SET_BEARER_AUTH_FOR_NAME);
-        if (bearerAuthSecuritySchemeName != null) {
-            rules.put(SET_BEARER_AUTH_FOR_NAME, true);
-        }
+        enableRuleIfDefined(SET_BEARER_AUTH_FOR_NAME, bearerAuthSecuritySchemeName);
 
         // update ModelUtils to allow loose null definitions if the normalizer rule LOOSE_NULL_DEFINITIONS is set
         if (Boolean.TRUE.equals(rules.get(LOOSE_NULL_DEFINITIONS))) {
-            ModelUtils.looseNullDefinitions = true;
+            enableLooseNullDefinitions();
         }
+    }
+
+    /**
+     * Enables a non-boolean rule when a value was provided for it.
+     *
+     * @param ruleName  the name of the rule
+     * @param ruleValue the value provided for the rule (may be null)
+     */
+    private void enableRuleIfDefined(String ruleName, String ruleValue) {
+        if (ruleValue != null) {
+            rules.put(ruleName, true);
+        }
+    }
+
+    /**
+     * Parses the value of SET_CONTAINER_TO_NULLABLE (e.g. `array|map`).
+     *
+     * @param ruleValue the value provided for the rule (may be null)
+     */
+    private void processSetContainerToNullableRule(String ruleValue) {
+        if (ruleValue == null) {
+            return;
+        }
+
+        rules.put(SET_CONTAINER_TO_NULLABLE, true);
+        setContainerToNullable = new HashSet<>(Arrays.asList(ruleValue.split("[|]")));
+        if (setContainerToNullable.contains("array")) {
+            updateArrayToNullable = true;
+        }
+        if (setContainerToNullable.contains("set")) {
+            updateSetToNullable = true;
+        }
+        if (setContainerToNullable.contains("map")) {
+            updateMapToNullable = true;
+        }
+        if (!updateArrayToNullable && !updateSetToNullable && !updateMapToNullable) {
+            LOGGER.error("SET_CONTAINER_TO_NULLABLE rule must be in the form of `array|set|map`, e.g. `set`, `array|map`: {}", ruleValue);
+        }
+    }
+
+    /**
+     * Parses the value of SET_PRIMITIVE_TYPES_TO_NULLABLE (e.g. `string|integer`).
+     *
+     * @param ruleValue the value provided for the rule (may be null)
+     */
+    private void processSetPrimitiveTypesToNullableRule(String ruleValue) {
+        if (ruleValue == null) {
+            return;
+        }
+
+        rules.put(SET_PRIMITIVE_TYPES_TO_NULLABLE, true);
+        setPrimitiveTypesToNullable = new HashSet<>(Arrays.asList(ruleValue.split("[|]")));
+        if (setPrimitiveTypesToNullable.contains(TYPE_STRING)) {
+            updateStringToNullable = true;
+        }
+        if (setPrimitiveTypesToNullable.contains(TYPE_INTEGER)) {
+            updateIntegerToNullable = true;
+        }
+        if (setPrimitiveTypesToNullable.contains(TYPE_NUMBER)) {
+            updateNumberToNullable = true;
+        }
+        if (setPrimitiveTypesToNullable.contains(TYPE_BOOLEAN)) {
+            updateBooleanToNullable = true;
+        }
+        if (!updateStringToNullable && !updateIntegerToNullable && !updateNumberToNullable && !updateBooleanToNullable) {
+            LOGGER.error("SET_PRIMITIVE_TYPES_TO_NULLABLE rule must be in the form of `string|integer|number|boolean`, e.g. `string`, `integer|number`: {}", ruleValue);
+        }
+    }
+
+    /**
+     * Turns on the loose null definitions in {@link ModelUtils}. That flag is global (static),
+     * so it is changed only here, in a static method.
+     */
+    private static void enableLooseNullDefinitions() {
+        ModelUtils.looseNullDefinitions = true;
     }
 
     /**
@@ -549,13 +584,8 @@ public class OpenAPINormalizer {
             return;
         }
 
-        for (String contentType : content.keySet()) {
-            MediaType mediaType = content.get(contentType);
-            if (mediaType == null) {
-                continue;
-            } else if (mediaType.getSchema() == null) {
-                continue;
-            } else {
+        for (MediaType mediaType : content.values()) {
+            if (mediaType != null && mediaType.getSchema() != null) {
                 Schema newSchema = normalizeSchema(mediaType.getSchema(), new HashSet<>());
                 mediaType.setSchema(newSchema);
             }
@@ -648,8 +678,7 @@ public class OpenAPINormalizer {
             return;
         }
 
-        for (String headerKey : headers.keySet()) {
-            Header h = headers.get(headerKey);
+        for (Header h : headers.values()) {
             if (h.getSchema() != null) { // not a $ref header
                 // example of header class
                 //    description: null
@@ -732,47 +761,64 @@ public class OpenAPINormalizer {
         }
 
         // Global security requirements
-        if (openAPI.getSecurity() != null) {
-            List<SecurityRequirement> cleanRequirements = cleanupSecurityRequirements(openAPI.getSecurity(),
-                    schemesToClean);
-            if (cleanRequirements.size() != openAPI.getSecurity().size()) {
-                openAPI.setSecurity(cleanRequirements);
-            }
-        }
+        cleanupGlobalSecurityRequirements(schemesToClean);
 
         // Paths
         if (openAPI.getPaths() != null) {
-            for (PathItem path : openAPI.getPaths().values()) {
-                cleanupPathItemSecuritySchemes(path, schemesToClean);
-            }
+            cleanupPathItemsSecuritySchemes(openAPI.getPaths().values(), schemesToClean);
         }
 
         // Webhooks
         if (openAPI.getWebhooks() != null) {
-            for (PathItem path : openAPI.getWebhooks().values()) {
-                cleanupPathItemSecuritySchemes(path, schemesToClean);
-            }
+            cleanupPathItemsSecuritySchemes(openAPI.getWebhooks().values(), schemesToClean);
+        }
+
+        Components components = openAPI.getComponents();
+        if (components == null) {
+            return;
         }
 
         // Callbacks from Components
-        if (openAPI.getComponents() != null && openAPI.getComponents().getCallbacks() != null) {
-            Map<String, Callback> callbacks = openAPI.getComponents().getCallbacks();
-            for (Callback callback : callbacks.values()) {
-                if (callback == null)
-                    continue;
-
-                for (PathItem path : callback.values()) {
-                    cleanupPathItemSecuritySchemes(path, schemesToClean);
+        if (components.getCallbacks() != null) {
+            for (Callback callback : components.getCallbacks().values()) {
+                if (callback != null) {
+                    cleanupPathItemsSecuritySchemes(callback.values(), schemesToClean);
                 }
             }
         }
 
         // Path items from Components
-        if (openAPI.getComponents() != null && openAPI.getComponents().getPathItems() != null) {
-            Map<String, PathItem> pathItems = openAPI.getComponents().getPathItems();
-            for (PathItem path : pathItems.values()) {
-                cleanupPathItemSecuritySchemes(path, schemesToClean);
-            }
+        if (components.getPathItems() != null) {
+            cleanupPathItemsSecuritySchemes(components.getPathItems().values(), schemesToClean);
+        }
+    }
+
+    /**
+     * Cleans up the global security requirements.
+     *
+     * @param schemesToClean the security schemes keys to clean up
+     */
+    private void cleanupGlobalSecurityRequirements(Iterable<String> schemesToClean) {
+        if (openAPI.getSecurity() == null) {
+            return;
+        }
+
+        List<SecurityRequirement> cleanRequirements = cleanupSecurityRequirements(openAPI.getSecurity(),
+                schemesToClean);
+        if (cleanRequirements.size() != openAPI.getSecurity().size()) {
+            openAPI.setSecurity(cleanRequirements);
+        }
+    }
+
+    /**
+     * Cleans up the references to the removed security schemes in several PathItems.
+     *
+     * @param pathItems      the PathItems to clean up
+     * @param schemesToClean the security schemes keys to remove
+     */
+    private void cleanupPathItemsSecuritySchemes(Collection<PathItem> pathItems, Iterable<String> schemesToClean) {
+        for (PathItem path : pathItems) {
+            cleanupPathItemSecuritySchemes(path, schemesToClean);
         }
     }
 
@@ -793,24 +839,45 @@ public class OpenAPINormalizer {
         // references from components and we clean up components separately
         while (!operations.isEmpty()) {
             Operation operation = operations.remove(0);
-            Map<String, Callback> callbacks = operation.getCallbacks();
-            if (callbacks != null) {
-                for (Callback callback : callbacks.values()) {
-                    for (PathItem callbackPath : callback.values()) {
-                        operations.addAll(callbackPath.readOperations());
-                    }
-                }
-            }
+            addCallbackOperations(operation, operations);
+            cleanupOperationSecurityRequirements(operation, schemesToClean);
+        }
+    }
 
-            if (operation.getSecurity() == null) {
-                continue;
-            }
+    /**
+     * Adds the operations of the callbacks of an operation to a list.
+     *
+     * @param operation  the operation whose callbacks are read
+     * @param operations the list that receives the callback operations
+     */
+    private void addCallbackOperations(Operation operation, List<Operation> operations) {
+        Map<String, Callback> callbacks = operation.getCallbacks();
+        if (callbacks == null) {
+            return;
+        }
 
-            List<SecurityRequirement> cleanRequirements = cleanupSecurityRequirements(operation.getSecurity(),
-                    schemesToClean);
-            if (cleanRequirements.size() != operation.getSecurity().size()) {
-                operation.setSecurity(cleanRequirements);
+        for (Callback callback : callbacks.values()) {
+            for (PathItem callbackPath : callback.values()) {
+                operations.addAll(callbackPath.readOperations());
             }
+        }
+    }
+
+    /**
+     * Cleans up the security requirements of a single operation.
+     *
+     * @param operation      the operation to clean up
+     * @param schemesToClean the security schemes keys to remove
+     */
+    private void cleanupOperationSecurityRequirements(Operation operation, Iterable<String> schemesToClean) {
+        if (operation.getSecurity() == null) {
+            return;
+        }
+
+        List<SecurityRequirement> cleanRequirements = cleanupSecurityRequirements(operation.getSecurity(),
+                schemesToClean);
+        if (cleanRequirements.size() != operation.getSecurity().size()) {
+            operation.setSecurity(cleanRequirements);
         }
     }
 
@@ -860,11 +927,7 @@ public class OpenAPINormalizer {
                 LOGGER.warn("{} not found in openapi/components/schemas.", schemaName);
             } else {
                 // remove x-internal if needed
-                if (schema.getExtensions() != null && getRule(REMOVE_X_INTERNAL)) {
-                    if (Boolean.parseBoolean(String.valueOf(schema.getExtensions().get(X_INTERNAL)))) {
-                        schema.getExtensions().remove(X_INTERNAL);
-                    }
-                }
+                removeXInternalFromSchema(schema);
 
                 // auto fix self reference schema to avoid stack overflow
                 fixSelfReferenceSchema(schemaName, schema);
@@ -876,6 +939,18 @@ public class OpenAPINormalizer {
                     ensureInheritanceForDiscriminatorMappings(schema, schemaName);
                 }
             }
+        }
+    }
+
+    /**
+     * Removes `x-internal: true` from a schema if the rule REMOVE_X_INTERNAL is enabled.
+     *
+     * @param schema Schema
+     */
+    private void removeXInternalFromSchema(Schema schema) {
+        if (schema.getExtensions() != null && getRule(REMOVE_X_INTERNAL)
+                && Boolean.parseBoolean(String.valueOf(schema.getExtensions().get(X_INTERNAL)))) {
+            schema.getExtensions().remove(X_INTERNAL);
         }
     }
 
@@ -912,46 +987,46 @@ public class OpenAPINormalizer {
      * @param schema Schema
      */
     public void fixSelfReferenceSchema(String name, Schema schema) {
-        if (ModelUtils.isArraySchema(schema)) {
-            if (isSelfReference(name, schema.getItems())) {
-                LOGGER.error("Array schema {} has a sub-item referencing itself. Worked around the self-reference schema using any type instead.", name);
-                schema.setItems(new Schema<>());
-            }
+        if (ModelUtils.isArraySchema(schema) && isSelfReference(name, schema.getItems())) {
+            LOGGER.error("Array schema {} has a sub-item referencing itself. Worked around the self-reference schema using any type instead.", name);
+            schema.setItems(new Schema<>());
         }
 
         if (ModelUtils.isOneOf(schema)) {
-            for (int i = 0; i < schema.getOneOf().size(); i++) {
-                if (isSelfReference(name, (Schema) schema.getOneOf().get(i))) {
-                    LOGGER.error("oneOf schema {} has a sub-item referencing itself. Worked around the self-reference schema by removing it.", name);
-                    schema.getOneOf().remove(i);
-                }
-            }
+            removeSelfReferences(name, schema.getOneOf(), ONE_OF);
         }
 
         if (ModelUtils.isAnyOf(schema)) {
-            for (int i = 0; i < schema.getAnyOf().size(); i++) {
-                if (isSelfReference(name, (Schema) schema.getAnyOf().get(i))) {
-                    LOGGER.error("anyOf schema {} has a sub-item referencing itself. Worked around the self-reference schema by removing it.", name);
-                    schema.getAnyOf().remove(i);
-                }
-            }
+            removeSelfReferences(name, schema.getAnyOf(), ANY_OF);
         }
 
-        if (schema.getAdditionalProperties() != null && schema.getAdditionalProperties() instanceof Schema) {
-            if (isSelfReference(name, (Schema) schema.getAdditionalProperties())) {
-                LOGGER.error("Schema {} (with additional properties) has a sub-item referencing itself. Worked around the self-reference schema using any type instead.", name);
-                schema.setAdditionalProperties(new Schema<>());
+        if (schema.getAdditionalProperties() instanceof Schema
+                && isSelfReference(name, (Schema) schema.getAdditionalProperties())) {
+            LOGGER.error("Schema {} (with additional properties) has a sub-item referencing itself. Worked around the self-reference schema using any type instead.", name);
+            schema.setAdditionalProperties(new Schema<>());
+        }
+    }
+
+    /**
+     * Removes the sub-schemas of a oneOf/anyOf that reference the schema itself.
+     * The iterator removes every self reference, including consecutive ones.
+     *
+     * @param name         Schema name
+     * @param subSchemas   oneOf or anyOf sub-schemas
+     * @param composedType "oneOf" or "anyOf" (used in the log)
+     */
+    private void removeSelfReferences(String name, List<Schema> subSchemas, String composedType) {
+        Iterator<Schema> iterator = subSchemas.iterator();
+        while (iterator.hasNext()) {
+            if (isSelfReference(name, iterator.next())) {
+                LOGGER.error("{} schema {} has a sub-item referencing itself. Worked around the self-reference schema by removing it.", composedType, name);
+                iterator.remove();
             }
         }
-
     }
 
     protected boolean isSelfReference(String name, Schema subSchema) {
-        if (subSchema != null && name.equals(ModelUtils.getSimpleRef(subSchema.get$ref()))) {
-            return true;
-        } else {
-            return false;
-        }
+        return subSchema != null && name.equals(ModelUtils.getSimpleRef(subSchema.get$ref()));
     }
 
     /**
@@ -983,6 +1058,17 @@ public class OpenAPINormalizer {
 
         processNormalizeOtherThanObjectWithProperties(schema);
 
+        return normalizeSchemaByKind(schema, visitedSchemas);
+    }
+
+    /**
+     * Dispatches a (non-null, not yet visited) schema to the normalization of its kind.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    private Schema normalizeSchemaByKind(Schema schema, Set<Schema> visitedSchemas) {
         if (ModelUtils.isArraySchema(schema)) { // array
             Schema result = normalizeArraySchema(schema);
             normalizeSchema(result.getItems(), visitedSchemas);
@@ -992,81 +1078,109 @@ public class OpenAPINormalizer {
         } else if (ModelUtils.isAnyOf(schema)) { // anyOf
             return normalizeAnyOf(schema, visitedSchemas);
         } else if (ModelUtils.isAllOfWithProperties(schema)) { // allOf with properties
-            schema = normalizeAllOfWithProperties(schema, visitedSchemas);
+            return normalizeAllOfWithProperties(schema, visitedSchemas);
         } else if (ModelUtils.isAllOf(schema)) { // allOf
             return normalizeAllOf(schema, visitedSchemas);
         } else if (ModelUtils.isComposedSchema(schema)) { // composed schema
-            if (ModelUtils.isComplexComposedSchema(schema)) {
-                schema = normalizeComplexComposedSchema(schema, visitedSchemas);
-            }
-
-            if (ModelUtils.hasAllOf(schema)) {
-                return normalizeAllOf(schema, visitedSchemas);
-            }
-
-            if (ModelUtils.hasOneOf(schema)) {
-                return normalizeOneOf(schema, visitedSchemas);
-            }
-
-            if (ModelUtils.hasAnyOf(schema)) {
-                return normalizeAnyOf(schema, visitedSchemas);
-            }
-
-            if (ModelUtils.hasProperties(schema)) {
-                normalizeProperties(schema, visitedSchemas);
-            }
-
-            if (schema.getAdditionalProperties() != null) {
-                // normalizeAdditionalProperties(m);
-            }
-
-            return schema;
+            return normalizeComposedSchema(schema, visitedSchemas);
         } else if (ModelUtils.hasProperties(schema)) {
-            // OAS 3.1: if the type array includes "null", extract it and set nullable:true
-            // on the parent schema before normalizing its child properties.
-            // We intentionally do NOT call the full processNormalize31Spec here because
-            // that method can replace a JsonSchema with properties (but no explicit type)
-            // with an empty schema, discarding all properties.
-            if (getRule(NORMALIZE_31SPEC) && schema.getTypes() != null && schema.getTypes().contains("null")) {
-                schema.setNullable(true);
-                schema.getTypes().remove("null");
-                if (schema.getTypes().size() == 1) {
-                    schema.setType(String.valueOf(schema.getTypes().iterator().next()));
-                }
-            }
-            normalizeProperties(schema, visitedSchemas);
+            normalizeSchemaWithProperties(schema, visitedSchemas);
         } else if (schema.getAdditionalProperties() instanceof Schema) { // map
-            Schema result = normalizeMapSchema(schema);
-            Schema additionalProperties = (Schema) result.getAdditionalProperties();
-            if (getRule(NORMALIZE_31SPEC) && ModelUtils.isNullTypeSchema(openAPI, additionalProperties)) {
-                // OAS 3.1 allows a map value schema of `type: "null"` (e.g.
-                // `additionalProperties: { type: "null" }`). There's no OAS 3.0 equivalent type,
-                // so generators emit a fictional `Null` / `ModelNull` value type that fails to
-                // compile. Normalize it to an any-type nullable schema so the map value is
-                // generated as a normal (nullable) object instead.
-                Schema anyTypeNullable = new Schema();
-                anyTypeNullable.setNullable(true);
-                result.setAdditionalProperties(anyTypeNullable);
-            } else {
-                Schema normalized = normalizeSchema(additionalProperties, visitedSchemas);
-                if (getRule(NORMALIZE_31SPEC)) {
-                    // capture the normalized value schema (e.g. an OAS 3.1 `type: [array, "null"]`
-                    // value is rewritten to a proper array schema), which would otherwise be lost.
-                    result.setAdditionalProperties(normalized);
-                }
-            }
-
-            return result;
+            return normalizeMapSchemaAndValues(schema, visitedSchemas);
         } else if (schema instanceof BooleanSchema) {
             normalizeBooleanSchema(schema, visitedSchemas);
         } else if (schema instanceof IntegerSchema) {
             normalizeIntegerSchema(schema, visitedSchemas);
-        } else if (schema instanceof Schema) {
-            return normalizeSimpleSchema(schema, visitedSchemas);
         } else {
-            throw new RuntimeException("Unknown schema type found in normalizer: " + schema);
+            return normalizeSimpleSchema(schema, visitedSchemas);
         }
         return schema;
+    }
+
+    /**
+     * Normalizes a composed schema that is not a plain oneOf/anyOf/allOf (e.g. a mix of them
+     * with properties).
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    private Schema normalizeComposedSchema(Schema schema, Set<Schema> visitedSchemas) {
+        Schema result = schema;
+        if (ModelUtils.isComplexComposedSchema(result)) {
+            result = normalizeComplexComposedSchema(result, visitedSchemas);
+        }
+
+        if (ModelUtils.hasAllOf(result)) {
+            return normalizeAllOf(result, visitedSchemas);
+        }
+
+        if (ModelUtils.hasOneOf(result)) {
+            return normalizeOneOf(result, visitedSchemas);
+        }
+
+        if (ModelUtils.hasAnyOf(result)) {
+            return normalizeAnyOf(result, visitedSchemas);
+        }
+
+        if (ModelUtils.hasProperties(result)) {
+            normalizeProperties(result, visitedSchemas);
+        }
+
+        return result;
+    }
+
+    /**
+     * Normalizes a schema with properties.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     */
+    private void normalizeSchemaWithProperties(Schema schema, Set<Schema> visitedSchemas) {
+        // OAS 3.1: if the type array includes "null", extract it and set nullable:true
+        // on the parent schema before normalizing its child properties.
+        // We intentionally do NOT call the full processNormalize31Spec here because
+        // that method can replace a JsonSchema with properties (but no explicit type)
+        // with an empty schema, discarding all properties.
+        if (getRule(NORMALIZE_31SPEC) && schema.getTypes() != null && schema.getTypes().contains("null")) {
+            schema.setNullable(true);
+            schema.getTypes().remove("null");
+            if (schema.getTypes().size() == 1) {
+                schema.setType(String.valueOf(schema.getTypes().iterator().next()));
+            }
+        }
+        normalizeProperties(schema, visitedSchemas);
+    }
+
+    /**
+     * Normalizes a map schema (additionalProperties is a schema) and its value schema.
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return Schema
+     */
+    private Schema normalizeMapSchemaAndValues(Schema schema, Set<Schema> visitedSchemas) {
+        Schema result = normalizeMapSchema(schema);
+        Schema additionalProperties = (Schema) result.getAdditionalProperties();
+        if (getRule(NORMALIZE_31SPEC) && ModelUtils.isNullTypeSchema(openAPI, additionalProperties)) {
+            // OAS 3.1 allows a map value schema of `type: "null"` (e.g.
+            // `additionalProperties: { type: "null" }`). There's no OAS 3.0 equivalent type,
+            // so generators emit a fictional `Null` / `ModelNull` value type that fails to
+            // compile. Normalize it to an any-type nullable schema so the map value is
+            // generated as a normal (nullable) object instead.
+            Schema anyTypeNullable = new Schema();
+            anyTypeNullable.setNullable(true);
+            result.setAdditionalProperties(anyTypeNullable);
+        } else {
+            Schema normalized = normalizeSchema(additionalProperties, visitedSchemas);
+            if (getRule(NORMALIZE_31SPEC)) {
+                // capture the normalized value schema (e.g. an OAS 3.1 `type: [array, "null"]`
+                // value is rewritten to a proper array schema), which would otherwise be lost.
+                result.setAdditionalProperties(normalized);
+            }
+        }
+
+        return result;
     }
 
     /**
@@ -1120,11 +1234,8 @@ public class OpenAPINormalizer {
             return true;
         }
 
-        if (visitedSchemas.contains(schema)) {
-            return true; // skip due to circular reference
-        } else {
-            return false;
-        }
+        // skip due to circular reference
+        return visitedSchemas.contains(schema);
     }
 
     /**
@@ -1233,7 +1344,7 @@ public class OpenAPINormalizer {
         //      example: IEAN1234
         //
         // which can be further processed by the generator
-        if (nonMetadataOnlySchemas.size() > 0) {
+        if (!nonMetadataOnlySchemas.isEmpty()) {
             // keep the non metadata schema(s)
             schema.setAllOf(nonMetadataOnlySchemas);
 
@@ -1244,7 +1355,7 @@ public class OpenAPINormalizer {
         }
     }
 
-    /*
+    /**
      * Remove unsupported schemas (e.g. if, then) from allOf.
      *
      * @param schema Schema
@@ -1265,7 +1376,7 @@ public class OpenAPINormalizer {
             }
         }
 
-        if (schema.getAllOf().size() == 0) {
+        if (schema.getAllOf().isEmpty()) {
             // no more schema in allOf so reset to null instead
             LOGGER.info("Unset/Removed allOf after cleaning up allOf sub-schemas that are not yet supported.");
             schema.setAllOf(null);
@@ -1283,7 +1394,7 @@ public class OpenAPINormalizer {
 
         for (Object item : schema.getAllOf()) {
             if (!(item instanceof Schema)) {
-                throw new RuntimeException("Error! allOf schema is not of the type Schema: " + item);
+                throw new IllegalArgumentException("Error! allOf schema is not of the type Schema: " + item);
             }
             // normalize allOf sub schemas one by one
             normalizeSchema((Schema) item, visitedSchemas);
@@ -1307,7 +1418,7 @@ public class OpenAPINormalizer {
 
         for (Object item : schema.getAllOf()) {
             if (!(item instanceof Schema)) {
-                throw new RuntimeException("Error! allOf schema is not of the type Schema: " + item);
+                throw new IllegalArgumentException("Error! allOf schema is not of the type Schema: " + item);
             }
             // normalize allOf sub schemas one by one
             normalizeSchema((Schema) item, visitedSchemas);
@@ -1335,7 +1446,7 @@ public class OpenAPINormalizer {
                     continue;
                 }
                 if (!(item instanceof Schema)) {
-                    throw new RuntimeException("Error! oneOf schema is not of the type Schema: " + item);
+                    throw new IllegalArgumentException("Error! oneOf schema is not of the type Schema: " + item);
                 }
 
                 // update sub-schema with the updated schema
@@ -1366,7 +1477,7 @@ public class OpenAPINormalizer {
             }
 
             if (!(item instanceof Schema)) {
-                throw new RuntimeException("Error! anyOf schema is not of the type Schema: " + item);
+                throw new IllegalArgumentException("Error! anyOf schema is not of the type Schema: " + item);
             }
 
             // update sub-schema with the updated schema
@@ -1414,30 +1525,38 @@ public class OpenAPINormalizer {
 
         for (Object item : schema.getAllOf()) {
             if (!(item instanceof Schema)) {
-                throw new RuntimeException("Error! allOf schema is not of the type Schema: " + item);
+                throw new IllegalArgumentException("Error! allOf schema is not of the type Schema: " + item);
             }
             Schema s = (Schema) item;
 
             if (StringUtils.isNotEmpty(s.get$ref())) {
-                String ref = ModelUtils.getSimpleRef(s.get$ref());
-                // TODO need to check for requestBodies?
-                Schema refSchema = openAPI.getComponents().getSchemas().get(ref);
-                if (refSchema == null) {
-                    throw new RuntimeException("schema cannot be null with ref " + ref);
-                }
-                if (refSchema.getExtensions() == null) {
-                    refSchema.setExtensions(new HashMap<>());
-                }
-
-                if (refSchema.getExtensions().containsKey(X_PARENT)) {
-                    // doing nothing as x-parent already exists
-                } else {
-                    refSchema.getExtensions().put(X_PARENT, true);
-                }
-
-                LOGGER.debug("processUseAllOfRefAsParent added `x-parent: true` to {}", refSchema);
+                markReferencedSchemaAsParent(ModelUtils.getSimpleRef(s.get$ref()));
             }
         }
+    }
+
+    /**
+     * Adds `x-parent: true` to the component schema referenced in an allOf (if x-parent is not present).
+     * An allOf item is a schema, so its $ref can only point to components/schemas (a schema
+     * cannot reference a request body).
+     *
+     * @param ref simple name of the referenced schema
+     */
+    private void markReferencedSchemaAsParent(String ref) {
+        Schema refSchema = openAPI.getComponents().getSchemas().get(ref);
+        if (refSchema == null) {
+            throw new IllegalArgumentException("schema cannot be null with ref " + ref);
+        }
+        if (refSchema.getExtensions() == null) {
+            refSchema.setExtensions(new HashMap<>());
+        }
+
+        // keep x-parent if it already exists
+        if (!refSchema.getExtensions().containsKey(X_PARENT)) {
+            refSchema.getExtensions().put(X_PARENT, true);
+        }
+
+        LOGGER.debug("processUseAllOfRefAsParent added `x-parent: true` to {}", refSchema);
     }
 
     /**
@@ -1593,23 +1712,22 @@ public class OpenAPINormalizer {
             return schema;
         }
 
-        Schema result = null, s0 = null, s1 = null;
-        if (schema.getAnyOf().size() == 2) {
-            s0 = ModelUtils.unaliasSchema(openAPI, (Schema) schema.getAnyOf().get(0));
-            s1 = ModelUtils.unaliasSchema(openAPI, (Schema) schema.getAnyOf().get(1));
-        } else {
+        if (schema.getAnyOf().size() != 2) {
             return schema;
         }
 
+        Schema s0 = ModelUtils.unaliasSchema(openAPI, (Schema) schema.getAnyOf().get(0));
+        Schema s1 = ModelUtils.unaliasSchema(openAPI, (Schema) schema.getAnyOf().get(1));
         s0 = ModelUtils.getReferencedSchema(openAPI, s0);
         s1 = ModelUtils.getReferencedSchema(openAPI, s1);
 
         // find the string schema (enum)
+        Schema result;
         if (s0 instanceof StringSchema && s1 instanceof StringSchema) {
             if (((StringSchema) s0).getEnum() != null) { // s0 is enum, s1 is string
-                result = (StringSchema) s0;
+                result = s0;
             } else if (((StringSchema) s1).getEnum() != null) { // s1 is enum, s0 is string
-                result = (StringSchema) s1;
+                result = s1;
             } else { // both are string
                 result = schema;
             }
@@ -1755,10 +1873,9 @@ public class OpenAPINormalizer {
      * This since that structure can potentially be used for enum interpretation.
      */
     private void clearOneOf(Schema schema) {
-        if (ModelUtils.isIntegerSchema(schema) || ModelUtils.isNumberSchema(schema) || ModelUtils.isStringSchema(schema)) {
-            if (!isOneOfOfConsts(schema)) {
-                schema.setOneOf(null);
-            }
+        if ((ModelUtils.isIntegerSchema(schema) || ModelUtils.isNumberSchema(schema) || ModelUtils.isStringSchema(schema))
+                && !isOneOfOfConsts(schema)) {
+            schema.setOneOf(null);
         }
     }
 
@@ -1776,44 +1893,54 @@ public class OpenAPINormalizer {
             return schema;
         }
         Discriminator discriminator = schema.getDiscriminator();
-        if (discriminator != null) {
-            boolean inlineSchema = isInlineSchema(schema);
-            if (inlineSchema) {
-                // the For referenced schemas, ensure that there is an allOf with this schema.
-                LOGGER.warn("Inline oneOf schema not supported by REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization");
-                return schema;
-            }
-            if (discriminator.getMapping() == null && discriminator.getPropertyName() != null) {
-                List<Schema> oneOfs = schema.getOneOf();
-                if (oneOfs.stream().anyMatch(oneOf -> oneOf.get$ref() == null)) {
-                    LOGGER.warn("oneOf should only contain $ref for REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization");
-                    return schema;
-                }
-                Map<String, String> mappings = new TreeMap<>();
-                // is the discriminator attribute already in this schema?
-                // if yes, it will be deleted in references oneOf to avoid duplicates
-                boolean hasProperty = findProperty(schema, discriminator.getPropertyName(), false, new HashSet<>()) != null;
-                discriminator.setMapping(mappings);
-                for (Schema oneOf : oneOfs) {
-                    String refSchema = oneOf.get$ref();
-                    String name = getDiscriminatorValue(refSchema, discriminator.getPropertyName(), hasProperty, new HashSet<>(List.of(schema)));
-                    mappings.put(name, refSchema);
-
-                }
-                // remove oneOf and only keep the new discriminator mapping
-                schema.oneOf(null);
-            } else if (discriminator.getPropertyName() == null) {
-                LOGGER.warn("Missing property name in discriminator");
-            } else if (discriminator.getMapping() != null && discriminator.getMapping().size() != schema.getOneOf().size()) {
-                LOGGER.warn("Discriminator mapping size " + discriminator.getMapping().size() + " mismatch with oneOf size " + schema.getOneOf().size());
-            } else {
-                // remove oneOf and only keep the discriminator mapping
-                LOGGER.info("Removing oneOf, discriminator mapping takes precedences on OneOfs");
-                schema.oneOf(null);
-            }
+        if (discriminator == null) {
+            return schema;
+        }
+        if (isInlineSchema(schema)) {
+            // the For referenced schemas, ensure that there is an allOf with this schema.
+            LOGGER.warn("Inline oneOf schema not supported by REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization");
+            return schema;
+        }
+        if (discriminator.getMapping() == null && discriminator.getPropertyName() != null) {
+            replaceOneOfByNewMapping(schema, discriminator);
+        } else if (discriminator.getPropertyName() == null) {
+            LOGGER.warn("Missing property name in discriminator");
+        } else if (discriminator.getMapping().size() != schema.getOneOf().size()) {
+            // the mapping is not null here: the first branch handles a null mapping with a property name
+            LOGGER.warn("Discriminator mapping size {} mismatch with oneOf size {}", discriminator.getMapping().size(), schema.getOneOf().size());
+        } else {
+            // remove oneOf and only keep the discriminator mapping
+            LOGGER.info("Removing oneOf, discriminator mapping takes precedences on OneOfs");
+            schema.oneOf(null);
         }
 
         return schema;
+    }
+
+    /**
+     * Creates the discriminator mapping from the oneOf $refs and removes the oneOf.
+     *
+     * @param schema        Schema with oneOf and discriminator.propertyName (no mapping)
+     * @param discriminator the discriminator of the schema
+     */
+    private void replaceOneOfByNewMapping(Schema schema, Discriminator discriminator) {
+        List<Schema> oneOfs = schema.getOneOf();
+        if (oneOfs.stream().anyMatch(oneOf -> oneOf.get$ref() == null)) {
+            LOGGER.warn("oneOf should only contain $ref for REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization");
+            return;
+        }
+        Map<String, String> mappings = new TreeMap<>();
+        // is the discriminator attribute already in this schema?
+        // if yes, it will be deleted in references oneOf to avoid duplicates
+        boolean hasProperty = findProperty(schema, discriminator.getPropertyName(), false, new HashSet<>()) != null;
+        discriminator.setMapping(mappings);
+        for (Schema oneOf : oneOfs) {
+            String refSchema = oneOf.get$ref();
+            String name = getDiscriminatorValue(refSchema, discriminator.getPropertyName(), hasProperty, new HashSet<>(List.of(schema)));
+            mappings.put(name, refSchema);
+        }
+        // remove oneOf and only keep the new discriminator mapping
+        schema.oneOf(null);
     }
 
     private boolean isInlineSchema(Schema schema) {
@@ -1881,28 +2008,53 @@ public class OpenAPINormalizer {
             return null;
         }
         visitedSchemas.add(schema);
-        Map<String, Schema>  properties = schema.getProperties();
+        Map<String, Schema> properties = schema.getProperties();
         if (properties != null) {
             Schema property = ModelUtils.getReferencedSchema(openAPI, properties.get(propertyName));
             if (property != null) {
                 if (toDelete) {
-                    if (schema.getProperties().remove(propertyName) != null) {
-                        LOGGER.info("property " + propertyName + " has been removed in REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization");
-                        if (schema.getProperties().isEmpty()) {
-                            schema.setProperties(null);
-                        }
-                    }
+                    removeProperty(schema, propertyName);
                 }
                 return property;
             }
         }
-        List<Schema> allOfs = schema.getAllOf();
-        if (allOfs != null) {
-            for (Schema child : allOfs) {
-                Schema found = findProperty(child, propertyName, toDelete, visitedSchemas);
-                if (found != null) {
-                    return found;
-                }
+
+        return findPropertyInAllOf(schema.getAllOf(), propertyName, toDelete, visitedSchemas);
+    }
+
+    /**
+     * Removes a property from a schema (and the properties map, if it becomes empty).
+     *
+     * @param schema       Schema
+     * @param propertyName property to remove
+     */
+    private void removeProperty(Schema schema, String propertyName) {
+        if (schema.getProperties().remove(propertyName) != null) {
+            LOGGER.info("property {} has been removed in REPLACE_ONE_OF_BY_DISCRIMINATOR_MAPPING normalization", propertyName);
+            if (schema.getProperties().isEmpty()) {
+                schema.setProperties(null);
+            }
+        }
+    }
+
+    /**
+     * find a property in the allOf sub-schemas.
+     *
+     * @param allOfs         allOf sub-schemas (may be null)
+     * @param propertyName   property to find
+     * @param toDelete       if true delete the found property
+     * @param visitedSchemas avoid infinite recursion
+     * @return found property or null if not found.
+     */
+    private Schema findPropertyInAllOf(List<Schema> allOfs, String propertyName, boolean toDelete, Set<Schema> visitedSchemas) {
+        if (allOfs == null) {
+            return null;
+        }
+
+        for (Schema child : allOfs) {
+            Schema found = findProperty(child, propertyName, toDelete, visitedSchemas);
+            if (found != null) {
+                return found;
             }
         }
 
@@ -1924,10 +2076,8 @@ public class OpenAPINormalizer {
             for (String mapping : discriminator.getMapping().values()) {
                 String refSchemaName = ModelUtils.getSimpleRef(mapping);
                 Schema child = ModelUtils.getSchema(openAPI, refSchemaName);
-                if (child != null) {
-                    if (parentName != null) {
-                        ensureInheritanceForDiscriminatorMapping(parent, child, parentName, new HashSet<>());
-                    }
+                if (child != null && parentName != null) {
+                    ensureInheritanceForDiscriminatorMapping(parent, child, parentName, new HashSet<>());
                 }
             }
         }
@@ -2035,13 +2185,11 @@ public class OpenAPINormalizer {
             return schema;
         }
 
-        if (updateStringToNullable && "string".equals(schema.getType())) {
-            return setNullable(schema);
-        } else if (updateIntegerToNullable && "integer".equals(schema.getType())) {
-            return setNullable(schema);
-        } else if (updateNumberToNullable && "number".equals(schema.getType())) {
-            return setNullable(schema);
-        } else if (updateBooleanToNullable && "boolean".equals(schema.getType())) {
+        String type = schema.getType();
+        if ((updateStringToNullable && TYPE_STRING.equals(type))
+                || (updateIntegerToNullable && TYPE_INTEGER.equals(type))
+                || (updateNumberToNullable && TYPE_NUMBER.equals(type))
+                || (updateBooleanToNullable && TYPE_BOOLEAN.equals(type))) {
             return setNullable(schema);
         }
 
@@ -2227,21 +2375,9 @@ public class OpenAPINormalizer {
 
         if (schema instanceof JsonSchema &&
                 schema.get$schema() == null && schema.getTypes() == null && schema.getType() == null) {
-            // convert any type in v3.1 to empty schema (any type in v3.0 spec), any type example:
-            // components:
-            //  schemas:
-            //    any_type: {}
-            Schema sc = new Schema<>();
-
-            // copy description, title, etc
-            ModelUtils.copyMetadata(schema, sc);
-
-            // additional properties set?
-            if (schema.getAdditionalProperties() != null) {
-                sc.setAdditionalProperties(schema.getAdditionalProperties());
-            }
-
-            return sc;
+            // convert any type in v3.1 to empty schema (any type in v3.0 spec), for example
+            // a component schema declared as an empty object (any_type: {})
+            return toAnyTypeSchema(schema);
         }
 
         // return schema if nothing in 3.1 spec types to normalize
@@ -2263,72 +2399,108 @@ public class OpenAPINormalizer {
 
         // only one item (type) left
         if (schema.getTypes().size() == 1) {
-            String type = String.valueOf(schema.getTypes().iterator().next());
             if (ModelUtils.isArraySchema(schema)) {
-                ArraySchema as = new ArraySchema();
-                as.setDescription(schema.getDescription());
-                as.setDefault(schema.getDefault());
-                as.setTitle(schema.getTitle());
-                if (schema.getExample() != null) {
-                    as.setExample(schema.getExample());
-                }
-                if (schema.getExamples() != null) {
-                    as.setExamples(schema.getExamples());
-                }
-                as.setMinItems(schema.getMinItems());
-                as.setMaxItems(schema.getMaxItems());
-                as.setExtensions(schema.getExtensions());
-                as.setXml(schema.getXml());
-                as.setNullable(schema.getNullable());
-                as.setUniqueItems(schema.getUniqueItems());
-                as.setDeprecated(schema.getDeprecated());
-                as.setReadOnly(schema.getReadOnly());
-                as.setWriteOnly(schema.getWriteOnly());
-                if (schema.getItems() != null) {
-                    // `items` is also a json schema
-                    if (StringUtils.isNotEmpty(schema.getItems().get$ref())) {
-                        Schema ref = new Schema();
-                        ref.set$ref(schema.getItems().get$ref());
-                        as.setItems(ref);
-                    } else { // inline schema (e.g. model, string, etc)
-                        Schema updatedItems = normalizeSchema(schema.getItems(), visitedSchemas);
-                        as.setItems(updatedItems);
-                    }
-                } else {
-                    // when items is not defined, default to any type
-                    as.setItems(new Schema());
-                }
-
-                return as;
-            } else { // other primitive type such as string
-                // set type (3.0 spec) directly
-                schema.setType(type);
+                return toArraySchema(schema, visitedSchemas);
             }
+            // other primitive type such as string: set type (3.0 spec) directly
+            schema.setType(String.valueOf(schema.getTypes().iterator().next()));
         } else { // more than 1 item
             // convert to anyOf and keep all other attributes (e.g. nullable, description)
             // the same. No need to handle null as it should have been removed at this point.
-            for (Object type : schema.getTypes()) {
-                switch (String.valueOf(type)) {
-                    case "string":
-                        schema.addAnyOfItem(new StringSchema());
-                        break;
-                    case "integer":
-                        schema.addAnyOfItem(new IntegerSchema());
-                        break;
-                    case "number":
-                        schema.addAnyOfItem(new NumberSchema());
-                        break;
-                    case "boolean":
-                        schema.addAnyOfItem(new BooleanSchema());
-                        break;
-                    default:
-                        LOGGER.error("Type {} not yet supported in openapi-normalizer to process OpenAPI 3.1 spec with multiple types.", String.valueOf(type));
-                        LOGGER.error("Please report the issue via https://github.com/OpenAPITools/openapi-generator/issues/new/.");
-                }
-            }
+            addAnyOfForTypes(schema);
         }
 
         return schema;
+    }
+
+    /**
+     * Converts a 3.1 any type schema (JsonSchema without type) to an empty schema (any type in 3.0).
+     *
+     * @param schema Schema
+     * @return the new empty schema with the same metadata
+     */
+    private Schema toAnyTypeSchema(Schema schema) {
+        Schema sc = new Schema<>();
+
+        // copy description, title, etc
+        ModelUtils.copyMetadata(schema, sc);
+
+        // additional properties set?
+        if (schema.getAdditionalProperties() != null) {
+            sc.setAdditionalProperties(schema.getAdditionalProperties());
+        }
+
+        return sc;
+    }
+
+    /**
+     * Converts a 3.1 schema with the single type array to an ArraySchema (3.0).
+     *
+     * @param schema         Schema
+     * @param visitedSchemas a set of visited schemas
+     * @return the new ArraySchema
+     */
+    private Schema toArraySchema(Schema schema, Set<Schema> visitedSchemas) {
+        ArraySchema as = new ArraySchema();
+        as.setDescription(schema.getDescription());
+        as.setDefault(schema.getDefault());
+        as.setTitle(schema.getTitle());
+        if (schema.getExample() != null) {
+            as.setExample(schema.getExample());
+        }
+        if (schema.getExamples() != null) {
+            as.setExamples(schema.getExamples());
+        }
+        as.setMinItems(schema.getMinItems());
+        as.setMaxItems(schema.getMaxItems());
+        as.setExtensions(schema.getExtensions());
+        as.setXml(schema.getXml());
+        as.setNullable(schema.getNullable());
+        as.setUniqueItems(schema.getUniqueItems());
+        as.setDeprecated(schema.getDeprecated());
+        as.setReadOnly(schema.getReadOnly());
+        as.setWriteOnly(schema.getWriteOnly());
+        if (schema.getItems() == null) {
+            // when items is not defined, default to any type
+            as.setItems(new Schema());
+        } else if (StringUtils.isNotEmpty(schema.getItems().get$ref())) {
+            // `items` is also a json schema
+            Schema ref = new Schema();
+            ref.set$ref(schema.getItems().get$ref());
+            as.setItems(ref);
+        } else { // inline schema (e.g. model, string, etc)
+            Schema updatedItems = normalizeSchema(schema.getItems(), visitedSchemas);
+            as.setItems(updatedItems);
+        }
+
+        return as;
+    }
+
+    /**
+     * Converts the 3.1 type array (more than one type) to anyOf sub-schemas.
+     *
+     * @param schema Schema
+     */
+    private void addAnyOfForTypes(Schema schema) {
+        for (Object type : schema.getTypes()) {
+            switch (String.valueOf(type)) {
+                case TYPE_STRING:
+                    schema.addAnyOfItem(new StringSchema());
+                    break;
+                case TYPE_INTEGER:
+                    schema.addAnyOfItem(new IntegerSchema());
+                    break;
+                case TYPE_NUMBER:
+                    schema.addAnyOfItem(new NumberSchema());
+                    break;
+                case TYPE_BOOLEAN:
+                    schema.addAnyOfItem(new BooleanSchema());
+                    break;
+                default:
+                    LOGGER.error("Type {} not yet supported in openapi-normalizer to process OpenAPI 3.1 spec with multiple types.", type);
+                    LOGGER.error("Please report the issue via https://github.com/OpenAPITools/openapi-generator/issues/new/.");
+            }
+        }
     }
 
     /**
@@ -2354,9 +2526,9 @@ public class OpenAPINormalizer {
         }
 
         if (schema.getTypes() != null && !schema.getTypes().isEmpty()) {
-            schema.setType("string");
+            schema.setType(TYPE_STRING);
         } else {
-            ModelUtils.setType(schema, "string");
+            ModelUtils.setType(schema, TYPE_STRING);
         }
         schema.setFormat("binary");
     }
@@ -2374,11 +2546,11 @@ public class OpenAPINormalizer {
             return true;
         }
         if (hasType) {
-            return "string".equals(schema.getType());
+            return TYPE_STRING.equals(schema.getType());
         }
         return schema.getTypes().stream()
                 .map(String::valueOf)
-                .allMatch(type -> "string".equals(type) || "null".equals(type));
+                .allMatch(type -> TYPE_STRING.equals(type) || "null".equals(type));
     }
 
     /**
@@ -2399,40 +2571,48 @@ public class OpenAPINormalizer {
         // OAS 3.1 numeric exclusiveMinimum
         BigDecimal exclusiveMinValue = schema.getExclusiveMinimumValue();
         if (exclusiveMinValue != null) {
-            BigDecimal minimum = schema.getMinimum();
-
-            if (minimum == null) {
-                schema.setMinimum(exclusiveMinValue);
-                schema.setExclusiveMinimum(Boolean.TRUE);
-            } else {
-                int cmp = exclusiveMinValue.compareTo(minimum);
-
-                if (cmp > 0) {
-                    schema.setMinimum(exclusiveMinValue);
-                    schema.setExclusiveMinimum(Boolean.TRUE);
-                } else if (cmp == 0) {
-                    schema.setExclusiveMinimum(Boolean.TRUE);
-                }
-            }
+            normalizeExclusiveMinimum31(schema, exclusiveMinValue);
         }
 
         // OAS 3.1 numeric exclusiveMaximum
         BigDecimal exclusiveMaxValue = schema.getExclusiveMaximumValue();
         if (exclusiveMaxValue != null) {
-            BigDecimal maximum = schema.getMaximum();
+            normalizeExclusiveMaximum31(schema, exclusiveMaxValue);
+        }
+    }
 
-            if (maximum == null) {
+    private static void normalizeExclusiveMinimum31(Schema<?> schema, BigDecimal exclusiveMinValue) {
+        BigDecimal minimum = schema.getMinimum();
+
+        if (minimum == null) {
+            schema.setMinimum(exclusiveMinValue);
+            schema.setExclusiveMinimum(Boolean.TRUE);
+        } else {
+            int cmp = exclusiveMinValue.compareTo(minimum);
+
+            if (cmp > 0) {
+                schema.setMinimum(exclusiveMinValue);
+                schema.setExclusiveMinimum(Boolean.TRUE);
+            } else if (cmp == 0) {
+                schema.setExclusiveMinimum(Boolean.TRUE);
+            }
+        }
+    }
+
+    private static void normalizeExclusiveMaximum31(Schema<?> schema, BigDecimal exclusiveMaxValue) {
+        BigDecimal maximum = schema.getMaximum();
+
+        if (maximum == null) {
+            schema.setMaximum(exclusiveMaxValue);
+            schema.setExclusiveMaximum(Boolean.TRUE);
+        } else {
+            int cmp = exclusiveMaxValue.compareTo(maximum);
+
+            if (cmp < 0) {
                 schema.setMaximum(exclusiveMaxValue);
                 schema.setExclusiveMaximum(Boolean.TRUE);
-            } else {
-                int cmp = exclusiveMaxValue.compareTo(maximum);
-
-                if (cmp < 0) {
-                    schema.setMaximum(exclusiveMaxValue);
-                    schema.setExclusiveMaximum(Boolean.TRUE);
-                } else if (cmp == 0) {
-                    schema.setExclusiveMaximum(Boolean.TRUE);
-                }
+            } else if (cmp == 0) {
+                schema.setExclusiveMaximum(Boolean.TRUE);
             }
         }
     }
@@ -2443,7 +2623,7 @@ public class OpenAPINormalizer {
     // Base class for filters. It provides parsing logic and utility functions for filters.
     // All filters should have the same syntax:
     // `filterName:value1|value2|value3` and multiple filters can be separated by `;`.
-    protected static abstract class BaseFilter {
+    protected abstract static class BaseFilter {
         protected boolean hasFilter;
         private final String input;
         // Key - filtering method, value - set of accepted values.
@@ -2649,23 +2829,23 @@ public class OpenAPINormalizer {
         }
 
         private boolean hasPathStarting(String path) {
-            Set<String> pathStartingWithFilters = filteringMethodsMap.getOrDefault(PATH, Collections.emptySet());
-            return pathStartingWithFilters.stream().anyMatch(filter -> path.startsWith(filter));
+            Set<String> pathFilters = filteringMethodsMap.getOrDefault(PATH, Collections.emptySet());
+            return pathFilters.stream().anyMatch(path::startsWith);
         }
 
         private boolean hasTag(Operation operation) {
-            Set<String> tagFilters = filteringMethodsMap.getOrDefault(TAG, Collections.emptySet());
-            return operation.getTags() != null && operation.getTags().stream().anyMatch(tagFilters::contains);
+            Set<String> tags = filteringMethodsMap.getOrDefault(TAG, Collections.emptySet());
+            return operation.getTags() != null && operation.getTags().stream().anyMatch(tags::contains);
         }
 
         private boolean hasOperationId(Operation operation) {
-            Set<String> operationIdFilters = filteringMethodsMap.getOrDefault(OPERATION_ID, Collections.emptySet());
-            return operationIdFilters.contains(operation.getOperationId());
+            Set<String> operationIds = filteringMethodsMap.getOrDefault(OPERATION_ID, Collections.emptySet());
+            return operationIds.contains(operation.getOperationId());
         }
 
         private boolean hasMethod(String method) {
-            Set<String> methodFilters = filteringMethodsMap.getOrDefault(METHOD, Collections.emptySet());
-            return methodFilters.contains(method);
+            Set<String> methods = filteringMethodsMap.getOrDefault(METHOD, Collections.emptySet());
+            return methods.contains(method);
         }
     }
 
@@ -2739,13 +2919,12 @@ public class OpenAPINormalizer {
      * @return Schema
      */
     protected void processNormalizeOtherThanObjectWithProperties(Schema schema) {
-        if (getRule(REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT)) {
-            // Check object models / any type models / composed models for properties,
-            // if the schema has a type defined that is not "object" it should not define
-            // any properties
-            if (schema.getType() != null && !ModelUtils.isObjectTypeOAS30(schema)) {
-                schema.setProperties(null);
-            }
+        // Check object models / any type models / composed models for properties,
+        // if the schema has a type defined that is not "object" it should not define
+        // any properties
+        if (getRule(REMOVE_PROPERTIES_FROM_TYPE_OTHER_THAN_OBJECT)
+                && schema.getType() != null && !ModelUtils.isObjectTypeOAS30(schema)) {
+            schema.setProperties(null);
         }
     }
 }

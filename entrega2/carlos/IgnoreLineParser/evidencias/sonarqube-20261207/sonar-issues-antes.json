@@ -1,0 +1,989 @@
+{
+  "total": 9,
+  "p": 1,
+  "ps": 100,
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 100,
+    "total": 9
+  },
+  "effortTotal": 266,
+  "issues": [
+    {
+      "key": "d7427c85-29b1-4aa7-bada-b04e5d7b5167",
+      "rule": "java:S9438",
+      "severity": "MINOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 39,
+      "hash": "8ae769bfe2cad1b10c494ccd4d4d489a",
+      "textRange": {
+        "startLine": 39,
+        "endLine": 39,
+        "startOffset": 8,
+        "endOffset": 31
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 42,
+                "endLine": 42,
+                "startOffset": 12,
+                "endOffset": 34
+              },
+              "msg": "Assigned during initialization.",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Make this private field \"final\", it is never reassigned.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "",
+      "tags": [
+        "design"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": true,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "cbba820f-97e0-4ec1-87ff-2038cd1edb87",
+      "rule": "java:S3776",
+      "severity": "CRITICAL",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 49,
+      "hash": "d54dc38bbe852c4a4d106d2a076b52f5",
+      "textRange": {
+        "startLine": 49,
+        "endLine": 49,
+        "startOffset": 22,
+        "endOffset": 27
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 56,
+                "endLine": 56,
+                "startOffset": 8,
+                "endOffset": 11
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 59,
+                "endLine": 59,
+                "startOffset": 39,
+                "endOffset": 40
+              },
+              "msg": "+2 (incl 1 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 61,
+                "endLine": 61,
+                "startOffset": 12,
+                "endOffset": 14
+              },
+              "msg": "+2 (incl 1 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 62,
+                "endLine": 62,
+                "startOffset": 16,
+                "endOffset": 18
+              },
+              "msg": "+3 (incl 2 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 67,
+                "endLine": 67,
+                "startOffset": 23,
+                "endOffset": 25
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 68,
+                "endLine": 68,
+                "startOffset": 20,
+                "endOffset": 22
+              },
+              "msg": "+4 (incl 3 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 70,
+                "endLine": 70,
+                "startOffset": 22,
+                "endOffset": 26
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 74,
+                "endLine": 74,
+                "startOffset": 23,
+                "endOffset": 25
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 74,
+                "endLine": 74,
+                "startOffset": 48,
+                "endOffset": 50
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 84,
+                "endLine": 84,
+                "startOffset": 12,
+                "endOffset": 14
+              },
+              "msg": "+2 (incl 1 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 86,
+                "endLine": 86,
+                "startOffset": 16,
+                "endOffset": 18
+              },
+              "msg": "+3 (incl 2 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 88,
+                "endLine": 88,
+                "startOffset": 20,
+                "endOffset": 22
+              },
+              "msg": "+4 (incl 3 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 88,
+                "endLine": 88,
+                "startOffset": 50,
+                "endOffset": 52
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 97,
+                "endLine": 97,
+                "startOffset": 18,
+                "endOffset": 22
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 99,
+                "endLine": 99,
+                "startOffset": 20,
+                "endOffset": 22
+              },
+              "msg": "+4 (incl 3 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 110,
+                "endLine": 110,
+                "startOffset": 12,
+                "endOffset": 14
+              },
+              "msg": "+2 (incl 1 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 110,
+                "endLine": 110,
+                "startOffset": 23,
+                "endOffset": 25
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 115,
+                "endLine": 115,
+                "startOffset": 12,
+                "endOffset": 14
+              },
+              "msg": "+2 (incl 1 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 115,
+                "endLine": 115,
+                "startOffset": 37,
+                "endOffset": 39
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 119,
+                "endLine": 119,
+                "startOffset": 19,
+                "endOffset": 21
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 119,
+                "endLine": 119,
+                "startOffset": 44,
+                "endOffset": 46
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 125,
+                "endLine": 125,
+                "startOffset": 12,
+                "endOffset": 14
+              },
+              "msg": "+2 (incl 1 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 126,
+                "endLine": 126,
+                "startOffset": 16,
+                "endOffset": 18
+              },
+              "msg": "+3 (incl 2 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 127,
+                "endLine": 127,
+                "startOffset": 20,
+                "endOffset": 22
+              },
+              "msg": "+4 (incl 3 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 133,
+                "endLine": 133,
+                "startOffset": 20,
+                "endOffset": 22
+              },
+              "msg": "+4 (incl 3 for nesting)",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 138,
+                "endLine": 138,
+                "startOffset": 23,
+                "endOffset": 25
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 150,
+                "endLine": 150,
+                "startOffset": 8,
+                "endOffset": 10
+              },
+              "msg": "+1",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Refactor this method to reduce its Cognitive Complexity from 54 to the 15 allowed.",
+      "effort": "44min",
+      "debt": "44min",
+      "author": "",
+      "tags": [
+        "brain-overload"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "FOCUSED",
+      "cleanCodeAttributeCategory": "ADAPTABLE",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "a3a968b6-f92c-436e-ad21-aa741a936db2",
+      "rule": "java:S135",
+      "severity": "MINOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 56,
+      "hash": "3b4e1afca5f599fe9635adcee7862499",
+      "textRange": {
+        "startLine": 56,
+        "endLine": 56,
+        "startOffset": 8,
+        "endOffset": 11
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 66,
+                "endLine": 66,
+                "startOffset": 20,
+                "endOffset": 29
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 72,
+                "endLine": 72,
+                "startOffset": 24,
+                "endOffset": 33
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 96,
+                "endLine": 96,
+                "startOffset": 20,
+                "endOffset": 29
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 106,
+                "endLine": 106,
+                "startOffset": 20,
+                "endOffset": 29
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 112,
+                "endLine": 112,
+                "startOffset": 16,
+                "endOffset": 25
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 118,
+                "endLine": 118,
+                "startOffset": 16,
+                "endOffset": 25
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 122,
+                "endLine": 122,
+                "startOffset": 16,
+                "endOffset": 25
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 137,
+                "endLine": 137,
+                "startOffset": 20,
+                "endOffset": 29
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+              "textRange": {
+                "startLine": 143,
+                "endLine": 143,
+                "startOffset": 20,
+                "endOffset": 29
+              },
+              "msg": "\"continue\" statement.",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Reduce the total number of break and continue statements in this loop to use at most one.",
+      "effort": "2h40min",
+      "debt": "2h40min",
+      "author": "",
+      "tags": [
+        "brain-overload"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "FOCUSED",
+      "cleanCodeAttributeCategory": "ADAPTABLE",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "14ff1843-6e7a-4221-883e-9272adb33078",
+      "rule": "java:S127",
+      "severity": "MAJOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 65,
+      "hash": "346b133fa8bada0d406c63f1428e633a",
+      "textRange": {
+        "startLine": 65,
+        "endLine": 65,
+        "startOffset": 20,
+        "endOffset": 21
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Refactor the code in order to not assign to this loop counter from within the loop body.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "pitfall"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "c521ab29-ec2b-4bb0-b02d-7d316f4deb12",
+      "rule": "java:S127",
+      "severity": "MAJOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 80,
+      "hash": "0dd578d50cfa4265d49d2164f357a42b",
+      "textRange": {
+        "startLine": 80,
+        "endLine": 80,
+        "startOffset": 20,
+        "endOffset": 21
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Refactor the code in order to not assign to this loop counter from within the loop body.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "pitfall"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "0d97efb7-e1f2-4bad-9841-53426b81bf6f",
+      "rule": "java:S127",
+      "severity": "MAJOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 95,
+      "hash": "0dd578d50cfa4265d49d2164f357a42b",
+      "textRange": {
+        "startLine": 95,
+        "endLine": 95,
+        "startOffset": 20,
+        "endOffset": 21
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Refactor the code in order to not assign to this loop counter from within the loop body.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "pitfall"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "ac66bd90-1877-430a-8cf5-a2afc0f9597c",
+      "rule": "java:S127",
+      "severity": "MAJOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 117,
+      "hash": "0dd578d50cfa4265d49d2164f357a42b",
+      "textRange": {
+        "startLine": 117,
+        "endLine": 117,
+        "startOffset": 16,
+        "endOffset": 17
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Refactor the code in order to not assign to this loop counter from within the loop body.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "pitfall"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "43546de7-bd59-4f10-8e6b-03f1d8b068b4",
+      "rule": "java:S127",
+      "severity": "MAJOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 121,
+      "hash": "0dd578d50cfa4265d49d2164f357a42b",
+      "textRange": {
+        "startLine": 121,
+        "endLine": 121,
+        "startOffset": 16,
+        "endOffset": 17
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Refactor the code in order to not assign to this loop counter from within the loop body.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "pitfall"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "dd9f31e6-776b-4832-94e2-6fbbda4564a5",
+      "rule": "java:S127",
+      "severity": "MAJOR",
+      "component": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "project": "cos482-u1-antes",
+      "line": 135,
+      "hash": "0dd578d50cfa4265d49d2164f357a42b",
+      "textRange": {
+        "startLine": 135,
+        "endLine": 135,
+        "startOffset": 24,
+        "endOffset": 25
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Refactor the code in order to not assign to this loop counter from within the loop body.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "pitfall"
+      ],
+      "creationDate": "2026-12-08T02:18:30+0000",
+      "updateDate": "2026-12-08T02:18:30+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    }
+  ],
+  "components": [
+    {
+      "key": "cos482-u1-antes",
+      "enabled": true,
+      "qualifier": "TRK",
+      "name": "openapi-generator (core library)",
+      "longName": "openapi-generator (core library)"
+    },
+    {
+      "key": "cos482-u1-antes:src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "IgnoreLineParser.java",
+      "longName": "src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java",
+      "path": "src/main/java/org/openapitools/codegen/ignore/rules/IgnoreLineParser.java"
+    }
+  ],
+  "facets": []
+}

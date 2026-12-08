@@ -1,0 +1,934 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MergedSpecBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openapi-generator (core library)</a> &gt; <a href="index.source.html" class="el_package">org.openapitools.codegen.config</a> &gt; <span class="el_source">MergedSpecBuilder.java</span></div><h1>MergedSpecBuilder.java</h1><pre class="source lang-java linenums">package org.openapitools.codegen.config;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.common.collect.ImmutableMap;
+import io.swagger.parser.OpenAPIParser;
+import io.swagger.v3.parser.OpenAPIResolver;
+import io.swagger.v3.core.util.Json;
+import io.swagger.v3.core.util.Yaml;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.tags.Tag;
+import io.swagger.v3.oas.models.parameters.Parameter;
+import io.swagger.v3.parser.core.models.ParseOptions;
+import org.apache.commons.lang3.ObjectUtils;
+import org.openapitools.codegen.auth.AuthParser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class MergedSpecBuilder {
+
+    /**
+     * Controls how multiple spec files are merged together.
+     *
+     * &lt;ul&gt;
+     *   &lt;li&gt;{@link #REF} (default) — original behaviour: generates a lightweight &quot;index&quot; spec
+     *       where each path is a {@code $ref} pointing back to the originating spec file.
+     *       Components stay in their original files and are resolved at generation time.
+     *       This preserves backward compatibility.&lt;/li&gt;
+     *   &lt;li&gt;{@link #DEEP} — opt-in: fully parses and inlines all paths and components into a
+     *       single self-contained spec. Detects and handles component/path+method conflicts
+     *       according to {@link MergeConflictStrategy}.&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+<span class="fc" id="L52">    public enum MergeMode {</span>
+        /** Original $ref-based shallow merge (default, backward-compatible). */
+<span class="fc" id="L54">        REF,</span>
+        /** Full deep merge: inlines all components and paths into one spec. */
+<span class="fc" id="L56">        DEEP</span>
+    }
+
+    /**
+     * Controls what happens when a conflict is detected during a {@link MergeMode#DEEP} merge.
+     *
+     * &lt;p&gt;This strategy is applied consistently to every kind of merge conflict: component/model
+     * name clashes (same name, different definition), duplicate HTTP methods on the same path
+     * across specs, and duplicate {@code operationId}s. {@link #WARN} keeps the first definition
+     * (and, for operationId clashes, renames the later one to keep the document valid);
+     * {@link #FAIL} aborts the merge.&lt;/p&gt;
+     */
+<span class="fc" id="L68">    public enum MergeConflictStrategy {</span>
+        /** Log a warning and keep the first definition (default). */
+<span class="fc" id="L70">        WARN,</span>
+        /** Throw a {@link RuntimeException} and abort the merge. */
+<span class="fc" id="L72">        FAIL</span>
+    }
+
+    /**
+     * Thrown when the specs cannot be merged: no input, no valid spec, incompatible OpenAPI
+     * versions, a conflict under {@link MergeConflictStrategy#FAIL}, or an I/O failure while
+     * listing or writing files. Extends {@link RuntimeException}, so existing callers that catch
+     * {@code RuntimeException} keep working.
+     */
+    public static class SpecMergeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        public SpecMergeException(String message) {
+<span class="fc" id="L85">            super(message);</span>
+<span class="fc" id="L86">        }</span>
+
+        public SpecMergeException(String message, Throwable cause) {
+<span class="fc" id="L89">            super(message, cause);</span>
+<span class="fc" id="L90">        }</span>
+
+        public SpecMergeException(Throwable cause) {
+<span class="fc" id="L93">            super(cause);</span>
+<span class="fc" id="L94">        }</span>
+    }
+
+<span class="fc" id="L97">    private static final Logger LOGGER = LoggerFactory.getLogger(MergedSpecBuilder.class);</span>
+
+    private static final String JSON_EXTENSION = &quot;.json&quot;;
+    private static final String YAML_EXTENSION = &quot;.yaml&quot;;
+    private static final String DEFAULT_MERGED_INFO = &quot;merged spec&quot;;
+
+<span class="fc" id="L103">    private static final Set&lt;String&gt; SPEC_EXTENSIONS = new HashSet&lt;&gt;(Arrays.asList(YAML_EXTENSION, &quot;.yml&quot;, JSON_EXTENSION));</span>
+
+<span class="fc" id="L105">    private static final ObjectMapper JSON_MAPPER = new ObjectMapper();</span>
+<span class="fc" id="L106">    private static final ObjectMapper YAML_MAPPER = new ObjectMapper(new YAMLFactory());</span>
+
+    private final String inputSpecRootDirectory;
+    /** Absolute paths to individual spec files to merge. Non-null when using list mode. */
+    private final List&lt;String&gt; inputSpecFiles;
+    /** Output directory for the merged file. Used in list mode instead of inputSpecRootDirectory. */
+    private final String outputDirectory;
+    private final String mergeFileName;
+    private final String mergedFileInfoName;
+    private final String mergedFileInfoDescription;
+    private final String mergedFileInfoVersion;
+    private final String auth;
+<span class="fc" id="L118">    private MergeMode mergeMode = MergeMode.REF;</span>
+<span class="fc" id="L119">    private MergeConflictStrategy conflictStrategy = MergeConflictStrategy.WARN;</span>
+
+    public MergedSpecBuilder(final String rootDirectory, final String mergeFileName) {
+<span class="fc" id="L122">        this(rootDirectory, mergeFileName, DEFAULT_MERGED_INFO, DEFAULT_MERGED_INFO, &quot;1.0.0&quot;, null);</span>
+<span class="fc" id="L123">    }</span>
+
+    public MergedSpecBuilder(final String rootDirectory, final String mergeFileName,
+<span class="fc" id="L126">                             final String mergedFileInfoName, final String mergedFileInfoDescription, final String mergedFileInfoVersion, final String auth) {</span>
+<span class="fc" id="L127">        this.inputSpecRootDirectory = rootDirectory;</span>
+<span class="fc" id="L128">        this.inputSpecFiles = null;</span>
+<span class="fc" id="L129">        this.outputDirectory = null;</span>
+<span class="fc" id="L130">        this.mergeFileName = mergeFileName;</span>
+<span class="fc" id="L131">        this.mergedFileInfoName = mergedFileInfoName;</span>
+<span class="fc" id="L132">        this.mergedFileInfoDescription = mergedFileInfoDescription;</span>
+<span class="fc" id="L133">        this.mergedFileInfoVersion = mergedFileInfoVersion;</span>
+<span class="fc" id="L134">        this.auth = auth;</span>
+<span class="fc" id="L135">    }</span>
+
+    /**
+     * Constructs a builder that merges an explicit ordered list of spec files rather than
+     * scanning a directory. The merged result is written to {@code outputDirectory}.
+     *
+     * @param inputSpecFiles  absolute paths to the spec files to merge, in merge order
+     * @param outputDirectory directory where the merged file will be written
+     * @param mergeFileName   base name (without extension) for the merged output file
+     */
+    public MergedSpecBuilder(final List&lt;String&gt; inputSpecFiles, final String outputDirectory, final String mergeFileName) {
+<span class="fc" id="L146">        this(inputSpecFiles, outputDirectory, mergeFileName, DEFAULT_MERGED_INFO, DEFAULT_MERGED_INFO, &quot;1.0.0&quot;, null);</span>
+<span class="fc" id="L147">    }</span>
+
+    public MergedSpecBuilder(final List&lt;String&gt; inputSpecFiles, final String outputDirectory, final String mergeFileName,
+                             final String mergedFileInfoName, final String mergedFileInfoDescription,
+<span class="fc" id="L151">                             final String mergedFileInfoVersion, final String auth) {</span>
+<span class="fc" id="L152">        this.inputSpecRootDirectory = null;</span>
+<span class="fc" id="L153">        this.inputSpecFiles = new ArrayList&lt;&gt;(inputSpecFiles);</span>
+<span class="fc" id="L154">        this.outputDirectory = outputDirectory;</span>
+<span class="fc" id="L155">        this.mergeFileName = mergeFileName;</span>
+<span class="fc" id="L156">        this.mergedFileInfoName = mergedFileInfoName;</span>
+<span class="fc" id="L157">        this.mergedFileInfoDescription = mergedFileInfoDescription;</span>
+<span class="fc" id="L158">        this.mergedFileInfoVersion = mergedFileInfoVersion;</span>
+<span class="fc" id="L159">        this.auth = auth;</span>
+<span class="fc" id="L160">    }</span>
+
+    /**
+     * Sets the merge mode. {@link MergeMode#REF} (default) uses the original $ref-based approach
+     * for backward compatibility. {@link MergeMode#DEEP} fully inlines all components and paths.
+     *
+     * @return this builder, for chaining
+     */
+    public MergedSpecBuilder withMergeMode(MergeMode mode) {
+<span class="fc" id="L169">        this.mergeMode = mode;</span>
+<span class="fc" id="L170">        return this;</span>
+    }
+
+    /**
+     * Sets the strategy used when a conflict is detected during a {@link MergeMode#DEEP} merge —
+     * conflicting component names, duplicate HTTP methods on the same path, or duplicate
+     * {@code operationId}s. Only applies when {@link MergeMode#DEEP} is active.
+     *
+     * @param strategy {@link MergeConflictStrategy#WARN} to log a warning and keep the first
+     *                 definition (default), or {@link MergeConflictStrategy#FAIL} to throw a
+     *                 {@link RuntimeException} and abort.
+     * @return this builder, for chaining
+     */
+    public MergedSpecBuilder withConflictStrategy(MergeConflictStrategy strategy) {
+<span class="fc" id="L184">        this.conflictStrategy = strategy;</span>
+<span class="fc" id="L185">        return this;</span>
+    }
+
+    public String buildMergedSpec() {
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (inputSpecFiles != null) {</span>
+<span class="fc" id="L190">            return buildMergedSpecFromList();</span>
+        }
+<span class="fc" id="L192">        return buildMergedSpecFromDirectory();</span>
+    }
+
+    private String buildMergedSpecFromList() {
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (inputSpecFiles.isEmpty()) {</span>
+<span class="fc" id="L197">            throw new SpecMergeException(&quot;inputSpecFiles list is empty — nothing to merge&quot;);</span>
+        }
+<span class="fc" id="L199">        deleteMergedFileFromPreviousRun();</span>
+<span class="fc" id="L200">        LOGGER.info(&quot;Merging {} explicit spec files into {}&quot;, inputSpecFiles.size(), outputDirectory);</span>
+<span class="fc" id="L201">        return buildMergedSpec(inputSpecFiles, outputDirectory);</span>
+    }
+
+    private String buildMergedSpecFromDirectory() {
+<span class="fc" id="L205">        deleteMergedFileFromPreviousRun();</span>
+<span class="fc" id="L206">        List&lt;String&gt; specRelatedPaths = getAllSpecFilesInDirectory();</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">        if (specRelatedPaths.isEmpty()) {</span>
+<span class="fc" id="L208">            throw new SpecMergeException(&quot;Spec directory doesn't contain any specification&quot;);</span>
+        }
+<span class="fc" id="L210">        LOGGER.info(&quot;In spec root directory {} found specs {}&quot;, inputSpecRootDirectory, specRelatedPaths);</span>
+        // Resolve relative paths to absolute so the shared build logic works uniformly
+<span class="fc" id="L212">        List&lt;String&gt; absolutePaths = specRelatedPaths.stream()</span>
+<span class="fc" id="L213">                .map(rel -&gt; Paths.get(inputSpecRootDirectory, rel).toAbsolutePath().toString())</span>
+<span class="fc" id="L214">                .collect(Collectors.toList());</span>
+<span class="fc" id="L215">        return buildMergedSpec(absolutePaths, inputSpecRootDirectory);</span>
+    }
+
+    /**
+     * Core merge logic shared by both directory mode and list mode.
+     *
+     * @param absoluteSpecPaths absolute paths to each spec file to parse, in merge order
+     * @param outputDir         directory where the merged output file will be written
+     */
+    private String buildMergedSpec(List&lt;String&gt; absoluteSpecPaths, String outputDir) {
+        // In DEEP mode we inline everything into a single self-contained file, so external
+        // ($ref to another file) references must be resolved and pulled into components up front;
+        // otherwise they would dangle once the merged file is written to a different location.
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        ParsedSpecFiles parsed = parseSpecFiles(absoluteSpecPaths, mergeMode == MergeMode.DEEP);</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (mergeMode == MergeMode.DEEP) {</span>
+<span class="fc" id="L230">            return buildDeepMergedSpec(parsed, outputDir);</span>
+        }
+<span class="fc" id="L232">        return buildRefMergedSpec(parsed, outputDir);</span>
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared parsing helper
+    // -------------------------------------------------------------------------
+
+    /** Holds the results of parsing a set of spec files. */
+    private static class ParsedSpecFiles {
+        final List&lt;OpenAPI&gt; specs;
+        final List&lt;String&gt; absolutePaths; // successfully parsed, in the same order as specs
+        final boolean isJson;
+        final String openapiVersion;
+        final List&lt;Server&gt; allServers;
+
+        ParsedSpecFiles(List&lt;OpenAPI&gt; specs, List&lt;String&gt; absolutePaths, boolean isJson,
+<span class="fc" id="L248">                        String openapiVersion, List&lt;Server&gt; allServers) {</span>
+<span class="fc" id="L249">            this.specs = specs;</span>
+<span class="fc" id="L250">            this.absolutePaths = absolutePaths;</span>
+<span class="fc" id="L251">            this.isJson = isJson;</span>
+<span class="fc" id="L252">            this.openapiVersion = openapiVersion;</span>
+<span class="fc" id="L253">            this.allServers = allServers;</span>
+<span class="fc" id="L254">        }</span>
+    }
+
+    /**
+     * Parses each spec file given as an absolute path.
+     *
+     * @param absolutePaths        absolute paths to each spec file, in merge order
+     * @param resolveExternalRefs  when {@code true} (DEEP mode), external ({@code $ref} to another
+     *                             file) references are resolved and pulled into each spec's own
+     *                             components so the eventual merged document is self-contained.
+     *                             Path-level parameters are intentionally preserved (they are NOT
+     *                             pushed down into operations) so {@code mergePathItem} can still
+     *                             merge them.
+     */
+    private ParsedSpecFiles parseSpecFiles(List&lt;String&gt; absolutePaths, boolean resolveExternalRefs) {
+<span class="fc" id="L269">        ParseOptions options = new ParseOptions();</span>
+        // Do NOT resolve here — with resolve:true the swagger-parser inlines path-level parameters
+        // into each operation, making them invisible to mergePathItem. External-ref resolution for
+        // DEEP mode is instead performed explicitly below via OpenAPIResolver with
+        // addParametersToEachOperation(false), which keeps path-level parameters intact.
+<span class="fc" id="L274">        options.setResolve(false);</span>
+<span class="fc" id="L275">        List&lt;OpenAPI&gt; specs = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L276">        List&lt;String&gt; parsedPaths = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L277">        List&lt;Server&gt; allServers = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L278">        boolean isJson = false;</span>
+<span class="fc" id="L279">        String openapiVersion = null;</span>
+
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        for (String absolutePath : absolutePaths) {</span>
+            try {
+<span class="fc" id="L283">                LOGGER.info(&quot;Reading spec: {}&quot;, absolutePath);</span>
+<span class="fc" id="L284">                OpenAPI result = new OpenAPIParser()</span>
+<span class="fc" id="L285">                        .readLocation(absolutePath, AuthParser.parse(auth), options)</span>
+<span class="fc" id="L286">                        .getOpenAPI();</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">                if (result == null) {</span>
+<span class="fc" id="L288">                    LOGGER.error(&quot;Failed to read file: {}. It would be ignored&quot;, absolutePath);</span>
+<span class="fc" id="L289">                    continue;</span>
+                }
+<span class="fc bfc" id="L291" title="All 2 branches covered.">                if (resolveExternalRefs) {</span>
+                    // Resolve external references into this spec's components (rewriting them to
+                    // internal '#/components/...' refs) while keeping path-level parameters where
+                    // they are, so the merged output does not contain dangling cross-file refs.
+<span class="fc" id="L295">                    result = new OpenAPIResolver(result, AuthParser.parse(auth), absolutePath,</span>
+<span class="fc" id="L296">                            new OpenAPIResolver.Settings().addParametersToEachOperation(false))</span>
+<span class="fc" id="L297">                            .resolve();</span>
+                }
+<span class="fc bfc" id="L299" title="All 4 branches covered.">                if (specs.isEmpty() &amp;&amp; absolutePath.toLowerCase(Locale.ROOT).endsWith(JSON_EXTENSION)) {</span>
+<span class="fc" id="L300">                    isJson = true;</span>
+                }
+<span class="fc bfc" id="L302" title="All 2 branches covered.">                if (openapiVersion == null) {</span>
+<span class="fc" id="L303">                    openapiVersion = result.getOpenapi();</span>
+                }
+<span class="fc" id="L305">                allServers.addAll(ObjectUtils.defaultIfNull(result.getServers(), Collections.emptyList()));</span>
+<span class="fc" id="L306">                specs.add(result);</span>
+<span class="fc" id="L307">                parsedPaths.add(absolutePath);</span>
+<span class="nc" id="L308">            } catch (Exception e) {</span>
+<span class="nc" id="L309">                LOGGER.error(&quot;Failed to read file: {}. It would be ignored&quot;, absolutePath);</span>
+<span class="fc" id="L310">            }</span>
+<span class="fc" id="L311">        }</span>
+
+<span class="fc bfc" id="L313" title="All 2 branches covered.">        if (specs.isEmpty()) {</span>
+<span class="fc" id="L314">            throw new SpecMergeException(&quot;No valid specifications found to merge&quot;);</span>
+        }
+
+<span class="fc" id="L317">        return new ParsedSpecFiles(specs, parsedPaths, isJson, openapiVersion, allServers);</span>
+    }
+
+    // -------------------------------------------------------------------------
+    // REF mode — original $ref-based shallow merge (identical to master)
+    // -------------------------------------------------------------------------
+
+    private String buildRefMergedSpec(ParsedSpecFiles parsed, String outputDir) {
+        // Normalize to an absolute path: relativize() requires both paths to be of the same type
+        // (both absolute or both relative). The spec paths are always absolute, so a relative
+        // outputDir (e.g. a plain directory name passed from the CLI/Gradle) would otherwise throw.
+<span class="fc" id="L328">        Path outDirPath = Paths.get(outputDir).toAbsolutePath().normalize();</span>
+
+<span class="fc" id="L330">        List&lt;SpecWithPaths&gt; allPaths = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L331" title="All 2 branches covered.">        for (int i = 0; i &lt; parsed.specs.size(); i++) {</span>
+<span class="fc" id="L332">            io.swagger.v3.oas.models.Paths specPaths = parsed.specs.get(i).getPaths();</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">            Set&lt;String&gt; pathKeys = specPaths != null ? specPaths.keySet() : Collections.emptySet();</span>
+            // Compute path relative to the output dir so $ref values are correct regardless of
+            // whether the spec files are in the same directory or specified as arbitrary paths.
+<span class="fc" id="L336">            String relPath = outDirPath.relativize(Paths.get(parsed.absolutePaths.get(i)).toAbsolutePath().normalize())</span>
+<span class="fc" id="L337">                    .toString().replace('\\', '/');</span>
+<span class="fc" id="L338">            allPaths.add(new SpecWithPaths(relPath, pathKeys));</span>
+        }
+
+<span class="fc" id="L341">        Map&lt;String, Object&gt; mergedSpec = generateRefMergedSpec(parsed.openapiVersion, allPaths, parsed.allServers);</span>
+<span class="fc" id="L342">        Path mergedFilePath = outDirPath.resolve(mergedFileName(parsed.isJson));</span>
+
+        try {
+<span class="fc" id="L345">            Files.createDirectories(outDirPath);</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">            ObjectMapper objectMapper = parsed.isJson ? JSON_MAPPER : YAML_MAPPER;</span>
+<span class="fc" id="L347">            Files.write(mergedFilePath, objectMapper.writeValueAsBytes(mergedSpec), StandardOpenOption.CREATE, StandardOpenOption.WRITE);</span>
+<span class="fc" id="L348">        } catch (IOException e) {</span>
+<span class="fc" id="L349">            throw new SpecMergeException(e);</span>
+<span class="fc" id="L350">        }</span>
+
+<span class="fc" id="L352">        return mergedFilePath.toString();</span>
+    }
+
+    private Map&lt;String, Object&gt; generateRefMergedSpec(String openapiVersion, List&lt;SpecWithPaths&gt; allPaths, List&lt;Server&gt; allServers) {
+<span class="fc" id="L356">        Map&lt;String, Object&gt; spec = generateHeader(openapiVersion, mergedFileInfoName, mergedFileInfoDescription, mergedFileInfoVersion, allServers);</span>
+<span class="fc" id="L357">        Map&lt;String, Object&gt; paths = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L358">        spec.put(&quot;paths&quot;, paths);</span>
+
+<span class="fc bfc" id="L360" title="All 2 branches covered.">        for (SpecWithPaths specWithPaths : allPaths) {</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">            for (String path : specWithPaths.paths) {</span>
+<span class="fc" id="L362">                String encodedPath = path.replace(&quot;/&quot;, &quot;~1&quot;);</span>
+<span class="fc" id="L363">                paths.put(path, ImmutableMap.of(&quot;$ref&quot;, &quot;./&quot; + specWithPaths.specRelatedPath.replace('\\', '/') + &quot;#/paths/&quot; + encodedPath));</span>
+<span class="fc" id="L364">            }</span>
+<span class="fc" id="L365">        }</span>
+
+<span class="fc" id="L367">        return spec;</span>
+    }
+
+    private static Map&lt;String, Object&gt; generateHeader(String openapiVersion, String title, String description, String version, List&lt;Server&gt; allServers) {
+<span class="fc" id="L371">        Map&lt;String, Object&gt; map = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L372">        map.put(&quot;openapi&quot;, openapiVersion);</span>
+<span class="fc" id="L373">        map.put(&quot;info&quot;, ImmutableMap.of(&quot;title&quot;, title, &quot;description&quot;, description, &quot;version&quot;, version));</span>
+
+<span class="fc" id="L375">        Set&lt;ImmutableMap&lt;String, String&gt;&gt; servers = allServers.stream()</span>
+<span class="fc" id="L376">                .map(Server::getUrl)</span>
+<span class="fc" id="L377">                .distinct()</span>
+<span class="fc" id="L378">                .map(url -&gt; ImmutableMap.of(&quot;url&quot;, url))</span>
+<span class="fc" id="L379">                .collect(Collectors.toCollection(LinkedHashSet::new));</span>
+<span class="pc bpc" id="L380" title="1 of 2 branches missed.">        if (servers.isEmpty()) {</span>
+<span class="nc" id="L381">            servers = Collections.singleton(ImmutableMap.of(&quot;url&quot;, &quot;http://localhost:8080&quot;));</span>
+        }
+<span class="fc" id="L383">        map.put(&quot;servers&quot;, servers);</span>
+<span class="fc" id="L384">        return map;</span>
+    }
+
+    private static class SpecWithPaths {
+        private final String specRelatedPath;
+        private final Set&lt;String&gt; paths;
+
+<span class="fc" id="L391">        private SpecWithPaths(final String specRelatedPath, final Set&lt;String&gt; paths) {</span>
+<span class="fc" id="L392">            this.specRelatedPath = specRelatedPath;</span>
+<span class="fc" id="L393">            this.paths = paths;</span>
+<span class="fc" id="L394">        }</span>
+    }
+
+    // -------------------------------------------------------------------------
+    // DEEP mode — full inline merge with component conflict detection
+    // -------------------------------------------------------------------------
+
+    private String buildDeepMergedSpec(ParsedSpecFiles parsed, String outputDir) {
+<span class="fc" id="L402">        OpenAPI merged = mergeSpecs(parsed.specs, parsed.allServers);</span>
+
+<span class="fc" id="L404">        Path mergedFilePath = Paths.get(outputDir, mergedFileName(parsed.isJson));</span>
+
+        try {
+<span class="fc" id="L407">            Files.createDirectories(mergedFilePath.getParent());</span>
+<span class="fc bfc" id="L408" title="All 2 branches covered.">            String content = parsed.isJson</span>
+<span class="fc" id="L409">                    ? Json.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(merged)</span>
+<span class="fc" id="L410">                    : Yaml.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(merged);</span>
+<span class="fc" id="L411">            Files.write(mergedFilePath, content.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, StandardOpenOption.WRITE);</span>
+<span class="nc" id="L412">        } catch (JsonProcessingException e) {</span>
+<span class="nc" id="L413">            throw new SpecMergeException(&quot;Failed to serialize merged spec&quot;, e);</span>
+<span class="fc" id="L414">        } catch (IOException e) {</span>
+<span class="fc" id="L415">            throw new SpecMergeException(e);</span>
+<span class="fc" id="L416">        }</span>
+
+<span class="fc" id="L418">        return mergedFilePath.toString();</span>
+    }
+
+    /** Name of the merged output file: the configured base name plus the extension of the first spec's format. */
+    private String mergedFileName(boolean isJson) {
+<span class="fc bfc" id="L423" title="All 2 branches covered.">        return this.mergeFileName + (isJson ? JSON_EXTENSION : YAML_EXTENSION);</span>
+    }
+
+    /**
+     * Merges a list of parsed OpenAPI specs into a single spec.
+     *
+     * &lt;p&gt;Path items are merged by HTTP method: if two specs define the same URL path, their
+     * operations are combined (e.g. GET from one file + POST from another). Duplicate HTTP methods
+     * on the same path, conflicting component definitions, and duplicate {@code operationId}s are
+     * all treated as conflicts and handled according to the configured {@link MergeConflictStrategy}
+     * ({@link MergeConflictStrategy#WARN} keeps the first definition; {@link MergeConflictStrategy#FAIL}
+     * aborts).&lt;/p&gt;
+     *
+     * &lt;p&gt;Component maps (schemas, responses, requestBodies, parameters, headers, examples,
+     * links, callbacks, securitySchemes and OpenAPI 3.1 pathItems) are merged by name. Structurally
+     * identical duplicates are silently deduplicated. A warning (or exception in FAIL mode) is
+     * raised when the same component name appears with different definitions; the first definition
+     * is kept.&lt;/p&gt;
+     *
+     * &lt;p&gt;Root-level {@code security} from each source spec is propagated onto its operations before
+     * merging so API-wide authorization is preserved. Root-level {@code tags}, {@code externalDocs}
+     * and OpenAPI 3.1 {@code webhooks} are also carried over (first definition wins on collisions).
+     * Top-level {@code x-} vendor extensions are merged from all specs; the first definition wins on
+     * key conflicts.&lt;/p&gt;
+     */
+    OpenAPI mergeSpecs(List&lt;OpenAPI&gt; specs, List&lt;Server&gt; allServers) {
+<span class="fc" id="L449">        OpenAPI merged = new OpenAPI();</span>
+<span class="fc" id="L450">        merged.openapi(resolveOutputVersion(specs));</span>
+
+<span class="fc" id="L452">        Info info = new Info()</span>
+<span class="fc" id="L453">                .title(mergedFileInfoName)</span>
+<span class="fc" id="L454">                .description(mergedFileInfoDescription)</span>
+<span class="fc" id="L455">                .version(mergedFileInfoVersion);</span>
+<span class="fc" id="L456">        merged.info(info);</span>
+
+<span class="fc" id="L458">        addMergedServers(merged, allServers);</span>
+
+<span class="fc" id="L460">        merged.setPaths(new io.swagger.v3.oas.models.Paths());</span>
+<span class="fc" id="L461">        merged.setComponents(new Components());</span>
+
+<span class="fc bfc" id="L463" title="All 2 branches covered.">        for (OpenAPI spec : specs) {</span>
+<span class="fc" id="L464">            mergeSpecInto(merged, spec);</span>
+<span class="fc" id="L465">        }</span>
+
+<span class="fc" id="L467">        resolveOperationIdConflicts(merged);</span>
+<span class="fc" id="L468">        return merged;</span>
+    }
+
+    /** Adds every distinct non-null server URL to the merged document, or a localhost default if there is none. */
+    private static void addMergedServers(OpenAPI merged, List&lt;Server&gt; allServers) {
+<span class="fc" id="L473">        List&lt;String&gt; distinctServerUrls = allServers.stream()</span>
+<span class="fc" id="L474">                .map(Server::getUrl)</span>
+<span class="fc" id="L475">                .filter(Objects::nonNull)</span>
+<span class="fc" id="L476">                .distinct()</span>
+<span class="fc" id="L477">                .collect(Collectors.toList());</span>
+<span class="fc bfc" id="L478" title="All 2 branches covered.">        if (distinctServerUrls.isEmpty()) {</span>
+<span class="fc" id="L479">            merged.addServersItem(new Server().url(&quot;http://localhost:8080&quot;));</span>
+        } else {
+<span class="fc" id="L481">            distinctServerUrls.forEach(url -&gt; merged.addServersItem(new Server().url(url)));</span>
+        }
+<span class="fc" id="L483">    }</span>
+
+    /** Merges one source spec (paths, components and root-level metadata) into the merged document. */
+    private void mergeSpecInto(OpenAPI merged, OpenAPI spec) {
+        // Root-level security applies to every operation that does not declare its own. Since
+        // the merged document has no single root security that can represent multiple sources,
+        // push each spec's root-level security down onto its own operations first so their
+        // effective authorization is preserved after merging.
+<span class="fc" id="L491">        propagateRootSecurityToOperations(spec);</span>
+<span class="fc" id="L492">        mergePaths(merged, spec);</span>
+<span class="fc bfc" id="L493" title="All 2 branches covered.">        if (spec.getComponents() != null) {</span>
+<span class="fc" id="L494">            mergeComponents(merged.getComponents(), spec.getComponents());</span>
+        }
+<span class="fc" id="L496">        mergeRootExtensions(merged, spec);</span>
+<span class="fc" id="L497">        mergeRootTags(merged, spec);</span>
+        // Root-level external documentation: keep the first one encountered
+<span class="fc bfc" id="L499" title="All 4 branches covered.">        if (merged.getExternalDocs() == null &amp;&amp; spec.getExternalDocs() != null) {</span>
+<span class="fc" id="L500">            merged.setExternalDocs(spec.getExternalDocs());</span>
+        }
+        // Merge OpenAPI 3.1 webhooks by name using the same conflict handling as components
+<span class="fc bfc" id="L503" title="All 2 branches covered.">        if (spec.getWebhooks() != null) {</span>
+<span class="fc" id="L504">            mergeComponentMap(merged.getWebhooks(), spec.getWebhooks(), &quot;webhook&quot;, merged::addWebhooks);</span>
+        }
+<span class="fc" id="L506">    }</span>
+
+    /** Adds the spec's paths to the merged document, merging path items that already exist by HTTP method. */
+    private void mergePaths(OpenAPI merged, OpenAPI spec) {
+<span class="fc bfc" id="L510" title="All 2 branches covered.">        if (spec.getPaths() == null) {</span>
+<span class="fc" id="L511">            return;</span>
+        }
+<span class="fc" id="L513">        spec.getPaths().forEach((pathKey, incomingPathItem) -&gt; {</span>
+<span class="fc" id="L514">            PathItem existing = merged.getPaths().get(pathKey);</span>
+<span class="fc bfc" id="L515" title="All 2 branches covered.">            if (existing == null) {</span>
+<span class="fc" id="L516">                merged.getPaths().addPathItem(pathKey, incomingPathItem);</span>
+            } else {
+<span class="fc" id="L518">                mergePathItem(existing, incomingPathItem, pathKey);</span>
+            }
+<span class="fc" id="L520">        });</span>
+<span class="fc" id="L521">    }</span>
+
+    /** Merges top-level x- vendor extensions (keep first on key conflict). */
+    private static void mergeRootExtensions(OpenAPI merged, OpenAPI spec) {
+<span class="fc bfc" id="L525" title="All 2 branches covered.">        if (spec.getExtensions() == null) {</span>
+<span class="fc" id="L526">            return;</span>
+        }
+<span class="fc" id="L528">        spec.getExtensions().forEach((key, value) -&gt; {</span>
+<span class="fc bfc" id="L529" title="All 4 branches covered.">            if (merged.getExtensions() == null || !merged.getExtensions().containsKey(key)) {</span>
+<span class="fc" id="L530">                merged.addExtension(key, value);</span>
+            }
+<span class="fc" id="L532">        });</span>
+<span class="fc" id="L533">    }</span>
+
+    /** Merges root-level tags (dedup by name, first definition wins). */
+    private static void mergeRootTags(OpenAPI merged, OpenAPI spec) {
+<span class="fc bfc" id="L537" title="All 2 branches covered.">        if (spec.getTags() == null) {</span>
+<span class="fc" id="L538">            return;</span>
+        }
+<span class="fc bfc" id="L540" title="All 2 branches covered.">        for (Tag tag : spec.getTags()) {</span>
+<span class="fc bfc" id="L541" title="All 2 branches covered.">            boolean present = merged.getTags() != null &amp;&amp; merged.getTags().stream()</span>
+<span class="fc bfc" id="L542" title="All 2 branches covered.">                    .anyMatch(t -&gt; Objects.equals(t.getName(), tag.getName()));</span>
+<span class="fc bfc" id="L543" title="All 2 branches covered.">            if (!present) {</span>
+<span class="fc" id="L544">                merged.addTagsItem(tag);</span>
+            }
+<span class="fc" id="L546">        }</span>
+<span class="fc" id="L547">    }</span>
+
+    /**
+     * Determines the OpenAPI version to declare on the merged document, and rejects incompatible
+     * inputs.
+     *
+     * &lt;p&gt;3.0 and 3.1 differ in structural ways (e.g. {@code webhooks} and
+     * {@code components.pathItems} only exist in 3.1, and {@code nullable} /
+     * {@code exclusiveMinimum} change meaning), and the merge does not translate between them.
+     * Silently combining them would produce a document that is invalid or subtly wrong. All source
+     * specs must therefore share the same major.minor version; otherwise the merge fails fast.&lt;/p&gt;
+     *
+     * &lt;p&gt;Patch-level differences (e.g. {@code 3.0.1} vs {@code 3.0.3}) are compatible; the highest
+     * patch version encountered is used for the merged document.&lt;/p&gt;
+     *
+     * &lt;p&gt;{@code openapi} is a required field. If any source declares a version, every source must
+     * declare one — an unversioned source among versioned ones is rejected rather than silently
+     * assumed compatible. The default version is only used when &lt;em&gt;every&lt;/em&gt; source is
+     * unversioned. Malformed version strings (non-numeric segments such as {@code 3.x.3}) are
+     * rejected outright.&lt;/p&gt;
+     *
+     * @throws RuntimeException if the sources declare different major.minor OpenAPI versions, mix
+     *                          versioned and unversioned specs, or contain a malformed version
+     */
+    private String resolveOutputVersion(List&lt;OpenAPI&gt; specs) {
+<span class="fc" id="L572">        List&lt;String&gt; versions = specs.stream()</span>
+<span class="fc" id="L573">                .map(OpenAPI::getOpenapi)</span>
+<span class="fc" id="L574">                .collect(Collectors.toList());</span>
+
+<span class="fc bfc" id="L576" title="All 2 branches covered.">        if (versions.stream().noneMatch(Objects::nonNull)) {</span>
+            // Every source is unversioned — fall back to the default.
+<span class="fc" id="L578">            return &quot;3.0.3&quot;;</span>
+        }
+        // At least one source declares a version. Since 'openapi' is required, an unversioned
+        // source cannot be assumed compatible and must not be silently accepted.
+<span class="fc bfc" id="L582" title="All 2 branches covered.">        if (versions.stream().anyMatch(Objects::isNull)) {</span>
+<span class="fc" id="L583">            throw new SpecMergeException(</span>
+                    &quot;Cannot merge specs where some declare an OpenAPI version and others do not. The 'openapi' &quot;
+                            + &quot;field is required; every source spec must declare a version so compatibility can be verified.&quot;);
+        }
+        // Reject malformed versions before comparing, so a value like '3.x.3' cannot pass the
+        // major.minor check by having its non-numeric segment normalized to zero.
+<span class="fc bfc" id="L589" title="All 2 branches covered.">        for (String version : versions) {</span>
+<span class="fc bfc" id="L590" title="All 2 branches covered.">            if (!isWellFormedVersion(version)) {</span>
+<span class="fc" id="L591">                throw new SpecMergeException(String.format(Locale.ROOT,</span>
+                        &quot;Malformed OpenAPI version '%s' in a source spec. Expected exactly three numeric &quot;
+                                + &quot;components (MAJOR.MINOR.PATCH) without leading zeroes, such as '3.0.3' or '3.1.0'.&quot;,
+                        version));
+            }
+<span class="fc" id="L596">        }</span>
+<span class="fc" id="L597">        String firstMajorMinor = majorMinor(versions.get(0));</span>
+<span class="fc bfc" id="L598" title="All 2 branches covered.">        for (String version : versions) {</span>
+<span class="fc bfc" id="L599" title="All 2 branches covered.">            if (!majorMinor(version).equals(firstMajorMinor)) {</span>
+<span class="fc" id="L600">                throw new SpecMergeException(String.format(Locale.ROOT,</span>
+                        &quot;Cannot merge specs that declare incompatible OpenAPI versions %s. All specs must share &quot;
+                                + &quot;the same major.minor version (e.g. all 3.0.x or all 3.1.x); mixing 3.0 and 3.1 &quot;
+                                + &quot;is not supported because version-specific fields and semantics are not translated.&quot;,
+<span class="fc" id="L604">                        versions.stream().distinct().collect(Collectors.toList())));</span>
+            }
+<span class="fc" id="L606">        }</span>
+        // Same major.minor across all specs — declare the highest patch version encountered.
+<span class="fc" id="L608">        String highest = versions.get(0);</span>
+<span class="fc bfc" id="L609" title="All 2 branches covered.">        for (String version : versions) {</span>
+<span class="fc bfc" id="L610" title="All 2 branches covered.">            if (compareVersions(version, highest) &gt; 0) {</span>
+<span class="fc" id="L611">                highest = version;</span>
+            }
+<span class="fc" id="L613">        }</span>
+<span class="fc" id="L614">        return highest;</span>
+    }
+
+    /**
+     * Returns {@code true} if {@code version} is a well-formed OpenAPI version: exactly three ASCII
+     * numeric components (MAJOR.MINOR.PATCH, per semver) with no leading zeroes, e.g. {@code &quot;3.0.3&quot;}
+     * or {@code &quot;3.1.0&quot;}. Values with the wrong number of components ({@code &quot;3.0&quot;},
+     * {@code &quot;3.0.3.1&quot;}), non-numeric segments ({@code &quot;3.x.3&quot;}), or leading zeroes ({@code &quot;3.01.0&quot;})
+     * are rejected.
+     */
+    private boolean isWellFormedVersion(String version) {
+<span class="pc bpc" id="L625" title="1 of 2 branches missed.">        return version != null</span>
+<span class="fc bfc" id="L626" title="All 2 branches covered.">                &amp;&amp; version.matches(&quot;(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)&quot;);</span>
+    }
+
+    /** Returns the {@code major.minor} portion of a dot-separated version string (e.g. &quot;3.1&quot;). */
+    private String majorMinor(String version) {
+<span class="fc" id="L631">        String[] parts = version.split(&quot;\\.&quot;);</span>
+<span class="fc" id="L632">        return parseVersionSegment(parts, 0) + &quot;.&quot; + parseVersionSegment(parts, 1);</span>
+    }
+
+    /**
+     * Compares two dot-separated OpenAPI version strings (e.g. {@code &quot;3.0.3&quot;} vs {@code &quot;3.1.0&quot;})
+     * numerically, segment by segment. Non-numeric or missing segments are treated as {@code 0}.
+     *
+     * @return a negative number, zero, or a positive number if {@code a} is lower than, equal to,
+     *         or higher than {@code b}
+     */
+    private int compareVersions(String a, String b) {
+<span class="fc" id="L643">        String[] aParts = a.split(&quot;\\.&quot;);</span>
+<span class="fc" id="L644">        String[] bParts = b.split(&quot;\\.&quot;);</span>
+<span class="fc" id="L645">        int length = Math.max(aParts.length, bParts.length);</span>
+<span class="fc bfc" id="L646" title="All 2 branches covered.">        for (int i = 0; i &lt; length; i++) {</span>
+<span class="fc" id="L647">            int aValue = parseVersionSegment(aParts, i);</span>
+<span class="fc" id="L648">            int bValue = parseVersionSegment(bParts, i);</span>
+<span class="fc bfc" id="L649" title="All 2 branches covered.">            if (aValue != bValue) {</span>
+<span class="fc" id="L650">                return Integer.compare(aValue, bValue);</span>
+            }
+        }
+<span class="fc" id="L653">        return 0;</span>
+    }
+
+    private int parseVersionSegment(String[] parts, int index) {
+<span class="pc bpc" id="L657" title="1 of 2 branches missed.">        if (index &gt;= parts.length) {</span>
+<span class="nc" id="L658">            return 0;</span>
+        }
+        try {
+<span class="fc" id="L661">            return Integer.parseInt(parts[index].trim());</span>
+<span class="fc" id="L662">        } catch (NumberFormatException e) {</span>
+<span class="fc" id="L663">            return 0;</span>
+        }
+    }
+
+    /**
+     * Detects operationId collisions across the whole merged document. Two operations on different
+     * path/method combinations sharing the same {@code operationId} produce an invalid OpenAPI
+     * document and can collide in generated code. Iterating paths in insertion order, the first
+     * occurrence of each id is kept; a later collision is handled per {@link MergeConflictStrategy}:
+     * {@link MergeConflictStrategy#FAIL} aborts, while {@link MergeConflictStrategy#WARN} (default)
+     * logs a warning and renames the later operation by appending a numeric suffix (e.g. {@code _2})
+     * until it is unique.
+     */
+    private void resolveOperationIdConflicts(OpenAPI merged) {
+<span class="pc bpc" id="L677" title="1 of 2 branches missed.">        if (merged.getPaths() == null) {</span>
+<span class="nc" id="L678">            return;</span>
+        }
+<span class="fc" id="L680">        Set&lt;String&gt; usedOperationIds = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L681" title="All 2 branches covered.">        for (Map.Entry&lt;String, PathItem&gt; pathEntry : merged.getPaths().entrySet()) {</span>
+<span class="fc" id="L682">            PathItem pathItem = pathEntry.getValue();</span>
+<span class="fc bfc" id="L683" title="All 4 branches covered.">            if (pathItem == null || pathItem.readOperationsMap() == null) {</span>
+<span class="fc" id="L684">                continue;</span>
+            }
+<span class="fc bfc" id="L686" title="All 2 branches covered.">            for (Map.Entry&lt;PathItem.HttpMethod, Operation&gt; opEntry : pathItem.readOperationsMap().entrySet()) {</span>
+<span class="fc" id="L687">                ensureUniqueOperationId(opEntry.getValue(), opEntry.getKey(), pathEntry.getKey(), usedOperationIds);</span>
+<span class="fc" id="L688">            }</span>
+<span class="fc" id="L689">        }</span>
+<span class="fc" id="L690">    }</span>
+
+    /**
+     * Registers the operation's {@code operationId} in {@code usedOperationIds}. Operations without
+     * an id are ignored. On a collision, {@link MergeConflictStrategy#FAIL} aborts and
+     * {@link MergeConflictStrategy#WARN} renames the operation with the first free numeric suffix.
+     */
+    private void ensureUniqueOperationId(Operation operation, PathItem.HttpMethod method, String pathKey,
+                                         Set&lt;String&gt; usedOperationIds) {
+<span class="fc" id="L699">        String operationId = operation.getOperationId();</span>
+<span class="fc bfc" id="L700" title="All 6 branches covered.">        if (operationId == null || operationId.isEmpty() || usedOperationIds.add(operationId)) {</span>
+<span class="fc" id="L701">            return;</span>
+        }
+<span class="fc" id="L703">        String message = String.format(Locale.ROOT,</span>
+                &quot;operationId conflict during spec merge: '%s' (%s %s) is already used by another operation.&quot;,
+                operationId, method, pathKey);
+<span class="fc bfc" id="L706" title="All 2 branches covered.">        if (conflictStrategy == MergeConflictStrategy.FAIL) {</span>
+<span class="fc" id="L707">            throw new SpecMergeException(message);</span>
+        }
+<span class="fc" id="L709">        String uniqueId = nextFreeOperationId(operationId, usedOperationIds);</span>
+<span class="fc" id="L710">        LOGGER.warn(&quot;{} Renaming to '{}'.&quot;, message, uniqueId);</span>
+<span class="fc" id="L711">        operation.setOperationId(uniqueId);</span>
+<span class="fc" id="L712">    }</span>
+
+    /** Returns {@code operationId_N} for the smallest N ≥ 2 not yet used, registering it as used. */
+    private static String nextFreeOperationId(String operationId, Set&lt;String&gt; usedOperationIds) {
+<span class="fc" id="L716">        int suffix = 2;</span>
+<span class="fc bfc" id="L717" title="All 2 branches covered.">        while (!usedOperationIds.add(operationId + &quot;_&quot; + suffix)) {</span>
+<span class="fc" id="L718">            suffix++;</span>
+        }
+<span class="fc" id="L720">        return operationId + &quot;_&quot; + suffix;</span>
+    }
+
+    /**
+     * Pushes a spec's root-level security requirements down onto each of its operations that does
+     * not already declare operation-level security. In OpenAPI, root-level {@code security} applies
+     * to every operation unless overridden; an explicit empty list on an operation disables security.
+     * Because the merged document combines specs that may each have different (or no) root-level
+     * security, we cannot keep a single merged root security. Propagating to operations preserves
+     * the effective authorization of every operation regardless of which spec it came from.
+     *
+     * &lt;p&gt;Operations that already declare their own {@code security} (including an explicit empty
+     * list meaning &quot;no auth&quot;) are left untouched.&lt;/p&gt;
+     */
+    private void propagateRootSecurityToOperations(OpenAPI spec) {
+<span class="fc" id="L735">        List&lt;SecurityRequirement&gt; rootSecurity = spec.getSecurity();</span>
+<span class="fc bfc" id="L736" title="All 6 branches covered.">        if (rootSecurity == null || rootSecurity.isEmpty() || spec.getPaths() == null) {</span>
+<span class="fc" id="L737">            return;</span>
+        }
+<span class="fc" id="L739">        spec.getPaths().values().forEach(pathItem -&gt; {</span>
+<span class="fc bfc" id="L740" title="All 4 branches covered.">            if (pathItem == null || pathItem.readOperations() == null) {</span>
+<span class="fc" id="L741">                return;</span>
+            }
+<span class="fc bfc" id="L743" title="All 2 branches covered.">            for (Operation operation : pathItem.readOperations()) {</span>
+<span class="fc bfc" id="L744" title="All 2 branches covered.">                if (operation.getSecurity() == null) {</span>
+<span class="fc" id="L745">                    operation.setSecurity(new ArrayList&lt;&gt;(rootSecurity));</span>
+                }
+<span class="fc" id="L747">            }</span>
+<span class="fc" id="L748">        });</span>
+<span class="fc" id="L749">    }</span>
+
+    /**
+     * Merges HTTP method operations from {@code incoming} into {@code existing} for the same path URL.
+     *
+     * &lt;p&gt;Operations for methods not yet present in {@code existing} are added. If the same HTTP
+     * method already exists on a path, the configured {@link MergeConflictStrategy} is applied:
+     * {@link MergeConflictStrategy#FAIL} throws a {@link RuntimeException} and aborts, while
+     * {@link MergeConflictStrategy#WARN} (default) logs a warning and keeps the first definition.
+     * There is no valid use case for two spec files to both define the same HTTP method on the same
+     * path, so this is treated as a conflict just like a component name clash.&lt;/p&gt;
+     *
+     * &lt;p&gt;Path-level metadata from {@code incoming} is merged into {@code existing}:&lt;/p&gt;
+     * &lt;ul&gt;
+     *   &lt;li&gt;Parameters: added if not already present (identity is the {@code $ref} when present,
+     *       otherwise name+in); first wins on conflict&lt;/li&gt;
+     *   &lt;li&gt;Servers: added if not already present by URL&lt;/li&gt;
+     *   &lt;li&gt;Extensions: added if not already present by key&lt;/li&gt;
+     *   &lt;li&gt;Summary and description: always kept from the first ({@code existing}) PathItem&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+    private void mergePathItem(PathItem existing, PathItem incoming, String pathKey) {
+<span class="fc bfc" id="L771" title="All 2 branches covered.">        if (incoming.readOperationsMap() == null) {</span>
+<span class="fc" id="L772">            return;</span>
+        }
+<span class="fc" id="L774">        mergePathOperations(existing, incoming, pathKey);</span>
+<span class="fc" id="L775">        mergePathParameters(existing, incoming);</span>
+<span class="fc" id="L776">        mergePathServers(existing, incoming);</span>
+<span class="fc" id="L777">        mergePathExtensions(existing, incoming);</span>
+<span class="fc" id="L778">    }</span>
+
+    /** Adds the incoming operations to {@code existing}; a method already present is a conflict. */
+    private void mergePathOperations(PathItem existing, PathItem incoming, String pathKey) {
+<span class="fc" id="L782">        incoming.readOperationsMap().forEach((method, operation) -&gt; {</span>
+<span class="fc bfc" id="L783" title="All 4 branches covered.">            if (existing.readOperationsMap() != null &amp;&amp; existing.readOperationsMap().containsKey(method)) {</span>
+<span class="fc" id="L784">                String message = String.format(Locale.ROOT,</span>
+                        &quot;Path+method conflict during spec merge: %s %s is defined in multiple specs. &quot; +
+                        &quot;Unlike schema reuse, duplicate HTTP methods on the same path are not valid — &quot; +
+                        &quot;check that your spec files do not overlap. Keeping the first definition.&quot;,
+                        method, pathKey);
+<span class="fc bfc" id="L789" title="All 2 branches covered.">                if (conflictStrategy == MergeConflictStrategy.FAIL) {</span>
+<span class="fc" id="L790">                    throw new SpecMergeException(message);</span>
+                }
+<span class="fc" id="L792">                LOGGER.warn(message);</span>
+                // WARN: keep the first (existing) operation, skip the incoming one.
+<span class="fc" id="L794">                return;</span>
+            }
+<span class="fc" id="L796">            existing.operation(method, operation);</span>
+<span class="fc" id="L797">        });</span>
+<span class="fc" id="L798">    }</span>
+
+    /**
+     * Merges path-level parameters (first wins on conflict). Identity is the $ref value when the
+     * parameter is a reference; otherwise name+in. Without this, multiple distinct $ref
+     * parameters would all collapse to the key &quot;null:null&quot; and all but the first would be lost.
+     */
+    private static void mergePathParameters(PathItem existing, PathItem incoming) {
+<span class="fc bfc" id="L806" title="All 2 branches covered.">        if (incoming.getParameters() == null) {</span>
+<span class="fc" id="L807">            return;</span>
+        }
+<span class="fc bfc" id="L809" title="All 2 branches covered.">        List&lt;Parameter&gt; merged = existing.getParameters() != null</span>
+<span class="fc" id="L810">                ? new ArrayList&lt;&gt;(existing.getParameters()) : new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L811">        Set&lt;String&gt; existingKeys = merged.stream()</span>
+<span class="fc" id="L812">                .map(MergedSpecBuilder::parameterIdentity)</span>
+<span class="fc" id="L813">                .collect(Collectors.toSet());</span>
+<span class="fc bfc" id="L814" title="All 2 branches covered.">        for (Parameter p : incoming.getParameters()) {</span>
+<span class="fc bfc" id="L815" title="All 2 branches covered.">            if (existingKeys.add(parameterIdentity(p))) {</span>
+<span class="fc" id="L816">                merged.add(p);</span>
+            }
+<span class="fc" id="L818">        }</span>
+<span class="fc" id="L819">        existing.setParameters(merged);</span>
+<span class="fc" id="L820">    }</span>
+
+    /** Merges path-level servers (deduplicate by URL; servers without URL are always kept). */
+    private static void mergePathServers(PathItem existing, PathItem incoming) {
+<span class="fc bfc" id="L824" title="All 2 branches covered.">        if (incoming.getServers() == null) {</span>
+<span class="fc" id="L825">            return;</span>
+        }
+<span class="fc bfc" id="L827" title="All 2 branches covered.">        List&lt;Server&gt; merged = existing.getServers() != null</span>
+<span class="fc" id="L828">                ? new ArrayList&lt;&gt;(existing.getServers()) : new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L829">        Set&lt;String&gt; existingUrls = merged.stream()</span>
+<span class="fc" id="L830">                .map(Server::getUrl).filter(Objects::nonNull).collect(Collectors.toSet());</span>
+<span class="fc bfc" id="L831" title="All 2 branches covered.">        for (Server s : incoming.getServers()) {</span>
+<span class="fc bfc" id="L832" title="All 4 branches covered.">            if (s.getUrl() == null || existingUrls.add(s.getUrl())) {</span>
+<span class="fc" id="L833">                merged.add(s);</span>
+            }
+<span class="fc" id="L835">        }</span>
+<span class="fc" id="L836">        existing.setServers(merged);</span>
+<span class="fc" id="L837">    }</span>
+
+    /** Merges path-level extensions (first wins on key conflict). */
+    private static void mergePathExtensions(PathItem existing, PathItem incoming) {
+<span class="fc bfc" id="L841" title="All 2 branches covered.">        if (incoming.getExtensions() == null) {</span>
+<span class="fc" id="L842">            return;</span>
+        }
+<span class="fc" id="L844">        incoming.getExtensions().forEach((key, value) -&gt; {</span>
+<span class="fc bfc" id="L845" title="All 4 branches covered.">            if (existing.getExtensions() == null || !existing.getExtensions().containsKey(key)) {</span>
+<span class="fc" id="L846">                existing.addExtension(key, value);</span>
+            }
+<span class="fc" id="L848">        });</span>
+<span class="fc" id="L849">    }</span>
+
+    /**
+     * Identity used to deduplicate parameters during path-level merging. A {@code $ref} parameter
+     * has no {@code name}/{@code in} of its own, so those would all collide as {@code &quot;null:null&quot;};
+     * use the reference value as its identity instead. Inline parameters fall back to name+in.
+     */
+    private static String parameterIdentity(Parameter p) {
+<span class="fc bfc" id="L857" title="All 2 branches covered.">        if (p.get$ref() != null) {</span>
+<span class="fc" id="L858">            return &quot;$ref:&quot; + p.get$ref();</span>
+        }
+<span class="fc" id="L860">        return p.getName() + &quot;:&quot; + p.getIn();</span>
+    }
+
+    /**
+     * Identical definitions are silently deduplicated. Conflicting definitions (same name, different
+     * structure) generate a warning and keep the first definition.
+     */
+    private void mergeComponents(Components target, Components source) {
+<span class="fc" id="L868">        mergeComponentMap(target.getSchemas(), source.getSchemas(), &quot;schema&quot;, target::addSchemas);</span>
+<span class="fc" id="L869">        mergeComponentMap(target.getResponses(), source.getResponses(), &quot;response&quot;, target::addResponses);</span>
+<span class="fc" id="L870">        mergeComponentMap(target.getRequestBodies(), source.getRequestBodies(), &quot;requestBody&quot;, target::addRequestBodies);</span>
+<span class="fc" id="L871">        mergeComponentMap(target.getParameters(), source.getParameters(), &quot;parameter&quot;, target::addParameters);</span>
+<span class="fc" id="L872">        mergeComponentMap(target.getHeaders(), source.getHeaders(), &quot;header&quot;, target::addHeaders);</span>
+<span class="fc" id="L873">        mergeComponentMap(target.getExamples(), source.getExamples(), &quot;example&quot;, target::addExamples);</span>
+<span class="fc" id="L874">        mergeComponentMap(target.getLinks(), source.getLinks(), &quot;link&quot;, target::addLinks);</span>
+<span class="fc" id="L875">        mergeComponentMap(target.getCallbacks(), source.getCallbacks(), &quot;callback&quot;, target::addCallbacks);</span>
+<span class="fc" id="L876">        mergeComponentMap(target.getSecuritySchemes(), source.getSecuritySchemes(), &quot;securityScheme&quot;, target::addSecuritySchemes);</span>
+        // OpenAPI 3.1 reusable path items — without this, operations referencing
+        // '#/components/pathItems/...' would dangle in the merged output.
+<span class="fc" id="L879">        mergeComponentMap(target.getPathItems(), source.getPathItems(), &quot;pathItem&quot;, target::addPathItem);</span>
+<span class="fc" id="L880">    }</span>
+
+    private &lt;T&gt; void mergeComponentMap(Map&lt;String, T&gt; existing, Map&lt;String, T&gt; incoming,
+                                       String typeName, java.util.function.BiConsumer&lt;String, T&gt; adder) {
+<span class="fc bfc" id="L884" title="All 2 branches covered.">        if (incoming == null) {</span>
+<span class="fc" id="L885">            return;</span>
+        }
+<span class="fc" id="L887">        incoming.forEach((name, value) -&gt; {</span>
+<span class="fc bfc" id="L888" title="All 4 branches covered.">            if (existing != null &amp;&amp; existing.containsKey(name)) {</span>
+<span class="fc bfc" id="L889" title="All 2 branches covered.">                if (!Objects.equals(existing.get(name), value)) {</span>
+<span class="fc" id="L890">                    String message = String.format(Locale.ROOT,</span>
+                            &quot;Component %s name conflict during spec merge: '%s' is defined in multiple specs with different definitions. Keeping the first definition.&quot;,
+                            typeName, name);
+<span class="fc bfc" id="L893" title="All 2 branches covered.">                    if (conflictStrategy == MergeConflictStrategy.FAIL) {</span>
+<span class="fc" id="L894">                        throw new SpecMergeException(message);</span>
+                    }
+<span class="fc" id="L896">                    LOGGER.warn(message);</span>
+<span class="fc" id="L897">                }</span>
+                // identical or keeping first — either way, skip
+            } else {
+<span class="fc" id="L900">                adder.accept(name, value);</span>
+            }
+<span class="fc" id="L902">        });</span>
+<span class="fc" id="L903">    }</span>
+
+    private List&lt;String&gt; getAllSpecFilesInDirectory() {
+<span class="fc" id="L906">        Path rootDirectory = new File(inputSpecRootDirectory).toPath();</span>
+<span class="fc" id="L907">        try (Stream&lt;Path&gt; pathStream = Files.walk(rootDirectory)) {</span>
+<span class="fc" id="L908">            return pathStream</span>
+<span class="fc bfc" id="L909" title="All 2 branches covered.">                    .filter(path -&gt; !Files.isDirectory(path))</span>
+<span class="fc" id="L910">                    .filter(path -&gt; {</span>
+<span class="fc" id="L911">                        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L912">                        return SPEC_EXTENSIONS.stream().anyMatch(name::endsWith);</span>
+                    })
+<span class="fc" id="L914">                    .map(path -&gt; rootDirectory.relativize(path).toString())</span>
+<span class="fc" id="L915">                    .sorted()</span>
+<span class="fc" id="L916">                    .collect(Collectors.toList());</span>
+<span class="fc" id="L917">        } catch (IOException e) {</span>
+<span class="fc" id="L918">            throw new SpecMergeException(&quot;Exception while listing files in spec root directory: &quot; + inputSpecRootDirectory, e);</span>
+        }
+    }
+
+    private void deleteMergedFileFromPreviousRun() {
+<span class="fc bfc" id="L923" title="All 2 branches covered.">        String targetDir = (outputDirectory != null) ? outputDirectory : inputSpecRootDirectory;</span>
+<span class="fc bfc" id="L924" title="All 2 branches covered.">        for (String extension : Arrays.asList(JSON_EXTENSION, YAML_EXTENSION)) {</span>
+            try {
+<span class="fc" id="L926">                Files.deleteIfExists(Paths.get(targetDir + File.separator + mergeFileName + extension));</span>
+<span class="fc" id="L927">            } catch (IOException ignored) {</span>
+                // Best-effort cleanup: the merged file is rewritten afterwards, so a leftover file
+                // that cannot be deleted here is not an error.
+<span class="fc" id="L930">            }</span>
+<span class="fc" id="L931">        }</span>
+<span class="fc" id="L932">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

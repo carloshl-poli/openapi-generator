@@ -1,0 +1,126 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< org.openapitools:openapi-generator >-----------------
+[INFO] Building openapi-generator (core library) 7.25.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- sonar-maven-plugin:5.1.0.4751:sonar (default-cli) @ openapi-generator ---
+[INFO] Java 21.0.12.1 Ubuntu (64-bit)
+[INFO] Linux 7.0.0-31-generic (amd64)
+[INFO] User cache: /tmp/cos482-u1-sonar.7KV6dG/sonar-cache/cache
+[INFO] Communicating with SonarQube Community Build 26.12.0.136340
+[INFO] JRE provisioning is disabled
+[INFO] Using the java executable '/usr/lib/jvm/java-21-openjdk-amd64/bin/java' from JAVA_HOME
+[INFO] Starting SonarScanner Engine...
+[INFO] Java 21.0.12.1 Ubuntu (64-bit)
+[INFO] Load global settings
+[INFO] Load global settings (done) | time=104ms
+[INFO] Server id: 147B411E-AaJTbuM1WBxx9wO1xsW1
+[INFO] Loading required plugins
+[INFO] Load plugins index
+[INFO] Load plugins index (done) | time=16ms
+[INFO] Load/download plugins
+[INFO] Load/download plugins (done) | time=6ms
+[INFO] Load project settings for component key: 'cos482-u1-depois'
+[INFO] Load project settings for component key: 'cos482-u1-depois' (done) | time=19ms
+[INFO] Process project properties
+[INFO] Process project properties (done) | time=196ms
+[INFO] Project key: cos482-u1-depois
+[INFO] Base dir: /tmp/cos482-u1-sonar.7KV6dG/repo/modules/openapi-generator
+[INFO] Working dir: /tmp/cos482-u1-sonar.7KV6dG/repo/modules/openapi-generator/target/sonar
+[INFO] Load quality profiles
+[INFO] Load quality profiles (done) | time=55ms
+[INFO] Load active rules
+[INFO] Load active rules (done) | time=240ms
+[INFO] Load analysis cache
+[INFO] Load analysis cache (404) | time=11ms
+[INFO] Preprocessing files...
+[INFO] 1 language detected in 1 preprocessed file (done) | time=59ms
+[INFO] 702 files ignored because of inclusion/exclusion patterns
+[INFO] Loading plugins for detected languages
+[INFO] Load/download plugins
+[INFO] Load/download plugins (done) | time=5ms
+[INFO] Load project repositories
+[INFO] Load project repositories (done) | time=63ms
+[INFO] Indexing files...
+[INFO] Project configuration:
+[INFO]   Included sources: **/ignore/rules/IgnoreLineParser.java
+[INFO]   Excluded tests: **/*
+[INFO] 1 file indexed (done) | time=5ms
+[INFO] Quality profile for java: Sonar way comprehensive
+[INFO] ------------- Run sensors on module openapi-generator (core library)
+[INFO] Load metrics repository
+[INFO] Load metrics repository (done) | time=18ms
+[INFO] Sensor IaC YAML File Type Classification Sensor [iac]
+[INFO] Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=1ms
+[INFO] Sensor JavaSensor [java]
+[INFO] Configured Java source version (sonar.java.source): 11, preview features enabled (sonar.java.enablePreview): false
+[INFO] Server-side caching is enabled. The Java analyzer will not try to leverage data from a previous analysis.
+[INFO] Using ECJ batch to parse 1 Main java source files with batch size 208 KB.
+[INFO] Starting batch processing.
+[INFO] The Java analyzer cannot skip unchanged files in this context. A full analysis is performed for all files.
+[INFO] 100% analyzed
+[INFO] Batch processing: Done.
+[INFO] Did not optimize analysis for any files, performed a full analysis for all 1 files.
+[INFO] No "Test" source files to scan.
+[INFO] No "Generated" source files to scan.
+[INFO] Sensor JavaSensor [java] (done) | time=947ms
+[INFO] Sensor JaCoCo XML Report Importer [jacoco]
+[INFO] Importing 1 report(s). Turn your logs in debug mode in order to see the exhaustive list.
+[INFO] Coverage report '/tmp/cos482-u1-sonar.7KV6dG/repo/modules/openapi-generator/target/site/jacoco/jacoco.xml': 382 of 383 files were not found in the analysed sources of 'cos482-u1-depois'. This is expected when a single aggregated report is imported by several modules. Enable debug logs for the full list.
+[INFO] Sensor JaCoCo XML Report Importer [jacoco] (done) | time=202ms
+[INFO] Sensor IaC hadolint report Sensor [iac]
+[INFO] Sensor IaC hadolint report Sensor [iac] (done) | time=0ms
+[INFO] Sensor Java Config Sensor [iac]
+[INFO] There are no files to be analyzed for the Java language
+[INFO] Sensor Java Config Sensor [iac] (done) | time=0ms
+[INFO] Sensor IaC Docker Sensor [iac]
+[INFO] There are no files to be analyzed for the Docker language
+[INFO] Sensor IaC Docker Sensor [iac] (done) | time=2ms
+[INFO] Sensor SurefireSensor [java]
+[INFO] parsing [/tmp/cos482-u1-sonar.7KV6dG/repo/modules/openapi-generator/target/surefire-reports]
+[INFO] Sensor SurefireSensor [java] (done) | time=55ms
+[INFO] Sensor TextAndSecretsSensor [text]
+[INFO] Available processors: 12
+[INFO] Using 12 threads for analysis.
+[INFO] Start fetching files for the text and secrets analysis
+[INFO] Using Git CLI to retrieve dirty files
+[WARNING] Retrieving only language associated files, make sure to run the analysis inside a git repository to make use of inclusions specified via "sonar.text.inclusions"
+[INFO] Starting the text and secrets analysis
+[INFO] 1 source file to be analyzed for the text and secrets analysis
+[INFO] 1/1 source file has been analyzed for the text and secrets analysis
+[INFO] Sensor TextAndSecretsSensor [text] (done) | time=317ms
+[INFO] ------------- Run sensors on project
+[INFO] Sensor JaCoCo Aggregate XML Report Importer [jacoco]
+[INFO] Sensor JaCoCo Aggregate XML Report Importer [jacoco] (done) | time=0ms
+[INFO] Sensor IaC Project Sensor [iac]
+[INFO] Sensor IaC Project Sensor [iac] (done) | time=1ms
+[INFO] Sensor Java SpringContextModelSensor [java]
+[INFO] Sensor Java SpringContextModelSensor [java] (done) | time=0ms
+[INFO] Sensor Zero Coverage Sensor
+[INFO] Sensor Zero Coverage Sensor (done) | time=0ms
+[INFO] Sensor Java CPD Block Indexer
+[INFO] Sensor Java CPD Block Indexer (done) | time=19ms
+[INFO] Sensor JavaProjectSensor [java]
+[INFO] Sensor JavaProjectSensor [java] (done) | time=3ms
+[INFO] ------------- Gather SCA dependencies on project
+[INFO] Dependency analysis skipped
+[INFO] SCM Publisher is disabled
+[INFO] CPD Executor Calculating CPD for 1 file
+[INFO] CPD Executor CPD calculation finished (done) | time=5ms
+[INFO] Analysis report generated in 73ms, dir size=189.6 kB
+[INFO] Analysis report compressed in 10ms, zip size=25.2 kB
+[INFO] Analysis report uploaded in 25ms
+[INFO] ANALYSIS SUCCESSFUL, you can find the results at: http://127.0.0.1:32770/dashboard?id=cos482-u1-depois
+[INFO] Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+[INFO] More about the report processing at http://127.0.0.1:32770/api/ce/task?id=cfae9ffd-6e6d-4223-9b4e-128cc4422b90
+[INFO] Analysis total time: 4.643 s
+[INFO] SonarScanner Engine completed successfully
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.450 s
+[INFO] Finished at: 2026-12-07T23:18:44-03:00
+[INFO] ------------------------------------------------------------------------
+[INFO] 0 goals, 0 executed
