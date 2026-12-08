@@ -14,6 +14,10 @@ realizada sobre o OpenAPI Generator v7.25.0.
 
 ## Integrantes
 
+### Carlos
+
+- [Testes unitários de IgnoreLineParser e GeneratorTemplateContentLocator, inspeção SonarQube e caso E2E K1 do Kanboard](carlos/README.md)
+
 ### Gabriel
 
 Classe sob teste: `org.openapitools.codegen.validations.oas.OpenApiEvaluator`. Detalhes, métricas antes/depois e comandos: [entrega2/gabriel/README.md](gabriel/README.md).

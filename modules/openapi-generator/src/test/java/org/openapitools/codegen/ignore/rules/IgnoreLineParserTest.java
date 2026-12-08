@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.ignore.rules.IgnoreLineParser.Token;
+import org.junit.jupiter.api.Tag;
 
 /**
- * Testes derivados exclusivamente da aba "Matriz de Testes" do oráculo.
- * Nenhum comportamento esperado adicional foi inferido da implementação.
+ * Casos da matriz da Entrega 1 e das fronteiras funcionais especificadas na Entrega 2.
  */
 class IgnoreLineParserTest {
 
@@ -197,6 +197,7 @@ class IgnoreLineParserTest {
     }
 
     @Test
+        @Tag("bug-conhecido")
     void t18_RejeitarAsteriscoasteriscoasteriscoNoLimiteExatoDaString() throws ParserException {
         assertThrows(ParserException.class, () -> IgnoreLineParser.parse("***"));
     }
@@ -207,7 +208,7 @@ class IgnoreLineParserTest {
     }
 
     @Test
-    void t20_IsolarMATCHALLEmContextoInequivoco() throws ParserException {
+    void t20_CaracterizarAsteriscoDuploIsolado() throws ParserException {
         List<Part> result = IgnoreLineParser.parse("**");
         assertParts(
                 result,
@@ -296,6 +297,7 @@ class IgnoreLineParserTest {
     }
 
     @Test
+        @Tag("bug-conhecido")
     void t29_PreservarOrdemQuandoHaTextoAntesEDepoisDeEscapeexclamacao() throws ParserException {
         List<Part> result = IgnoreLineParser.parse("a\\!b");
         assertParts(
@@ -307,6 +309,7 @@ class IgnoreLineParserTest {
     }
 
     @Test
+        @Tag("bug-conhecido")
     void t30_DistinguirEspacoFinalEscapadoDeEspacoFinalComumEPreservarOrdem() throws ParserException {
         List<Part> result = IgnoreLineParser.parse("foo\\ ");
         assertParts(
@@ -317,6 +320,7 @@ class IgnoreLineParserTest {
     }
 
     @Test
+        @Tag("bug-conhecido")
     void t31_PreservarPosicaoDeEspacoEscapadoEntreDoisTextos() throws ParserException {
         List<Part> result = IgnoreLineParser.parse("a\\ b");
         assertParts(
@@ -328,6 +332,7 @@ class IgnoreLineParserTest {
     }
 
     @Test
+        @Tag("bug-conhecido")
     void t32_RejeitarAsteriscoasteriscoasteriscoTerminandoExatamenteNoFimAposUmPref() throws ParserException {
         assertThrows(ParserException.class, () -> IgnoreLineParser.parse("a***"));
     }
@@ -340,6 +345,58 @@ class IgnoreLineParserTest {
                 part(Token.MATCH_ALL, "**"),
                 part(Token.PATH_DELIM, "/"),
                 part(Token.TEXT, "foo")
+        );
+    }
+
+    @Test
+    void t34_ReconhecerTextoComumDeUmCaractere() throws ParserException {
+        assertParts(IgnoreLineParser.parse("a"), part(Token.TEXT, "a"));
+    }
+
+    @Test
+    void t35_ReconhecerNegacaoDeUmCaractere() throws ParserException {
+        assertParts(
+                IgnoreLineParser.parse("!a"),
+                part(Token.NEGATE, "!"),
+                part(Token.TEXT, "a")
+        );
+    }
+
+    @Test
+    @Tag("bug-conhecido")
+    void t36_PreservarExclamacaoEscapadaNoFimAposTexto() throws ParserException {
+        assertParts(
+                IgnoreLineParser.parse("a\\!"),
+                part(Token.TEXT, "a"),
+                part(Token.ESCAPED_EXCLAMATION, "\\!")
+        );
+    }
+
+    @Test
+    void t37_IgnorarUmEspacoFinalComum() throws ParserException {
+        assertParts(IgnoreLineParser.parse("a "), part(Token.TEXT, "a"));
+    }
+
+    @Test
+    @Tag("bug-conhecido")
+    void t38_RejeitarTresAsteriscosAposBarra() {
+        assertThrows(ParserException.class, () -> IgnoreLineParser.parse("a/***"));
+    }
+
+    @Test
+    void t39_RejeitarQuatroAsteriscosAposBarra() {
+        assertThrows(ParserException.class, () -> IgnoreLineParser.parse("a/****"));
+    }
+
+    @Test
+    void t40_ReconhecerAsteriscoDuploEntreBarras() throws ParserException {
+        assertParts(
+                IgnoreLineParser.parse("a/**/b"),
+                part(Token.TEXT, "a"),
+                part(Token.PATH_DELIM, "/"),
+                part(Token.MATCH_ALL, "**"),
+                part(Token.PATH_DELIM, "/"),
+                part(Token.TEXT, "b")
         );
     }
 

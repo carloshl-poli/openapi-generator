@@ -1,0 +1,272 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< org.openapitools:openapi-generator >-----------------
+[INFO] Building openapi-generator (core library) 7.25.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.3.0:enforce (enforce-maven) @ openapi-generator ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] 
+[INFO] --- git-commit-id-plugin:4.9.10:revision (get-the-git-infos) @ openapi-generator ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (jacoco-initialize) @ openapi-generator ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ openapi-generator ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4627 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ openapi-generator ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- antlr4-maven-plugin:4.13.2:antlr4 (default) @ openapi-generator ---
+[INFO] No grammars to process
+[INFO] ANTLR 4: Processing source directory /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/antlr4
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (add-test-source) @ openapi-generator ---
+[INFO] Test Source directory: /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/target/generated-test-sources/antlr4 added.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ openapi-generator ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1154 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ openapi-generator ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 342 source files with javac [debug target 11] to target/test-classes
+[WARNING] system modules path not set in conjunction with -source 11
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[198,22] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[199,22] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[381,22] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[382,22] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[12,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[12,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[13,84] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[37,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[37,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[38,84] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[27,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[27,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[36,15] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[36,56] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[52,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[52,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[67,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[67,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[92,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[92,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[93,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[106,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[106,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[107,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[119,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[119,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[120,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[131,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[131,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[132,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[143,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[143,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[144,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[145,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[156,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[156,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[157,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[158,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[169,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[169,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[170,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[171,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[172,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[173,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[190,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[190,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[191,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[192,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[193,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[194,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[211,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[211,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[212,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[225,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[225,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[226,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[241,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[241,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[253,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[253,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[254,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[265,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[265,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[266,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[277,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[277,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[278,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[287,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[287,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[288,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[289,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[298,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[298,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[307,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[307,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[308,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[317,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[317,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[326,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[326,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[327,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[348,35] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[30,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[30,50] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[39,15] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[39,56] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[50,34] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[56,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[56,50] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[59,44] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[84,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[84,50] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[85,44] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[96,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[INFO] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/DefaultGeneratorTest.java: Some input files use or override a deprecated API.
+[INFO] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/DefaultGeneratorTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java: /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java has additional uses or overrides of a deprecated API that is marked for removal.
+[INFO] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/testutils/AssertFile.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/src/test/java/org/openapitools/codegen/testutils/AssertFile.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- pitest-maven:1.15.8:mutationCoverage (default-cli) @ openapi-generator ---
+[INFO] Root dir is : /tmp/cos482-u1.arodBz/repo
+[INFO] Found plugin : Default csv report plugin
+[INFO] Found plugin : Default xml report plugin
+[INFO] Found plugin : Default html report plugin
+[INFO] Found plugin : Static initializer code detector plugin
+[INFO] Found plugin : Excluded annotations plugin
+[INFO] Found plugin : Try with resources filter
+[INFO] Found plugin : Inlined finally block filter plugin
+[INFO] Found plugin : Implicit null check filter
+[INFO] Found plugin : Method reference null check filter
+[INFO] Found plugin : For each loop filter
+[INFO] Found plugin : Enum junk filter
+[INFO] Found plugin : Record junk mutation filter
+[INFO] Found plugin : String switch filter
+[INFO] Found plugin : Assertions filter
+[INFO] Found plugin : Enum switch filter
+[INFO] Found plugin : Logging calls filter
+[INFO] Found plugin : Infinite for loop filter
+[INFO] Found plugin : Long running iterator loop filter
+[INFO] Found plugin : For loop counter filter
+[INFO] Found plugin : Kotlin junk mutations filter
+[INFO] Found plugin : Groovy junk mutations filter
+[INFO] Found plugin : Max mutations per class limit
+[INFO] Found plugin : Equals shortcut equivalent mutant filter
+[INFO] Found plugin : Trivial return vals equivalence filter
+[INFO] Found plugin : Filters mutants with line number <= 1
+[INFO] Found plugin : Division by one equivalent mutant filter
+[INFO] Found plugin : Lombok junk mutations filter
+[INFO] Found plugin : Filter mutations to defensive return wrappers such as unmodifiableCollection
+[INFO] Found plugin : Mutant export plugin
+[INFO] Found plugin : Auto add java.awt.headless=true to keep keyboard focus on Mac OS
+[INFO] Found plugin : Auto set number of threads based on machine
+[INFO] Found plugin : Default build verifier
+[INFO] Found plugin : Detect missing JUnit5 plugin
+[INFO] Found plugin : Detect missing TestNG plugin
+[INFO] Found plugin : Detect missing kotlin plugin
+[INFO] Found plugin : Detect missing spring plugin
+[INFO] Found plugin : Default coverage exporter
+[INFO] Found shared classpath plugin : Default mutation engine
+[INFO] Found shared classpath plugin : JUnit 5 test framework support
+[INFO] Found shared classpath plugin : JUnit plugin
+[INFO] Available mutators : EXPERIMENTAL_ARGUMENT_PROPAGATION,FALSE_RETURNS,TRUE_RETURNS,CONDITIONALS_BOUNDARY,CONSTRUCTOR_CALLS,EMPTY_RETURNS,INCREMENTS,INLINE_CONSTS,INVERT_NEGS,MATH,NEGATE_CONDITIONALS,NON_VOID_METHOD_CALLS,NULL_RETURNS,PRIMITIVE_RETURNS,REMOVE_CONDITIONALS_EQUAL_IF,REMOVE_CONDITIONALS_EQUAL_ELSE,REMOVE_CONDITIONALS_ORDER_IF,REMOVE_CONDITIONALS_ORDER_ELSE,VOID_METHOD_CALLS,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER,EXPERIMENTAL_MEMBER_VARIABLE,EXPERIMENTAL_NAKED_RECEIVER,REMOVE_INCREMENTS,EXPERIMENTAL_SWITCH,EXPERIMENTAL_BIG_DECIMAL,EXPERIMENTAL_BIG_INTEGER
+[INFO] Adding org.pitest:pitest-junit5-plugin to SUT classpath
+[INFO] Adding org.pitest:pitest to SUT classpath
+[INFO] Auto adding org.junit.platform:junit-platform-launcher:jar:1.10.2 < central (https://repo.maven.apache.org/maven2, default, releases) to classpath.
+[INFO] Mutating from /tmp/cos482-u1.arodBz/repo/modules/openapi-generator/target/classes
+[INFO] Replacing properties in argLine 
+10:44:35 PM PIT >> INFO : Verbose logging is disabled. If you encounter a problem, please enable it before reporting an issue.
+10:44:35 PM PIT >> WARNING : TestNG is on the classpath but the pitest TestNG plugin is not installed (https://github.com/pitest/pitest-testng-plugin)
+10:44:35 PM PIT >> INFO : Created 1 mutation test units in pre scan
+10:44:35 PM PIT >> INFO : Sending 1 test classes to minion
+10:44:35 PM PIT >> INFO : Sent tests to minion
+10:44:36 PM PIT >> INFO : MINION : SLF4J: Class path contains multiple SLF4J bindings.
+10:44:36 PM PIT >> INFO : MINION : SLF4J: Found binding in [jar:file:/home/carlos/.m2/repository/ch/qos/logback/logback-classic/1.2.13/logback-classic-1.2.13.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+10:44:36 PM PIT >> INFO : MINION : SLF4J: Found binding in [jar:file:/home/carlos/.m2/repository/org/slf4j/slf4j-simple/1.7.36/slf4j-simple-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+10:44:36 PM PIT >> INFO : MINION : SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+10:44:36 PM PIT >> INFO : MINION : SLF4J: Actual binding is of type [ch.qos.logback.classic.util.ContextSelectorStaticBinder]
+/-\|/-\|/-\|/-\|/-\|/-\|/-\|10:44:36 PM PIT >> INFO : Calculated coverage in 0 seconds.
+10:44:36 PM PIT >> INFO : Created 1 mutation test units
+10:44:40 PM PIT >> WARNING : Minion exited abnormally due to TIMED_OUT
+10:44:44 PM PIT >> WARNING : Minion exited abnormally due to TIMED_OUT
+10:44:48 PM PIT >> WARNING : Minion exited abnormally due to TIMED_OUT
+10:44:52 PM PIT >> WARNING : Minion exited abnormally due to TIMED_OUT
+/10:44:53 PM PIT >> INFO : Completed in 17 seconds
+================================================================================
+- Mutators
+================================================================================
+> org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+>> Generated 6 Killed 5 (83%)
+> KILLED 5 SURVIVED 1 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.IncrementsMutator
+>> Generated 5 Killed 4 (80%)
+> KILLED 0 SURVIVED 0 TIMED_OUT 4 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 1 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+>> Generated 8 Killed 8 (100%)
+> KILLED 8 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+>> Generated 1 Killed 1 (100%)
+> KILLED 1 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 
+--------------------------------------------------------------------------------
+> org.pitest.mutationtest.engine.gregor.mutators.NegateConditionalsMutator
+>> Generated 25 Killed 25 (100%)
+> KILLED 25 SURVIVED 0 TIMED_OUT 0 NON_VIABLE 0 
+> MEMORY_ERROR 0 NOT_STARTED 0 STARTED 0 RUN_ERROR 0 
+> NO_COVERAGE 0 
+--------------------------------------------------------------------------------
+================================================================================
+- Timings
+================================================================================
+> pre-scan for mutations : < 1 second
+> scan classpath : < 1 second
+> coverage and dependency analysis : < 1 second
+> build mutation tests : < 1 second
+> run mutation analysis : 16 seconds
+--------------------------------------------------------------------------------
+> Total  : 17 seconds
+--------------------------------------------------------------------------------
+================================================================================
+- Statistics
+================================================================================
+>> Line Coverage (for mutated classes only): 63/65 (97%)
+>> Generated 45 mutations Killed 43 (96%)
+>> Mutations with no coverage 1. Test strength 98%
+>> Ran 78 tests (1.73 tests per mutation)
+Enhanced functionality available at https://www.arcmutate.com/
+
+!! The following issues were detected during the run !!
+TestNG is on the classpath but the pitest TestNG plugin is not installed (https://github.com/pitest/pitest-testng-plugin)
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  30.620 s
+[INFO] Finished at: 2026-12-07T22:44:53-03:00
+[INFO] ------------------------------------------------------------------------
+[INFO] 0 goals, 0 executed

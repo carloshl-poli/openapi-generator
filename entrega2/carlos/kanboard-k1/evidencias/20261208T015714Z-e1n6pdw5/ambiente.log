@@ -1,0 +1,15 @@
+Início UTC: 2026-12-08T01:57:14.596152+00:00
+Host: Linux-7.0.0-31-generic-x86_64-with-glibc2.39
+Python: 3.11.14
+Imagem: docker.io/kanboard/kanboard@sha256:51a912ecd3b6df0cca2cfb521edb2cb92462c59fff427a4938465178b1f54d19
+Docker Engine: 29.8.0
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 25.0.4.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-25-openjdk-amd64
+Default locale: en, platform encoding: UTF-8
+OS name: "linux", version: "7.0.0-31-generic", arch: "amd64", family: "unix"
+Contêiner: 24f365ac7246c2af209e272f534fa0b13daae1b69fc1c211d6480e4d6b91fdd0
+ID da imagem: sha256:51a912ecd3b6df0cca2cfb521edb2cb92462c59fff427a4938465178b1f54d19
+URL: http://127.0.0.1:32768/
+Versão confirmada pela API: 1.2.58
+Comando Maven: /usr/bin/mvn -B -ntp -Dstyle.color=never -Dcos482.evidenceDir=evidencias/20261208T015714Z-e1n6pdw5 -Dtest=KanboardTest#k1CloseCompletesSubtasks test

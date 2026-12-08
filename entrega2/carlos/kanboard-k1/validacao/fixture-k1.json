@@ -1,0 +1,23 @@
+{
+  "project": {
+    "name": "k1",
+    "id": 1
+  },
+  "task": {
+    "title": "K1 parent",
+    "id": 1,
+    "is_active": 1
+  },
+  "subtasks": [
+    {
+      "id": 1,
+      "title": "K1 todo",
+      "status": 0
+    },
+    {
+      "id": 2,
+      "title": "K1 started",
+      "status": 1
+    }
+  ]
+}
