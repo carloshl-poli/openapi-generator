@@ -74,7 +74,7 @@ Classe sob teste: `org.openapitools.codegen.examples.ExampleGenerator`. Detalhes
 
 #### ISO/IEC 25010:2023
 
-- [iso25010.md](hygor/iso25010.md) · [documento consolidado (Google Docs)](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit): **4.2 Eficiência de desempenho (`Alta`)** e **4.8 Flexibilidade (`Média`)**, com medidas ISO/IEC 25023, alvos numéricos e métodos de verificação.
+- [iso25010.md](hygor/iso25010.md) · [documento consolidado (Google Docs)](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit): **4.4 Capacidade de interação (`Alta`, 8 subcaracterísticas)**, com medidas ISO/IEC 25023, alvos verificáveis e métodos de verificação.
 
 #### Selenium (E2E)
 
