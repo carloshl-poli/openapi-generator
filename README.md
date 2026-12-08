@@ -19,7 +19,7 @@ Este README reúne só o que o grupo fez. O README original do projeto está em 
 | Gabriel | `OpenApiEvaluator` | [artefatos](entrega1/README.md#gabriel) | [artefatos](entrega2/README.md#gabriel) |
 | Hygor | `ExampleGenerator` | [artefatos](entrega1/README.md#hygor) | |
 | Kauã | `MergedSpecBuilder` | [artefatos](entrega1/README.md#kauã) | |
-| Carlos Bruno | `OpenAPINormalizer` | [artefatos](entrega1/README.md#carlos-bruno) | |
+| Carlos Bruno | `OpenAPINormalizer` | [artefatos](entrega1/README.md#carlos-bruno) | [artefatos](entrega2/README.md#carlos-bruno) |
 
 ## Onde fica cada coisa
 
