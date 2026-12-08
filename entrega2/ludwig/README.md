@@ -60,7 +60,7 @@ Os números de JaCoCo da Entrega 1 são da suíte da E1 rodada sobre a classe at
 
 ## 7. ISO/IEC 25010 (item 3)
 
-- [iso25010.md](iso25010.md): **Flexibilidade** (adaptabilidade, escalabilidade, instalabilidade, substituibilidade) e **Proteção** (restrição operacional, identificação de riscos, falha segura, alerta de perigo, integração segura), com nível de 1 a 5, justificativa e critério verificável. É a contribuição para o documento ISO consolidado do grupo.
+- [iso25010.md](iso25010.md): **Confiabilidade** (ausência de falhas, disponibilidade, tolerância a falhas, recuperabilidade) e **Manutenibilidade** (modularidade, reusabilidade, analisabilidade, modificabilidade, testabilidade), com importância Baixa/Média/Alta/Crítica, medida ISO/IEC 25023, nível desejado, justificativa e critério verificável com as evidências desta entrega. É a contribuição para as seções 4.5 e 4.7 do documento ISO consolidado do grupo.
 
 ## 8. Selenium / E2E: Kanboard, caso K3 (item 4)
 

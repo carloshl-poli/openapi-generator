@@ -71,7 +71,7 @@ Classe sob teste: `org.openapitools.codegen.OpenAPINormalizer`. Detalhes, métri
 
 #### ISO/IEC 25010
 
-- [iso25010.md](ludwig/iso25010.md): Flexibilidade e Proteção (safety)
+- [iso25010.md](ludwig/iso25010.md): Confiabilidade e Manutenibilidade (seções 4.5 e 4.7)
 
 #### Selenium (E2E)
 
