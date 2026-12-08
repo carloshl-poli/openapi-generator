@@ -1,0 +1,25 @@
+# Execução do caso K4 - 07/12/2026 22:52:28 -0300
+## python3 fixtures-k4.py
+Kanboard v1.2.58 pronto em http://localhost:8090; dados do K4 criados:
+  kanboard.url=http://localhost:8090
+  kanboard.user=admin
+  kanboard.password=admin
+  k4.project.id=1
+  k4.project.name=k4
+
+## mvn -f pom.xml "-Dtest=KanboardTest#k4NewTaskFormValidation" test
+[INFO] Running br.ufrj.cos482.kanboard.KanboardTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.29 s -- in br.ufrj.cos482.kanboard.KanboardTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  18.294 s
+
+## Ambiente
+Firefox: Mozilla Firefox 161.0.1 (Selenium Manager, headless)
+geckodriver: geckodriver 0.37.1
+openjdk version "17.0.13" 2024-10-15 LTS
+Apache Maven 3.8.8
+Python 3.11.9
+Docker version 29.9.2, build a82e528
+Kanboard: kanboard/kanboard:v1.2.58
+Sistema: Windows 11

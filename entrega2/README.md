@@ -51,3 +51,34 @@ Caso K2: busca avançada de tarefas do Kanboard (seção 5.2 do plano E2E).
 - [fixtures-k2.py](gabriel/e2e-kanboard/fixtures-k2.py) · [pom.xml](gabriel/e2e-kanboard/pom.xml)
 
 Resultado: **Aprovado** · [log](gabriel/e2e-kanboard/evidencias/execucao-k2.log) · [relatório Surefire](gabriel/e2e-kanboard/evidencias/TEST-br.ufrj.cos482.kanboard.KanboardTest.xml) · [print do passo 6](gabriel/e2e-kanboard/evidencias/k2-passo6-busca.png)
+
+### Carlos Bruno
+
+Classe sob teste: `org.openapitools.codegen.OpenAPINormalizer`. Detalhes, métricas antes/depois e comandos: [entrega2/ludwig/README.md](ludwig/README.md).
+
+#### Testes
+
+- [OpenAPINormalizerMockitoTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/OpenAPINormalizerMockitoTest.java) (Mockito): 22 casos, 22 PASS
+- [OpenAPINormalizerIntegrationTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/OpenAPINormalizerIntegrationTest.java) (integração, sem mocks, com geração de código): 7 cenários, 7 PASS
+- [OpenAPINormalizerJUnitTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/OpenAPINormalizerJUnitTest.java) (suíte da Entrega 1 ampliada, CT-NO-01 a CT-NO-161): 246 invocações, 244 PASS e 2 FAIL (bugs conhecidos DEF-01 e DEF-02)
+- [Oráculos, classes de equivalência, valores-limite e matriz](ludwig/planilha-oraculos-matriz-OpenAPINormalizer.xlsx)
+
+#### Cobertura e mutação
+
+- JaCoCo, 95,5% dos desvios (780/817): [relatório](ludwig/relatorios/jacoco/org.openapitools.codegen/OpenAPINormalizer.html) · [print](ludwig/prints/jacoco-ludwig.png)
+- PIT, 99,9% (755/756): [relatório](ludwig/relatorios/pit/index.html) · [print](ludwig/prints/pit-ludwig.png) · [mutantes.md](ludwig/mutantes.md)
+- PIT antes (suíte da Entrega 1), 25,5% (193/756): [relatório](ludwig/relatorios/pit-antes-entrega1/index.html) · [print](ludwig/prints/pit-antes-entrega1.png)
+- [Relatórios Surefire das três suítes](ludwig/relatorios/surefire/)
+
+#### SonarQube
+
+- [OpenAPINormalizer.java](../modules/openapi-generator/src/main/java/org/openapitools/codegen/OpenAPINormalizer.java) refatorada: 122 issues antes, 119 corrigidas (todas as de severidade alta) e 3 justificadas, sem mudança de comportamento além da correção do DEF-03.
+- [sonarqube.md](ludwig/sonarqube.md) · [print depois](ludwig/prints/sonar-depois-ludwig.png): 122 → 3 issues (S1172 justificadas)
+
+#### ISO/IEC 25010
+
+- [iso25010.md](ludwig/iso25010.md): Confiabilidade e Manutenibilidade (seções 4.5 e 4.7)
+
+#### Selenium (E2E)
+
+Caso K3 (seção 5.3 do plano E2E): [automação e evidências](ludwig/e2e-kanboard/). Resultado: reprovado no valor-limite n = L (a coluna só fica vermelha acima do limite, e não ao atingi-lo, como diz a documentação).
