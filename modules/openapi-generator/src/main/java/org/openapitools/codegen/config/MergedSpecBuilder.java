@@ -72,9 +72,35 @@ public class MergedSpecBuilder {
         FAIL
     }
 
+    /**
+     * Thrown when the specs cannot be merged: no input, no valid spec, incompatible OpenAPI
+     * versions, a conflict under {@link MergeConflictStrategy#FAIL}, or an I/O failure while
+     * listing or writing files. Extends {@link RuntimeException}, so existing callers that catch
+     * {@code RuntimeException} keep working.
+     */
+    public static class SpecMergeException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        public SpecMergeException(String message) {
+            super(message);
+        }
+
+        public SpecMergeException(String message, Throwable cause) {
+            super(message, cause);
+        }
+
+        public SpecMergeException(Throwable cause) {
+            super(cause);
+        }
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger(MergedSpecBuilder.class);
 
-    private static final Set<String> SPEC_EXTENSIONS = new HashSet<>(Arrays.asList(".yaml", ".yml", ".json"));
+    private static final String JSON_EXTENSION = ".json";
+    private static final String YAML_EXTENSION = ".yaml";
+    private static final String DEFAULT_MERGED_INFO = "merged spec";
+
+    private static final Set<String> SPEC_EXTENSIONS = new HashSet<>(Arrays.asList(YAML_EXTENSION, ".yml", JSON_EXTENSION));
 
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
     private static final ObjectMapper YAML_MAPPER = new ObjectMapper(new YAMLFactory());
@@ -93,7 +119,7 @@ public class MergedSpecBuilder {
     private MergeConflictStrategy conflictStrategy = MergeConflictStrategy.WARN;
 
     public MergedSpecBuilder(final String rootDirectory, final String mergeFileName) {
-        this(rootDirectory, mergeFileName, "merged spec", "merged spec", "1.0.0", null);
+        this(rootDirectory, mergeFileName, DEFAULT_MERGED_INFO, DEFAULT_MERGED_INFO, "1.0.0", null);
     }
 
     public MergedSpecBuilder(final String rootDirectory, final String mergeFileName,
@@ -117,7 +143,7 @@ public class MergedSpecBuilder {
      * @param mergeFileName   base name (without extension) for the merged output file
      */
     public MergedSpecBuilder(final List<String> inputSpecFiles, final String outputDirectory, final String mergeFileName) {
-        this(inputSpecFiles, outputDirectory, mergeFileName, "merged spec", "merged spec", "1.0.0", null);
+        this(inputSpecFiles, outputDirectory, mergeFileName, DEFAULT_MERGED_INFO, DEFAULT_MERGED_INFO, "1.0.0", null);
     }
 
     public MergedSpecBuilder(final List<String> inputSpecFiles, final String outputDirectory, final String mergeFileName,
@@ -168,7 +194,7 @@ public class MergedSpecBuilder {
 
     private String buildMergedSpecFromList() {
         if (inputSpecFiles.isEmpty()) {
-            throw new RuntimeException("inputSpecFiles list is empty — nothing to merge");
+            throw new SpecMergeException("inputSpecFiles list is empty — nothing to merge");
         }
         deleteMergedFileFromPreviousRun();
         LOGGER.info("Merging {} explicit spec files into {}", inputSpecFiles.size(), outputDirectory);
@@ -179,7 +205,7 @@ public class MergedSpecBuilder {
         deleteMergedFileFromPreviousRun();
         List<String> specRelatedPaths = getAllSpecFilesInDirectory();
         if (specRelatedPaths.isEmpty()) {
-            throw new RuntimeException("Spec directory doesn't contain any specification");
+            throw new SpecMergeException("Spec directory doesn't contain any specification");
         }
         LOGGER.info("In spec root directory {} found specs {}", inputSpecRootDirectory, specRelatedPaths);
         // Resolve relative paths to absolute so the shared build logic works uniformly
@@ -270,7 +296,7 @@ public class MergedSpecBuilder {
                             new OpenAPIResolver.Settings().addParametersToEachOperation(false))
                             .resolve();
                 }
-                if (specs.isEmpty() && absolutePath.toLowerCase(Locale.ROOT).endsWith(".json")) {
+                if (specs.isEmpty() && absolutePath.toLowerCase(Locale.ROOT).endsWith(JSON_EXTENSION)) {
                     isJson = true;
                 }
                 if (openapiVersion == null) {
@@ -285,7 +311,7 @@ public class MergedSpecBuilder {
         }
 
         if (specs.isEmpty()) {
-            throw new RuntimeException("No valid specifications found to merge");
+            throw new SpecMergeException("No valid specifications found to merge");
         }
 
         return new ParsedSpecFiles(specs, parsedPaths, isJson, openapiVersion, allServers);
@@ -313,15 +339,14 @@ public class MergedSpecBuilder {
         }
 
         Map<String, Object> mergedSpec = generateRefMergedSpec(parsed.openapiVersion, allPaths, parsed.allServers);
-        String mergedFilename = this.mergeFileName + (parsed.isJson ? ".json" : ".yaml");
-        Path mergedFilePath = outDirPath.resolve(mergedFilename);
+        Path mergedFilePath = outDirPath.resolve(mergedFileName(parsed.isJson));
 
         try {
             Files.createDirectories(outDirPath);
             ObjectMapper objectMapper = parsed.isJson ? JSON_MAPPER : YAML_MAPPER;
             Files.write(mergedFilePath, objectMapper.writeValueAsBytes(mergedSpec), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new SpecMergeException(e);
         }
 
         return mergedFilePath.toString();
@@ -376,8 +401,7 @@ public class MergedSpecBuilder {
     private String buildDeepMergedSpec(ParsedSpecFiles parsed, String outputDir) {
         OpenAPI merged = mergeSpecs(parsed.specs, parsed.allServers);
 
-        String mergedFilename = this.mergeFileName + (parsed.isJson ? ".json" : ".yaml");
-        Path mergedFilePath = Paths.get(outputDir, mergedFilename);
+        Path mergedFilePath = Paths.get(outputDir, mergedFileName(parsed.isJson));
 
         try {
             Files.createDirectories(mergedFilePath.getParent());
@@ -386,12 +410,17 @@ public class MergedSpecBuilder {
                     : Yaml.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(merged);
             Files.write(mergedFilePath, content.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
         } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to serialize merged spec", e);
+            throw new SpecMergeException("Failed to serialize merged spec", e);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new SpecMergeException(e);
         }
 
         return mergedFilePath.toString();
+    }
+
+    /** Name of the merged output file: the configured base name plus the extension of the first spec's format. */
+    private String mergedFileName(boolean isJson) {
+        return this.mergeFileName + (isJson ? JSON_EXTENSION : YAML_EXTENSION);
     }
 
     /**
@@ -426,6 +455,21 @@ public class MergedSpecBuilder {
                 .version(mergedFileInfoVersion);
         merged.info(info);
 
+        addMergedServers(merged, allServers);
+
+        merged.setPaths(new io.swagger.v3.oas.models.Paths());
+        merged.setComponents(new Components());
+
+        for (OpenAPI spec : specs) {
+            mergeSpecInto(merged, spec);
+        }
+
+        resolveOperationIdConflicts(merged);
+        return merged;
+    }
+
+    /** Adds every distinct non-null server URL to the merged document, or a localhost default if there is none. */
+    private static void addMergedServers(OpenAPI merged, List<Server> allServers) {
         List<String> distinctServerUrls = allServers.stream()
                 .map(Server::getUrl)
                 .filter(Objects::nonNull)
@@ -436,59 +480,70 @@ public class MergedSpecBuilder {
         } else {
             distinctServerUrls.forEach(url -> merged.addServersItem(new Server().url(url)));
         }
+    }
 
-        merged.setPaths(new io.swagger.v3.oas.models.Paths());
-        merged.setComponents(new Components());
+    /** Merges one source spec (paths, components and root-level metadata) into the merged document. */
+    private void mergeSpecInto(OpenAPI merged, OpenAPI spec) {
+        // Root-level security applies to every operation that does not declare its own. Since
+        // the merged document has no single root security that can represent multiple sources,
+        // push each spec's root-level security down onto its own operations first so their
+        // effective authorization is preserved after merging.
+        propagateRootSecurityToOperations(spec);
+        mergePaths(merged, spec);
+        if (spec.getComponents() != null) {
+            mergeComponents(merged.getComponents(), spec.getComponents());
+        }
+        mergeRootExtensions(merged, spec);
+        mergeRootTags(merged, spec);
+        // Root-level external documentation: keep the first one encountered
+        if (merged.getExternalDocs() == null && spec.getExternalDocs() != null) {
+            merged.setExternalDocs(spec.getExternalDocs());
+        }
+        // Merge OpenAPI 3.1 webhooks by name using the same conflict handling as components
+        if (spec.getWebhooks() != null) {
+            mergeComponentMap(merged.getWebhooks(), spec.getWebhooks(), "webhook", merged::addWebhooks);
+        }
+    }
 
-        for (OpenAPI spec : specs) {
-            // Root-level security applies to every operation that does not declare its own. Since
-            // the merged document has no single root security that can represent multiple sources,
-            // push each spec's root-level security down onto its own operations first so their
-            // effective authorization is preserved after merging.
-            propagateRootSecurityToOperations(spec);
-            if (spec.getPaths() != null) {
-                spec.getPaths().forEach((pathKey, incomingPathItem) -> {
-                    PathItem existing = merged.getPaths().get(pathKey);
-                    if (existing == null) {
-                        merged.getPaths().addPathItem(pathKey, incomingPathItem);
-                    } else {
-                        mergePathItem(existing, incomingPathItem, pathKey);
-                    }
-                });
+    /** Adds the spec's paths to the merged document, merging path items that already exist by HTTP method. */
+    private void mergePaths(OpenAPI merged, OpenAPI spec) {
+        if (spec.getPaths() == null) {
+            return;
+        }
+        spec.getPaths().forEach((pathKey, incomingPathItem) -> {
+            PathItem existing = merged.getPaths().get(pathKey);
+            if (existing == null) {
+                merged.getPaths().addPathItem(pathKey, incomingPathItem);
+            } else {
+                mergePathItem(existing, incomingPathItem, pathKey);
             }
-            if (spec.getComponents() != null) {
-                mergeComponents(merged.getComponents(), spec.getComponents());
+        });
+    }
+
+    /** Merges top-level x- vendor extensions (keep first on key conflict). */
+    private static void mergeRootExtensions(OpenAPI merged, OpenAPI spec) {
+        if (spec.getExtensions() == null) {
+            return;
+        }
+        spec.getExtensions().forEach((key, value) -> {
+            if (merged.getExtensions() == null || !merged.getExtensions().containsKey(key)) {
+                merged.addExtension(key, value);
             }
-            // Merge top-level x- vendor extensions (keep first on key conflict)
-            if (spec.getExtensions() != null) {
-                spec.getExtensions().forEach((key, value) -> {
-                    if (merged.getExtensions() == null || !merged.getExtensions().containsKey(key)) {
-                        merged.addExtension(key, value);
-                    }
-                });
-            }
-            // Merge root-level tags (dedup by name, first definition wins)
-            if (spec.getTags() != null) {
-                for (Tag tag : spec.getTags()) {
-                    boolean present = merged.getTags() != null && merged.getTags().stream()
-                            .anyMatch(t -> Objects.equals(t.getName(), tag.getName()));
-                    if (!present) {
-                        merged.addTagsItem(tag);
-                    }
-                }
-            }
-            // Root-level external documentation: keep the first one encountered
-            if (merged.getExternalDocs() == null && spec.getExternalDocs() != null) {
-                merged.setExternalDocs(spec.getExternalDocs());
-            }
-            // Merge OpenAPI 3.1 webhooks by name using the same conflict handling as components
-            if (spec.getWebhooks() != null) {
-                mergeComponentMap(merged.getWebhooks(), spec.getWebhooks(), "webhook", merged::addWebhooks);
+        });
+    }
+
+    /** Merges root-level tags (dedup by name, first definition wins). */
+    private static void mergeRootTags(OpenAPI merged, OpenAPI spec) {
+        if (spec.getTags() == null) {
+            return;
+        }
+        for (Tag tag : spec.getTags()) {
+            boolean present = merged.getTags() != null && merged.getTags().stream()
+                    .anyMatch(t -> Objects.equals(t.getName(), tag.getName()));
+            if (!present) {
+                merged.addTagsItem(tag);
             }
         }
-
-        resolveOperationIdConflicts(merged);
-        return merged;
     }
 
     /**
@@ -525,7 +580,7 @@ public class MergedSpecBuilder {
         // At least one source declares a version. Since 'openapi' is required, an unversioned
         // source cannot be assumed compatible and must not be silently accepted.
         if (versions.stream().anyMatch(Objects::isNull)) {
-            throw new RuntimeException(
+            throw new SpecMergeException(
                     "Cannot merge specs where some declare an OpenAPI version and others do not. The 'openapi' "
                             + "field is required; every source spec must declare a version so compatibility can be verified.");
         }
@@ -533,7 +588,7 @@ public class MergedSpecBuilder {
         // major.minor check by having its non-numeric segment normalized to zero.
         for (String version : versions) {
             if (!isWellFormedVersion(version)) {
-                throw new RuntimeException(String.format(Locale.ROOT,
+                throw new SpecMergeException(String.format(Locale.ROOT,
                         "Malformed OpenAPI version '%s' in a source spec. Expected exactly three numeric "
                                 + "components (MAJOR.MINOR.PATCH) without leading zeroes, such as '3.0.3' or '3.1.0'.",
                         version));
@@ -542,7 +597,7 @@ public class MergedSpecBuilder {
         String firstMajorMinor = majorMinor(versions.get(0));
         for (String version : versions) {
             if (!majorMinor(version).equals(firstMajorMinor)) {
-                throw new RuntimeException(String.format(Locale.ROOT,
+                throw new SpecMergeException(String.format(Locale.ROOT,
                         "Cannot merge specs that declare incompatible OpenAPI versions %s. All specs must share "
                                 + "the same major.minor version (e.g. all 3.0.x or all 3.1.x); mixing 3.0 and 3.1 "
                                 + "is not supported because version-specific fields and semantics are not translated.",
@@ -568,7 +623,7 @@ public class MergedSpecBuilder {
      */
     private boolean isWellFormedVersion(String version) {
         return version != null
-                && version.matches("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)");
+                && version.matches("(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)");
     }
 
     /** Returns the {@code major.minor} portion of a dot-separated version string (e.g. "3.1"). */
@@ -629,29 +684,40 @@ public class MergedSpecBuilder {
                 continue;
             }
             for (Map.Entry<PathItem.HttpMethod, Operation> opEntry : pathItem.readOperationsMap().entrySet()) {
-                Operation operation = opEntry.getValue();
-                String operationId = operation.getOperationId();
-                if (operationId == null || operationId.isEmpty()) {
-                    continue;
-                }
-                if (!usedOperationIds.add(operationId)) {
-                    String message = String.format(Locale.ROOT,
-                            "operationId conflict during spec merge: '%s' (%s %s) is already used by another operation.",
-                            operationId, opEntry.getKey(), pathEntry.getKey());
-                    if (conflictStrategy == MergeConflictStrategy.FAIL) {
-                        throw new RuntimeException(message);
-                    }
-                    String uniqueId = operationId;
-                    int suffix = 2;
-                    while (!usedOperationIds.add(uniqueId + "_" + suffix)) {
-                        suffix++;
-                    }
-                    uniqueId = uniqueId + "_" + suffix;
-                    LOGGER.warn("{} Renaming to '{}'.", message, uniqueId);
-                    operation.setOperationId(uniqueId);
-                }
+                ensureUniqueOperationId(opEntry.getValue(), opEntry.getKey(), pathEntry.getKey(), usedOperationIds);
             }
         }
+    }
+
+    /**
+     * Registers the operation's {@code operationId} in {@code usedOperationIds}. Operations without
+     * an id are ignored. On a collision, {@link MergeConflictStrategy#FAIL} aborts and
+     * {@link MergeConflictStrategy#WARN} renames the operation with the first free numeric suffix.
+     */
+    private void ensureUniqueOperationId(Operation operation, PathItem.HttpMethod method, String pathKey,
+                                         Set<String> usedOperationIds) {
+        String operationId = operation.getOperationId();
+        if (operationId == null || operationId.isEmpty() || usedOperationIds.add(operationId)) {
+            return;
+        }
+        String message = String.format(Locale.ROOT,
+                "operationId conflict during spec merge: '%s' (%s %s) is already used by another operation.",
+                operationId, method, pathKey);
+        if (conflictStrategy == MergeConflictStrategy.FAIL) {
+            throw new SpecMergeException(message);
+        }
+        String uniqueId = nextFreeOperationId(operationId, usedOperationIds);
+        LOGGER.warn("{} Renaming to '{}'.", message, uniqueId);
+        operation.setOperationId(uniqueId);
+    }
+
+    /** Returns {@code operationId_N} for the smallest N ≥ 2 not yet used, registering it as used. */
+    private static String nextFreeOperationId(String operationId, Set<String> usedOperationIds) {
+        int suffix = 2;
+        while (!usedOperationIds.add(operationId + "_" + suffix)) {
+            suffix++;
+        }
+        return operationId + "_" + suffix;
     }
 
     /**
@@ -705,6 +771,14 @@ public class MergedSpecBuilder {
         if (incoming.readOperationsMap() == null) {
             return;
         }
+        mergePathOperations(existing, incoming, pathKey);
+        mergePathParameters(existing, incoming);
+        mergePathServers(existing, incoming);
+        mergePathExtensions(existing, incoming);
+    }
+
+    /** Adds the incoming operations to {@code existing}; a method already present is a conflict. */
+    private void mergePathOperations(PathItem existing, PathItem incoming, String pathKey) {
         incoming.readOperationsMap().forEach((method, operation) -> {
             if (existing.readOperationsMap() != null && existing.readOperationsMap().containsKey(method)) {
                 String message = String.format(Locale.ROOT,
@@ -713,7 +787,7 @@ public class MergedSpecBuilder {
                         "check that your spec files do not overlap. Keeping the first definition.",
                         method, pathKey);
                 if (conflictStrategy == MergeConflictStrategy.FAIL) {
-                    throw new RuntimeException(message);
+                    throw new SpecMergeException(message);
                 }
                 LOGGER.warn(message);
                 // WARN: keep the first (existing) operation, skip the incoming one.
@@ -721,46 +795,57 @@ public class MergedSpecBuilder {
             }
             existing.operation(method, operation);
         });
+    }
 
-        // Merge path-level parameters (first wins on conflict). Identity is the $ref value when the
-        // parameter is a reference; otherwise name+in. Without this, multiple distinct $ref
-        // parameters would all collapse to the key "null:null" and all but the first would be lost.
-        if (incoming.getParameters() != null) {
-            List<Parameter> merged = existing.getParameters() != null
-                    ? new ArrayList<>(existing.getParameters()) : new ArrayList<>();
-            Set<String> existingKeys = merged.stream()
-                    .map(MergedSpecBuilder::parameterIdentity)
-                    .collect(Collectors.toSet());
-            for (Parameter p : incoming.getParameters()) {
-                if (existingKeys.add(parameterIdentity(p))) {
-                    merged.add(p);
-                }
+    /**
+     * Merges path-level parameters (first wins on conflict). Identity is the $ref value when the
+     * parameter is a reference; otherwise name+in. Without this, multiple distinct $ref
+     * parameters would all collapse to the key "null:null" and all but the first would be lost.
+     */
+    private static void mergePathParameters(PathItem existing, PathItem incoming) {
+        if (incoming.getParameters() == null) {
+            return;
+        }
+        List<Parameter> merged = existing.getParameters() != null
+                ? new ArrayList<>(existing.getParameters()) : new ArrayList<>();
+        Set<String> existingKeys = merged.stream()
+                .map(MergedSpecBuilder::parameterIdentity)
+                .collect(Collectors.toSet());
+        for (Parameter p : incoming.getParameters()) {
+            if (existingKeys.add(parameterIdentity(p))) {
+                merged.add(p);
             }
-            existing.setParameters(merged);
         }
+        existing.setParameters(merged);
+    }
 
-        // Merge path-level servers (deduplicate by URL)
-        if (incoming.getServers() != null) {
-            List<Server> merged = existing.getServers() != null
-                    ? new ArrayList<>(existing.getServers()) : new ArrayList<>();
-            Set<String> existingUrls = merged.stream()
-                    .map(Server::getUrl).filter(Objects::nonNull).collect(Collectors.toSet());
-            for (Server s : incoming.getServers()) {
-                if (s.getUrl() == null || existingUrls.add(s.getUrl())) {
-                    merged.add(s);
-                }
+    /** Merges path-level servers (deduplicate by URL; servers without URL are always kept). */
+    private static void mergePathServers(PathItem existing, PathItem incoming) {
+        if (incoming.getServers() == null) {
+            return;
+        }
+        List<Server> merged = existing.getServers() != null
+                ? new ArrayList<>(existing.getServers()) : new ArrayList<>();
+        Set<String> existingUrls = merged.stream()
+                .map(Server::getUrl).filter(Objects::nonNull).collect(Collectors.toSet());
+        for (Server s : incoming.getServers()) {
+            if (s.getUrl() == null || existingUrls.add(s.getUrl())) {
+                merged.add(s);
             }
-            existing.setServers(merged);
         }
+        existing.setServers(merged);
+    }
 
-        // Merge path-level extensions (first wins on key conflict)
-        if (incoming.getExtensions() != null) {
-            incoming.getExtensions().forEach((key, value) -> {
-                if (existing.getExtensions() == null || !existing.getExtensions().containsKey(key)) {
-                    existing.addExtension(key, value);
-                }
-            });
+    /** Merges path-level extensions (first wins on key conflict). */
+    private static void mergePathExtensions(PathItem existing, PathItem incoming) {
+        if (incoming.getExtensions() == null) {
+            return;
         }
+        incoming.getExtensions().forEach((key, value) -> {
+            if (existing.getExtensions() == null || !existing.getExtensions().containsKey(key)) {
+                existing.addExtension(key, value);
+            }
+        });
     }
 
     /**
@@ -806,7 +891,7 @@ public class MergedSpecBuilder {
                             "Component %s name conflict during spec merge: '%s' is defined in multiple specs with different definitions. Keeping the first definition.",
                             typeName, name);
                     if (conflictStrategy == MergeConflictStrategy.FAIL) {
-                        throw new RuntimeException(message);
+                        throw new SpecMergeException(message);
                     }
                     LOGGER.warn(message);
                 }
@@ -830,19 +915,19 @@ public class MergedSpecBuilder {
                     .sorted()
                     .collect(Collectors.toList());
         } catch (IOException e) {
-            throw new RuntimeException("Exception while listing files in spec root directory: " + inputSpecRootDirectory, e);
+            throw new SpecMergeException("Exception while listing files in spec root directory: " + inputSpecRootDirectory, e);
         }
     }
 
     private void deleteMergedFileFromPreviousRun() {
         String targetDir = (outputDirectory != null) ? outputDirectory : inputSpecRootDirectory;
-        try {
-            Files.deleteIfExists(Paths.get(targetDir + File.separator + mergeFileName + ".json"));
-        } catch (IOException ignored) {
-        }
-        try {
-            Files.deleteIfExists(Paths.get(targetDir + File.separator + mergeFileName + ".yaml"));
-        } catch (IOException ignored) {
+        for (String extension : Arrays.asList(JSON_EXTENSION, YAML_EXTENSION)) {
+            try {
+                Files.deleteIfExists(Paths.get(targetDir + File.separator + mergeFileName + extension));
+            } catch (IOException ignored) {
+                // Best-effort cleanup: the merged file is rewritten afterwards, so a leftover file
+                // that cannot be deleted here is not an error.
+            }
         }
     }
 }

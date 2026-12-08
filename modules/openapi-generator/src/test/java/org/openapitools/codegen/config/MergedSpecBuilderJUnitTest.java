@@ -2,6 +2,12 @@ package org.openapitools.codegen.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import io.swagger.v3.oas.models.callbacks.Callback;
+import io.swagger.v3.oas.models.examples.Example;
+import io.swagger.v3.oas.models.headers.Header;
+import io.swagger.v3.oas.models.links.Link;
+import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
@@ -23,6 +29,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.openapitools.codegen.config.MergedSpecBuilder.MergeConflictStrategy;
 import org.openapitools.codegen.config.MergedSpecBuilder.MergeMode;
 
@@ -32,6 +41,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -39,11 +49,27 @@ import static org.junit.jupiter.api.Assertions.*;
  * Testes unitários para {@link MergedSpecBuilder}.
  * <p>
  * Os casos CT-MSB-01 a CT-MSB-28 cobrem as regras de oráculo R01 a R14 do plano de testes
- * da disciplina COS482 - Qualidade de Software.
+ * da disciplina COS482 - Qualidade de Software (Entrega 1). Os casos CT-MSB-29 a CT-MSB-41
+ * (cobertura de desvios) e CT-MSB-42 a CT-MSB-51 (mutantes sobreviventes) foram adicionados na Entrega 2.
  */
 public class MergedSpecBuilderJUnitTest {
 
     // ---------------------------------------------------------------- helpers
+
+    private static final List<Server> NO_SERVERS = Collections.emptyList();
+
+    /** Casos CT-MSB-08 a CT-MSB-11 (R04/R06): combinações de versão que devem ser rejeitadas. */
+    static Stream<Arguments> invalidVersionCombinations() {
+        return Stream.of(
+                Arguments.of("CT-MSB-08: versão com caracteres não numéricos é rejeitada",
+                        new String[]{"3.0.3", "3.x.3"}, "Malformed OpenAPI version '3.x.3'"),
+                Arguments.of("CT-MSB-09: versão com zero à esquerda é rejeitada",
+                        new String[]{"3.01.0"}, "Malformed OpenAPI version"),
+                Arguments.of("CT-MSB-10: mistura de 3.0.x e 3.1.x é rejeitada",
+                        new String[]{"3.0.3", "3.1.0"}, "incompatible OpenAPI versions"),
+                Arguments.of("CT-MSB-11: mistura de especificação versionada e sem versão é rejeitada",
+                        new String[]{"3.0.3", null}, "The 'openapi' field is required"));
+    }
 
     private static OpenAPI emptySpec(String version) {
         OpenAPI spec = new OpenAPI();
@@ -224,55 +250,20 @@ public class MergedSpecBuilderJUnitTest {
     @DisplayName("R04/R05/R06 - Resolução e validação de versão OpenAPI")
     class VersionResolution {
 
-        @Test
-        @DisplayName("CT-MSB-08: Versão malformada com caracteres não numéricos é rejeitada")
-        void malformedVersionWithLettersRejected() {
-            OpenAPI spec1 = emptySpec("3.0.3");
-            OpenAPI spec2 = emptySpec("3.x.3");
-
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("org.openapitools.codegen.config.MergedSpecBuilderJUnitTest#invalidVersionCombinations")
+        @DisplayName("CT-MSB-08 a CT-MSB-11: combinações de versão inválidas lançam exceção com mensagem específica")
+        void invalidVersionCombinationsRejected(String caseName, String[] versions, String expectedMessage) {
+            List<OpenAPI> specs = new ArrayList<>();
+            for (String version : versions) {
+                specs.add(emptySpec(version));
+            }
             MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.WARN);
+
             RuntimeException ex = assertThrows(RuntimeException.class,
-                    () -> builder.mergeSpecs(List.of(spec1, spec2), Collections.emptyList()));
-            assertTrue(ex.getMessage().contains("Malformed OpenAPI version '3.x.3'"),
-                    "Deve acusar versão malformada: " + ex.getMessage());
-        }
-
-        @Test
-        @DisplayName("CT-MSB-09: Versão malformada com dois segmentos ou zeros à esquerda é rejeitada")
-        void malformedVersionMissingPatchOrLeadingZeroRejected() {
-            OpenAPI spec = emptySpec("3.01.0");
-
-            MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.WARN);
-            RuntimeException ex = assertThrows(RuntimeException.class,
-                    () -> builder.mergeSpecs(List.of(spec), Collections.emptyList()));
-            assertTrue(ex.getMessage().contains("Malformed OpenAPI version"),
-                    "Deve rejeitar versão com zero à esquerda: " + ex.getMessage());
-        }
-
-        @Test
-        @DisplayName("CT-MSB-10: Mistura de versões maior/menor incompatíveis (3.0.x e 3.1.x) lança RuntimeException")
-        void incompatibleMajorMinorVersionsRejected() {
-            OpenAPI spec1 = emptySpec("3.0.3");
-            OpenAPI spec2 = emptySpec("3.1.0");
-
-            MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.WARN);
-            RuntimeException ex = assertThrows(RuntimeException.class,
-                    () -> builder.mergeSpecs(List.of(spec1, spec2), Collections.emptyList()));
-            assertTrue(ex.getMessage().contains("incompatible OpenAPI versions"),
-                    "Deve acusar versões incompatíveis: " + ex.getMessage());
-        }
-
-        @Test
-        @DisplayName("CT-MSB-11: Mistura de especificação versionada com especificação sem versão lança RuntimeException")
-        void mixedVersionedAndUnversionedRejected() {
-            OpenAPI spec1 = emptySpec("3.0.3");
-            OpenAPI spec2 = emptySpec(null);
-
-            MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.WARN);
-            RuntimeException ex = assertThrows(RuntimeException.class,
-                    () -> builder.mergeSpecs(List.of(spec1, spec2), Collections.emptyList()));
-            assertTrue(ex.getMessage().contains("The 'openapi' field is required"),
-                    "Deve exigir que todas declarem versão: " + ex.getMessage());
+                    () -> builder.mergeSpecs(specs, NO_SERVERS));
+            assertTrue(ex.getMessage().contains(expectedMessage),
+                    caseName + " — mensagem inesperada: " + ex.getMessage());
         }
 
         @Test
@@ -371,8 +362,9 @@ public class MergedSpecBuilderJUnitTest {
             spec2.getPaths().addPathItem("/users", pathItem(PathItem.HttpMethod.GET, op("getUsersV2")));
 
             MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL);
+            List<OpenAPI> specs = List.of(spec1, spec2);
             RuntimeException ex = assertThrows(RuntimeException.class,
-                    () -> builder.mergeSpecs(List.of(spec1, spec2), Collections.emptyList()));
+                    () -> builder.mergeSpecs(specs, NO_SERVERS));
             assertTrue(ex.getMessage().contains("Path+method conflict during spec merge"),
                     "Sob FAIL deve abortar informando conflito de método e path: " + ex.getMessage());
         }
@@ -433,8 +425,9 @@ public class MergedSpecBuilderJUnitTest {
             spec2.getPaths().addPathItem("/products", pathItem(PathItem.HttpMethod.GET, op("getItem")));
 
             MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL);
+            List<OpenAPI> specs = List.of(spec1, spec2);
             RuntimeException ex = assertThrows(RuntimeException.class,
-                    () -> builder.mergeSpecs(List.of(spec1, spec2), Collections.emptyList()));
+                    () -> builder.mergeSpecs(specs, NO_SERVERS));
             assertTrue(ex.getMessage().contains("operationId conflict during spec merge"),
                     "Deve abortar acusando colisão de operationId: " + ex.getMessage());
         }
@@ -498,8 +491,9 @@ public class MergedSpecBuilderJUnitTest {
             spec2.getComponents().addSchemas("Account", schemaB);
 
             MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL);
+            List<OpenAPI> specs = List.of(spec1, spec2);
             RuntimeException ex = assertThrows(RuntimeException.class,
-                    () -> builder.mergeSpecs(List.of(spec1, spec2), Collections.emptyList()));
+                    () -> builder.mergeSpecs(specs, NO_SERVERS));
             assertTrue(ex.getMessage().contains("Component schema name conflict"),
                     "Deve abortar acusando conflito de schema: " + ex.getMessage());
         }
@@ -623,5 +617,426 @@ public class MergedSpecBuilderJUnitTest {
             assertEquals("beta", merged.getExtensions().get("x-release-stage"), "Nova extensão x- deve ser incorporada");
         }
     }
-}
 
+    // ------------------------------------------------- Entrega 2: casos funcionais e estruturais adicionais
+
+    @Nested
+    @DisplayName("Entrega 2 - Casos adicionais (partições e desvios não cobertos na Entrega 1)")
+    class AdditionalCases {
+
+        @Test
+        @DisplayName("CT-MSB-29: operationId vazio não participa da detecção de conflitos")
+        void emptyOperationIdIsIgnored() {
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/a", pathItem(PathItem.HttpMethod.GET, op("")));
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.getPaths().addPathItem("/b", pathItem(PathItem.HttpMethod.GET, op("")));
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            assertEquals("", merged.getPaths().get("/a").getGet().getOperationId());
+            assertEquals("", merged.getPaths().get("/b").getGet().getOperationId(),
+                    "operationId vazio não deve ser renomeado nem gerar conflito");
+        }
+
+        @Test
+        @DisplayName("CT-MSB-30: especificação sem paths (null) é mesclada preservando seus componentes")
+        void specWithoutPathsIsMerged() {
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/users", pathItem(PathItem.HttpMethod.GET, op("getUsers")));
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.setPaths(null);
+            spec2.getComponents().addSchemas("Shared", new StringSchema());
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            assertEquals(1, merged.getPaths().size());
+            assertNotNull(merged.getComponents().getSchemas().get("Shared"));
+        }
+
+        @Test
+        @DisplayName("CT-MSB-31: segurança global declarada como lista vazia não é propagada às operações")
+        void emptyRootSecurityIsNotPropagated() {
+            OpenAPI spec = emptySpec("3.0.3");
+            spec.setSecurity(new ArrayList<>());
+            spec.getPaths().addPathItem("/open", pathItem(PathItem.HttpMethod.GET, op("openOp")));
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(spec), NO_SERVERS);
+
+            assertNull(merged.getPaths().get("/open").getGet().getSecurity(),
+                    "Lista vazia de segurança global não deve ser copiada para a operação");
+        }
+
+        @Test
+        @DisplayName("CT-MSB-32: segurança global numa especificação sem paths não causa erro")
+        void rootSecurityWithoutPathsIsIgnored() {
+            OpenAPI spec = emptySpec("3.0.3");
+            spec.addSecurityItem(new SecurityRequirement().addList("ApiKeyAuth"));
+            spec.setPaths(null);
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(spec), NO_SERVERS);
+
+            assertTrue(merged.getPaths().isEmpty());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-33: rota declarada sem PathItem (valor nulo) não interrompe a fusão")
+        void nullPathItemIsTolerated() {
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.addSecurityItem(new SecurityRequirement().addList("ApiKeyAuth"));
+            spec1.getPaths().addPathItem("/empty", null);
+            spec1.getPaths().addPathItem("/users", pathItem(PathItem.HttpMethod.GET, op("getUsers")));
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL)
+                    .mergeSpecs(List.of(spec1), NO_SERVERS);
+
+            assertTrue(merged.getPaths().containsKey("/empty"));
+            assertNull(merged.getPaths().get("/empty"));
+            assertEquals("getUsers", merged.getPaths().get("/users").getGet().getOperationId());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-34: servidores de rota são unidos por URL; servidor sem URL é sempre mantido")
+        void pathLevelServersMergedByUrl() {
+            PathItem first = pathItem(PathItem.HttpMethod.GET, op("getUsers"));
+            first.setServers(new ArrayList<>(List.of(new Server().url("https://a.example.com"))));
+            PathItem second = pathItem(PathItem.HttpMethod.POST, op("createUser"));
+            Server noUrl = new Server().description("sem url");
+            second.setServers(new ArrayList<>(List.of(
+                    new Server().url("https://a.example.com"),
+                    new Server().url("https://b.example.com"),
+                    noUrl)));
+
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/users", first);
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.getPaths().addPathItem("/users", second);
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            List<Server> servers = merged.getPaths().get("/users").getServers();
+            assertEquals(3, servers.size(), "URL repetida deve ser descartada; sem URL deve ser mantido");
+            assertEquals("https://a.example.com", servers.get(0).getUrl());
+            assertEquals("https://b.example.com", servers.get(1).getUrl());
+            assertSame(noUrl, servers.get(2));
+        }
+
+        @Test
+        @DisplayName("CT-MSB-35: servidores de rota são copiados quando a primeira rota não declara nenhum")
+        void pathLevelServersCopiedWhenFirstHasNone() {
+            PathItem first = pathItem(PathItem.HttpMethod.GET, op("getUsers"));
+            PathItem second = pathItem(PathItem.HttpMethod.POST, op("createUser"));
+            second.setServers(new ArrayList<>(List.of(new Server().url("https://b.example.com"))));
+
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/users", first);
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.getPaths().addPathItem("/users", second);
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            List<Server> servers = merged.getPaths().get("/users").getServers();
+            assertEquals(1, servers.size());
+            assertEquals("https://b.example.com", servers.get(0).getUrl());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-36: extensões x- de rota são unidas mantendo o primeiro valor em conflito")
+        void pathLevelExtensionsFirstWins() {
+            PathItem first = pathItem(PathItem.HttpMethod.GET, op("getUsers"));
+            PathItem second = pathItem(PathItem.HttpMethod.POST, op("createUser"));
+            second.addExtension("x-owner", "team-b");
+            PathItem third = pathItem(PathItem.HttpMethod.DELETE, op("deleteUser"));
+            third.addExtension("x-owner", "team-c");
+            third.addExtension("x-stage", "beta");
+
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/users", first);
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.getPaths().addPathItem("/users", second);
+            OpenAPI spec3 = emptySpec("3.0.3");
+            spec3.getPaths().addPathItem("/users", third);
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(spec1, spec2, spec3), NO_SERVERS);
+
+            Map<String, Object> extensions = merged.getPaths().get("/users").getExtensions();
+            assertEquals(2, extensions.size());
+            assertEquals("team-b", extensions.get("x-owner"), "Primeiro valor da extensão deve prevalecer");
+            assertEquals("beta", extensions.get("x-stage"));
+        }
+
+        @Test
+        @DisplayName("CT-MSB-37: segmento de versão que não cabe em int é tratado como 0 na comparação de patch")
+        void oversizedVersionSegmentTreatedAsZero() {
+            OpenAPI small = emptySpec("3.0.1");
+            OpenAPI huge = emptySpec("3.0.99999999999");
+
+            MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.WARN);
+
+            assertEquals("3.0.1", builder.mergeSpecs(List.of(small, huge), NO_SERVERS).getOpenapi());
+            assertEquals("3.0.1", builder.mergeSpecs(List.of(emptySpec("3.0.99999999999"), emptySpec("3.0.1")), NO_SERVERS).getOpenapi());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-38: sufixo já ocupado faz a renomeação avançar para o próximo número livre")
+        void suffixAlreadyUsedAdvancesToNextFree() {
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/p1", pathItem(PathItem.HttpMethod.GET, op("find")));
+            spec1.getPaths().addPathItem("/p2", pathItem(PathItem.HttpMethod.GET, op("find_2")));
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.getPaths().addPathItem("/p3", pathItem(PathItem.HttpMethod.GET, op("find")));
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            assertEquals("find", merged.getPaths().get("/p1").getGet().getOperationId());
+            assertEquals("find_2", merged.getPaths().get("/p2").getGet().getOperationId());
+            assertEquals("find_3", merged.getPaths().get("/p3").getGet().getOperationId());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-39: modo DEEP sem servidores declarados usa http://localhost:8080")
+        void deepModeDefaultServer() {
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(emptySpec("3.0.3")), List.of(new Server()));
+
+            assertEquals(1, merged.getServers().size(), "Servidor sem URL deve ser descartado");
+            assertEquals("http://localhost:8080", merged.getServers().get(0).getUrl());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-40: modo REF sem servidores declarados mantém o servidor padrão '/' do parser e o info padrão")
+        void refModeDefaultServer(@TempDir Path tempDir) throws IOException {
+            writeSpecFile(tempDir, "api.yaml", "openapi: 3.0.3\n"
+                    + "info:\n  title: A\n  version: 1.0.0\n"
+                    + "paths:\n  /ping:\n    get:\n      responses:\n        '200':\n          description: ok\n");
+
+            String mergedPath = new MergedSpecBuilder(tempDir.toString(), "_merged").buildMergedSpec();
+            String content = Files.readString(Path.of(mergedPath));
+
+            // O swagger-parser preenche servers com "/" quando a spec não declara nenhum; por isso o
+            // padrão http://localhost:8080 do modo REF não é usado a partir de arquivos.
+            assertTrue(content.contains("- url: \"/\""), content);
+            assertFalse(content.contains("http://localhost:8080"), content);
+            assertTrue(content.contains("merged spec"), "Título e descrição padrão devem ser usados: " + content);
+            assertTrue(content.contains("1.0.0"), content);
+        }
+
+        @Test
+        @DisplayName("CT-MSB-41: modo REF com especificação sem paths gera documento sem rotas")
+        void refModeSpecWithoutPaths(@TempDir Path tempDir) throws IOException {
+            writeSpecFile(tempDir, "components-only.yaml", "openapi: 3.0.3\n"
+                    + "info:\n  title: A\n  version: 1.0.0\n"
+                    + "components:\n  schemas:\n    Thing:\n      type: string\n");
+
+            String mergedPath = new MergedSpecBuilder(tempDir.toString(), "_merged").buildMergedSpec();
+            Map<?, ?> tree = new ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
+                    .readValue(new File(mergedPath), Map.class);
+
+            assertTrue(((Map<?, ?>) tree.get("paths")).isEmpty(), "Sem paths na entrada, o índice não deve ter rotas");
+            assertEquals("3.0.3", tree.get("openapi"));
+        }
+    }
+
+    // ------------------------------------------- Entrega 2: casos guiados pela análise de mutação
+
+    @Nested
+    @DisplayName("Entrega 2 - Casos derivados dos mutantes sobreviventes")
+    class MutationDrivenCases {
+
+        @Test
+        @DisplayName("CT-MSB-42: todos os tipos de componentes (além de schemas) são mesclados")
+        void allComponentTypesAreMerged() {
+            OpenAPI spec1 = emptySpec("3.1.0");
+            OpenAPI spec2 = emptySpec("3.1.0");
+            Components c = spec2.getComponents();
+            c.addResponses("NotFound", new ApiResponse().description("not found"));
+            c.addRequestBodies("UserBody", new RequestBody().description("body"));
+            c.addParameters("Limit", new QueryParameter().name("limit"));
+            c.addHeaders("X-Rate", new Header().description("rate"));
+            c.addExamples("Ex", new Example().summary("example"));
+            c.addLinks("Next", new Link().operationId("getNext"));
+            c.addCallbacks("OnEvent", new Callback());
+            c.addSecuritySchemes("Key", new SecurityScheme().type(SecurityScheme.Type.APIKEY).name("k")
+                    .in(SecurityScheme.In.HEADER));
+            c.addPathItem("Reusable", pathItem(PathItem.HttpMethod.GET, op("reusable")));
+
+            Components merged = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS).getComponents();
+
+            assertAll(
+                    () -> assertNotNull(merged.getResponses().get("NotFound"), "responses"),
+                    () -> assertNotNull(merged.getRequestBodies().get("UserBody"), "requestBodies"),
+                    () -> assertNotNull(merged.getParameters().get("Limit"), "parameters"),
+                    () -> assertNotNull(merged.getHeaders().get("X-Rate"), "headers"),
+                    () -> assertNotNull(merged.getExamples().get("Ex"), "examples"),
+                    () -> assertNotNull(merged.getLinks().get("Next"), "links"),
+                    () -> assertNotNull(merged.getCallbacks().get("OnEvent"), "callbacks"),
+                    () -> assertNotNull(merged.getSecuritySchemes().get("Key"), "securitySchemes"),
+                    () -> assertNotNull(merged.getPathItems().get("Reusable"), "pathItems"));
+        }
+
+        @Test
+        @DisplayName("CT-MSB-43: externalDocs da raiz — primeira definição vence; copiada se a primeira não tem")
+        void rootExternalDocsFirstWins() {
+            OpenAPI none = emptySpec("3.0.3");
+            OpenAPI docsA = emptySpec("3.0.3");
+            docsA.setExternalDocs(new ExternalDocumentation().url("https://a.example"));
+            OpenAPI docsB = emptySpec("3.0.3");
+            docsB.setExternalDocs(new ExternalDocumentation().url("https://b.example"));
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(none, docsA, docsB), NO_SERVERS);
+
+            assertEquals("https://a.example", merged.getExternalDocs().getUrl());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-44: webhooks (OpenAPI 3.1) de várias especificações são mesclados por nome")
+        void webhooksAreMerged() {
+            OpenAPI spec1 = emptySpec("3.1.0");
+            spec1.addWebhooks("userCreated", pathItem(PathItem.HttpMethod.POST, op("onUserCreated")));
+            OpenAPI spec2 = emptySpec("3.1.0");
+            spec2.addWebhooks("orderPaid", pathItem(PathItem.HttpMethod.POST, op("onOrderPaid")));
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            assertEquals(new TreeSet<>(List.of("orderPaid", "userCreated")), new TreeSet<>(merged.getWebhooks().keySet()));
+        }
+
+        @Test
+        @DisplayName("CT-MSB-45: tags da raiz com nomes distintos são todas mantidas; repetida mantém a primeira")
+        void rootTagsDeduplicatedByName() {
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.addTagsItem(new Tag().name("users").description("first"));
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.addTagsItem(new Tag().name("orders"));
+            spec2.addTagsItem(new Tag().name("users").description("second"));
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.WARN)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            assertEquals(2, merged.getTags().size());
+            assertEquals("users", merged.getTags().get(0).getName());
+            assertEquals("first", merged.getTags().get(0).getDescription());
+            assertEquals("orders", merged.getTags().get(1).getName());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-46: parâmetros de path existentes são preservados e novos parâmetros inline distintos adicionados")
+        void pathLevelParametersKeepExistingAndAddDistinct() {
+            PathItem first = pathItem(PathItem.HttpMethod.GET, op("getItem"));
+            first.addParametersItem(new PathParameter().name("id"));
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/items/{id}", first);
+
+            PathItem second = pathItem(PathItem.HttpMethod.DELETE, op("deleteItem"));
+            second.addParametersItem(new PathParameter().name("id"));
+            second.addParametersItem(new QueryParameter().name("force"));
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.getPaths().addPathItem("/items/{id}", second);
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            List<Parameter> params = merged.getPaths().get("/items/{id}").getParameters();
+            assertEquals(2, params.size(), "id (já existente) + force (novo)");
+            assertEquals("id", params.get(0).getName());
+            assertEquals("path", params.get(0).getIn());
+            assertEquals("force", params.get(1).getName());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-47: modo lista remove arquivo de fusão de execução anterior com outra extensão")
+        void listModeDeletesStaleMergedFile(@TempDir Path tempDir) throws IOException {
+            Path in = Files.createDirectories(tempDir.resolve("in"));
+            Path out = Files.createDirectories(tempDir.resolve("out"));
+            Path spec = writeSpecFile(in, "spec.yaml", "openapi: 3.0.3\n"
+                    + "info:\n  title: A\n  version: 1.0.0\n"
+                    + "paths:\n  /a:\n    get:\n      responses:\n        '200':\n          description: ok\n");
+            Path stale = writeSpecFile(out, "_m.json", "{}");
+
+            String result = new MergedSpecBuilder(List.of(spec.toString()), out.toString(), "_m")
+                    .withMergeMode(MergeMode.DEEP).buildMergedSpec();
+
+            assertTrue(result.endsWith("_m.yaml"));
+            assertFalse(Files.exists(stale), "Arquivo _m.json da execução anterior deve ser removido");
+        }
+
+        @Test
+        @DisplayName("CT-MSB-48: diretório cujo nome termina em .yaml não é tratado como especificação")
+        void directoryNamedLikeSpecIsNotASpec(@TempDir Path tempDir) throws IOException {
+            Files.createDirectories(tempDir.resolve("folder.yaml"));
+
+            MergedSpecBuilder builder = new MergedSpecBuilder(tempDir.toString(), "_merged");
+            RuntimeException ex = assertThrows(RuntimeException.class, builder::buildMergedSpec);
+            assertEquals("Spec directory doesn't contain any specification", ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-49: modo DEEP resolve $ref externos para dentro de components (sem referência pendente)")
+        void deepModeResolvesExternalRefs(@TempDir Path tempDir) throws IOException {
+            Path in = Files.createDirectories(tempDir.resolve("in"));
+            Path out = Files.createDirectories(tempDir.resolve("out"));
+            writeSpecFile(in, "common.yaml", "openapi: 3.0.3\n"
+                    + "info:\n  title: C\n  version: 1.0.0\n"
+                    + "paths: {}\n"
+                    + "components:\n  schemas:\n    Thing:\n      type: object\n"
+                    + "      properties:\n        name:\n          type: string\n");
+            Path main = writeSpecFile(in, "main.yaml", "openapi: 3.0.3\n"
+                    + "info:\n  title: M\n  version: 1.0.0\n"
+                    + "paths:\n  /things:\n    get:\n      responses:\n        '200':\n          description: ok\n"
+                    + "          content:\n            application/json:\n              schema:\n"
+                    + "                $ref: 'common.yaml#/components/schemas/Thing'\n");
+
+            String mergedPath = new MergedSpecBuilder(List.of(main.toString()), out.toString(), "_merged")
+                    .withMergeMode(MergeMode.DEEP).buildMergedSpec();
+            String content = new String(Files.readAllBytes(Path.of(mergedPath)), StandardCharsets.UTF_8);
+
+            assertFalse(content.contains("common.yaml"), "O arquivo DEEP não pode apontar para outro arquivo:\n" + content);
+            assertTrue(content.contains("#/components/schemas/Thing"), content);
+        }
+
+        @Test
+        @DisplayName("CT-MSB-50: parâmetros $ref distintos não colidem; parâmetro existente ausente na entrada é mantido")
+        void distinctRefParametersAreAllKept() {
+            PathItem first = pathItem(PathItem.HttpMethod.GET, op("listItems"));
+            first.addParametersItem(new Parameter().$ref("#/components/parameters/Page"));
+            OpenAPI spec1 = emptySpec("3.0.3");
+            spec1.getPaths().addPathItem("/items", first);
+
+            PathItem second = pathItem(PathItem.HttpMethod.POST, op("createItem"));
+            second.addParametersItem(new Parameter().$ref("#/components/parameters/Tenant"));
+            OpenAPI spec2 = emptySpec("3.0.3");
+            spec2.getPaths().addPathItem("/items", second);
+
+            OpenAPI merged = builder(MergeMode.DEEP, MergeConflictStrategy.FAIL)
+                    .mergeSpecs(List.of(spec1, spec2), NO_SERVERS);
+
+            List<Parameter> params = merged.getPaths().get("/items").getParameters();
+            assertEquals(2, params.size(), "Page (existente) + Tenant (novo) devem coexistir");
+            assertEquals("#/components/parameters/Page", params.get(0).get$ref());
+            assertEquals("#/components/parameters/Tenant", params.get(1).get$ref());
+        }
+
+        @Test
+        @DisplayName("CT-MSB-51: empate na comparação de versões mantém a primeira versão encontrada")
+        void versionTieKeepsFirstEncountered() {
+            MergedSpecBuilder builder = builder(MergeMode.DEEP, MergeConflictStrategy.WARN);
+
+            // 3.0.99999999999 tem o patch tratado como 0, então empata com 3.0.0
+            assertEquals("3.0.0", builder.mergeSpecs(
+                    List.of(emptySpec("3.0.0"), emptySpec("3.0.99999999999")), NO_SERVERS).getOpenapi());
+            assertEquals("3.0.99999999999", builder.mergeSpecs(
+                    List.of(emptySpec("3.0.99999999999"), emptySpec("3.0.0")), NO_SERVERS).getOpenapi());
+        }
+    }
+}
