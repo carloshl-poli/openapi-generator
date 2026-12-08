@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: br.ufrj.cos482.kanboard.KanboardTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.29 s -- in br.ufrj.cos482.kanboard.KanboardTest
