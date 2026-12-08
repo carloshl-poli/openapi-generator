@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ExampleGenerator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">openapi-generator (core library)</a> &gt; <a href="index.source.html" class="el_package">org.openapitools.codegen.examples</a> &gt; <span class="el_source">ExampleGenerator.java</span></div><h1>ExampleGenerator.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2018 OpenAPI-Generator Contributors (https://openapi-generator.tech)
+ * Copyright 2018 SmartBear Software
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.openapitools.codegen.examples;
+
+import io.swagger.v3.core.util.Json;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.Schema;
+import org.apache.commons.lang3.StringUtils;
+import org.openapitools.codegen.utils.ModelUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+public class ExampleGenerator {
+<span class="fc" id="L33">    private static final Logger LOGGER = LoggerFactory.getLogger(ExampleGenerator.class);</span>
+
+    private static final String MIME_TYPE_JSON = &quot;application/json&quot;;
+    private static final String MIME_TYPE_XML = &quot;application/xml&quot;;
+
+<span class="fc" id="L38">    protected final SimpleDateFormat dateFormat = new SimpleDateFormat(&quot;yyyy-MM-dd&quot;, Locale.ROOT);</span>
+
+    private static final String EXAMPLE = &quot;example&quot;;
+    private static final String CONTENT_TYPE = &quot;contentType&quot;;
+    private static final String GENERATED_CONTENT_TYPE = &quot;generatedContentType&quot;;
+    private static final String OUTPUT = &quot;output&quot;;
+    private static final String NONE = &quot;none&quot;;
+    private static final String URL = &quot;url&quot;;
+    private static final String URI = &quot;uri&quot;;
+    private static final String STATUS_CODE = &quot;statusCode&quot;;
+
+    protected Map&lt;String, Schema&gt; examples;
+    private final OpenAPI openAPI;
+    private final Random random;
+
+<span class="fc" id="L53">    public ExampleGenerator(Map&lt;String, Schema&gt; examples, OpenAPI openAPI) {</span>
+<span class="fc" id="L54">        this.examples = examples;</span>
+<span class="fc" id="L55">        this.openAPI = openAPI;</span>
+        // use a fixed seed to make the &quot;random&quot; numbers reproducible.
+<span class="fc" id="L57">        this.random = new Random(&quot;ExampleGenerator&quot;.hashCode());</span>
+<span class="fc" id="L58">        dateFormat.setTimeZone(TimeZone.getTimeZone(&quot;UTC&quot;));</span>
+<span class="fc" id="L59">    }</span>
+
+    public List&lt;Map&lt;String, String&gt;&gt; generateFromResponseSchema(String statusCode, Schema responseSchema, Set&lt;String&gt; producesInfo) {
+<span class="fc" id="L62">        Optional&lt;List&lt;Map&lt;String, String&gt;&gt;&gt; maybeExamples = generateFromResponseSchema(responseSchema, producesInfo);</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (maybeExamples.isEmpty()) {</span>
+<span class="fc" id="L64">            return null;</span>
+        }
+
+<span class="fc" id="L67">        List&lt;Map&lt;String, String&gt;&gt; responseExamples = maybeExamples.get();</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        for (Map&lt;String, String&gt; example : responseExamples) {</span>
+<span class="fc" id="L69">            example.put(STATUS_CODE, statusCode);</span>
+<span class="fc" id="L70">        }</span>
+
+<span class="fc" id="L72">        return responseExamples;</span>
+    }
+
+    private Optional&lt;List&lt;Map&lt;String, String&gt;&gt;&gt; generateFromResponseSchema(Schema responseSchema, Set&lt;String&gt; producesInfo) {
+<span class="fc bfc" id="L76" title="All 6 branches covered.">        if (responseSchema.getExample() == null &amp;&amp; StringUtils.isEmpty(responseSchema.get$ref()) &amp;&amp; !ModelUtils.isArraySchema(responseSchema)) {</span>
+            // no example provided
+<span class="fc" id="L78">            return Optional.empty();</span>
+        }
+
+<span class="fc bfc" id="L81" title="All 4 branches covered.">        if (responseSchema.getExample() != null &amp;&amp; !(responseSchema.getExample() instanceof Map)) {</span>
+<span class="fc" id="L82">            return Optional.of(generate(responseSchema.getExample(), new ArrayList&lt;&gt;(producesInfo)));</span>
+        }
+
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (ModelUtils.isArraySchema(responseSchema)) { // array of schema</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">            if (ModelUtils.getSchemaItems(responseSchema) != null) { // array of primitive types</span>
+<span class="fc" id="L87">                return Optional.of(generate((Map&lt;String, Object&gt;) responseSchema.getExample(),</span>
+                        new ArrayList&lt;&gt;(producesInfo), responseSchema));
+            } else {
+                // array schema without items is not handled at the moment
+<span class="nc" id="L91">                return Optional.empty();</span>
+            }
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        } else if (StringUtils.isEmpty(responseSchema.get$ref())) { // primitive type (e.g. integer, string)</span>
+<span class="fc" id="L94">            return Optional.of(generate((Map&lt;String, Object&gt;) responseSchema.getExample(),</span>
+                    new ArrayList&lt;&gt;(producesInfo), responseSchema));
+        } else { // model
+<span class="fc" id="L97">            return Optional.of(generate((Map&lt;String, Object&gt;) responseSchema.getExample(),</span>
+<span class="fc" id="L98">                    new ArrayList&lt;&gt;(producesInfo), ModelUtils.getSimpleRef(responseSchema.get$ref())));</span>
+        }
+    }
+
+    public List&lt;Map&lt;String, String&gt;&gt; generate(Map&lt;String, Object&gt; examples, List&lt;String&gt; mediaTypes, Schema property) {
+<span class="fc" id="L103">        LOGGER.debug(&quot;debugging generate in ExampleGenerator&quot;);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (examples != null) {</span>
+<span class="fc" id="L105">            return generateFromExplicitExamples(examples);</span>
+        }
+
+<span class="fc" id="L108">        List&lt;Map&lt;String, String&gt;&gt; output = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L109">        Set&lt;String&gt; processedModels = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        for (String mediaType : resolveMediaTypes(mediaTypes)) {</span>
+<span class="fc" id="L111">            addPropertyExampleForMediaType(mediaType, property, processedModels, output);</span>
+<span class="fc" id="L112">        }</span>
+<span class="fc" id="L113">        return ensureNonEmptyOutput(output);</span>
+    }
+
+    public List&lt;Map&lt;String, String&gt;&gt; generate(Map&lt;String, Object&gt; examples, List&lt;String&gt; mediaTypes, String modelName) {
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (examples != null) {</span>
+<span class="fc" id="L118">            return generateFromExplicitExamples(examples);</span>
+        }
+
+<span class="fc" id="L121">        List&lt;Map&lt;String, String&gt;&gt; output = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L122">        Set&lt;String&gt; processedModels = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (String mediaType : resolveMediaTypes(mediaTypes)) {</span>
+<span class="fc" id="L124">            addModelExampleForMediaType(mediaType, modelName, processedModels, output);</span>
+<span class="fc" id="L125">        }</span>
+<span class="fc" id="L126">        return ensureNonEmptyOutput(output);</span>
+    }
+
+    private List&lt;Map&lt;String, String&gt;&gt; generate(Object example, List&lt;String&gt; mediaTypes) {
+<span class="fc" id="L130">        List&lt;Map&lt;String, String&gt;&gt; output = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (this.examples != null) {</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            for (String mediaType : resolveMediaTypes(mediaTypes)) {</span>
+<span class="fc" id="L133">                Map&lt;String, String&gt; kv = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L134">                kv.put(CONTENT_TYPE, mediaType);</span>
+<span class="fc bfc" id="L135" title="All 2 branches covered.">                if (isJsonMediaType(mediaType)) {</span>
+<span class="fc" id="L136">                    kv.put(EXAMPLE, Json.pretty(example));</span>
+<span class="fc" id="L137">                    kv.put(GENERATED_CONTENT_TYPE, MIME_TYPE_JSON);</span>
+<span class="fc" id="L138">                    output.add(kv);</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">                } else if (mediaType.startsWith(MIME_TYPE_XML)) {</span>
+                    // XML example value of array/primitive is not handled at the moment
+<span class="fc" id="L141">                    LOGGER.warn(&quot;XML example value of (array/primitive) is not handled at the moment: {}&quot;, example);</span>
+                }
+<span class="fc" id="L143">            }</span>
+        }
+<span class="fc" id="L145">        return ensureNonEmptyOutput(output);</span>
+    }
+
+    private List&lt;String&gt; resolveMediaTypes(List&lt;String&gt; mediaTypes) {
+        // assume application/json when mediaTypes is not provided
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        return mediaTypes == null ? Collections.singletonList(MIME_TYPE_JSON) : mediaTypes;</span>
+    }
+
+    private boolean isJsonMediaType(String mediaType) {
+<span class="fc bfc" id="L154" title="All 4 branches covered.">        return mediaType.startsWith(MIME_TYPE_JSON) || mediaType.contains(&quot;*/*&quot;);</span>
+    }
+
+    private List&lt;Map&lt;String, String&gt;&gt; generateFromExplicitExamples(Map&lt;String, Object&gt; explicitExamples) {
+<span class="fc" id="L158">        List&lt;Map&lt;String, String&gt;&gt; output = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        for (Map.Entry&lt;String, Object&gt; entry : explicitExamples.entrySet()) {</span>
+<span class="fc" id="L160">            final Map&lt;String, String&gt; kv = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L161">            kv.put(CONTENT_TYPE, entry.getKey());</span>
+<span class="fc" id="L162">            kv.put(EXAMPLE, Json.pretty(entry.getValue()));</span>
+<span class="fc" id="L163">            output.add(kv);</span>
+<span class="fc" id="L164">        }</span>
+<span class="fc" id="L165">        return ensureNonEmptyOutput(output);</span>
+    }
+
+    private List&lt;Map&lt;String, String&gt;&gt; ensureNonEmptyOutput(List&lt;Map&lt;String, String&gt;&gt; output) {
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (output.isEmpty()) {</span>
+<span class="fc" id="L170">            Map&lt;String, String&gt; kv = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L171">            kv.put(OUTPUT, NONE);</span>
+<span class="fc" id="L172">            output.add(kv);</span>
+        }
+<span class="fc" id="L174">        return output;</span>
+    }
+
+    private void addGeneratedExample(Map&lt;String, String&gt; kv, String example, String generatedContentType, List&lt;Map&lt;String, String&gt;&gt; output) {
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">        if (example != null) {</span>
+<span class="fc" id="L179">            kv.put(EXAMPLE, example);</span>
+<span class="fc" id="L180">            kv.put(GENERATED_CONTENT_TYPE, generatedContentType);</span>
+<span class="fc" id="L181">            output.add(kv);</span>
+        }
+<span class="fc" id="L183">    }</span>
+
+    private void addPropertyExampleForMediaType(String mediaType, Schema property, Set&lt;String&gt; processedModels, List&lt;Map&lt;String, String&gt;&gt; output) {
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        if (property == null) {</span>
+<span class="fc" id="L187">            return;</span>
+        }
+<span class="fc" id="L189">        Map&lt;String, String&gt; kv = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L190">        kv.put(CONTENT_TYPE, mediaType);</span>
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (isJsonMediaType(mediaType)) {</span>
+<span class="fc" id="L192">            String example = Json.pretty(resolvePropertyToExample(&quot;&quot;, mediaType, property, processedModels));</span>
+<span class="fc" id="L193">            addGeneratedExample(kv, example, MIME_TYPE_JSON, output);</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">        } else if (mediaType.startsWith(MIME_TYPE_XML)) {</span>
+<span class="fc" id="L195">            String example = new XmlExampleGenerator(this.examples).toXml(property);</span>
+<span class="fc" id="L196">            addGeneratedExample(kv, example, MIME_TYPE_XML, output);</span>
+        }
+<span class="fc" id="L198">    }</span>
+
+    private void addModelExampleForMediaType(String mediaType, String modelName, Set&lt;String&gt; processedModels, List&lt;Map&lt;String, String&gt;&gt; output) {
+<span class="fc" id="L201">        Map&lt;String, String&gt; kv = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L202">        kv.put(CONTENT_TYPE, mediaType);</span>
+<span class="pc bpc" id="L203" title="1 of 4 branches missed.">        if (modelName != null &amp;&amp; isJsonMediaType(mediaType)) {</span>
+<span class="fc" id="L204">            final Schema schema = this.examples.get(modelName);</span>
+<span class="fc bfc" id="L205" title="All 2 branches covered.">            if (schema != null) {</span>
+<span class="fc" id="L206">                String example = Json.pretty(resolveModelToExample(modelName, mediaType, schema, processedModels));</span>
+<span class="fc" id="L207">                addGeneratedExample(kv, example, MIME_TYPE_JSON, output);</span>
+            }
+<span class="pc bpc" id="L209" title="1 of 4 branches missed.">        } else if (modelName != null &amp;&amp; mediaType.startsWith(MIME_TYPE_XML)) {</span>
+<span class="fc" id="L210">            final Schema schema = this.examples.get(modelName);</span>
+<span class="fc" id="L211">            String example = new XmlExampleGenerator(this.examples).toXml(schema, 0, Collections.emptySet());</span>
+<span class="fc" id="L212">            addGeneratedExample(kv, example, MIME_TYPE_XML, output);</span>
+<span class="fc" id="L213">        } else {</span>
+<span class="fc" id="L214">            kv.put(EXAMPLE, &quot;Custom MIME type example not yet supported: &quot; + mediaType);</span>
+<span class="fc" id="L215">            output.add(kv);</span>
+        }
+<span class="fc" id="L217">    }</span>
+
+    private Object resolvePropertyToExample(String propertyName, String mediaType, Schema property, Set&lt;String&gt; processedModels) {
+<span class="fc bfc" id="L220" title="All 2 branches covered.">        if (property == null) {</span>
+<span class="fc" id="L221">            LOGGER.error(&quot;Property schema shouldn't be null. Please report the issue to the openapi-generator team.&quot;);</span>
+<span class="fc" id="L222">            return &quot;&quot;;</span>
+        }
+<span class="fc" id="L224">        LOGGER.debug(&quot;Resolving example for property {}...&quot;, property);</span>
+<span class="fc" id="L225">        Object explicitExample = property.getExample();</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        if (explicitExample != null) {</span>
+<span class="fc" id="L227">            return resolveExplicitPropertyExample(explicitExample);</span>
+        }
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (ModelUtils.isBooleanSchema(property)) {</span>
+<span class="fc" id="L230">            return resolveBooleanProperty(property);</span>
+        }
+<span class="fc bfc" id="L232" title="All 2 branches covered.">        if (ModelUtils.isArraySchema(property)) {</span>
+<span class="fc" id="L233">            return resolveArrayProperty(propertyName, mediaType, property, processedModels);</span>
+        }
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (ModelUtils.isDateSchema(property)) {</span>
+<span class="fc" id="L236">            return &quot;2000-01-23&quot;;</span>
+        }
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        if (ModelUtils.isDateTimeSchema(property)) {</span>
+<span class="fc" id="L239">            return &quot;2000-01-23T04:56:07.000+00:00&quot;;</span>
+        }
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (ModelUtils.isNumberSchema(property)) {</span>
+<span class="fc" id="L242">            return resolveNumberProperty(property);</span>
+        }
+<span class="fc bfc" id="L244" title="All 2 branches covered.">        if (ModelUtils.isFileSchema(property)) {</span>
+            // file schema placeholder
+<span class="fc" id="L246">            return &quot;&quot;;</span>
+        }
+<span class="fc" id="L248">        return resolveRemainingPropertyTypes(propertyName, mediaType, property, processedModels);</span>
+    }
+
+    private Object resolveRemainingPropertyTypes(String propertyName, String mediaType, Schema property, Set&lt;String&gt; processedModels) {
+<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (ModelUtils.isIntegerSchema(property)) {</span>
+<span class="fc" id="L253">            return resolveIntegerProperty(property);</span>
+        }
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        if (ModelUtils.isMapSchema(property)) {</span>
+<span class="fc" id="L256">            return resolveMapProperty(propertyName, mediaType, property, processedModels);</span>
+        }
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (ModelUtils.isUUIDSchema(property)) {</span>
+<span class="fc" id="L259">            return &quot;046b6c7f-0b8a-43b9-b35d-6489e6daee91&quot;;</span>
+        }
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        if (ModelUtils.isURISchema(property)) {</span>
+<span class="fc" id="L262">            return &quot;https://openapi-generator.tech&quot;;</span>
+        }
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        if (ModelUtils.isStringSchema(property)) {</span>
+<span class="fc" id="L265">            return resolveStringProperty(propertyName, property);</span>
+        }
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        if (!StringUtils.isEmpty(property.get$ref())) { // model</span>
+<span class="fc" id="L268">            return resolveRefProperty(mediaType, property, processedModels);</span>
+        }
+<span class="fc bfc" id="L270" title="All 2 branches covered.">        if (ModelUtils.isObjectSchema(property)) {</span>
+<span class="fc" id="L271">            return &quot;{}&quot;;</span>
+        }
+<span class="fc" id="L273">        return &quot;&quot;;</span>
+    }
+
+    private Object resolveExplicitPropertyExample(Object explicitExample) {
+<span class="fc" id="L277">        LOGGER.debug(&quot;Example set in openapi spec, returning example: '{}'&quot;, explicitExample);</span>
+        // When a property is of type Date, we want to ensure that we're returning a formatted Date.
+        // And not returning the Date object directly.
+<span class="fc bfc" id="L280" title="All 2 branches covered.">        if (explicitExample instanceof Date) {</span>
+<span class="fc" id="L281">            return dateFormat.format(explicitExample);</span>
+        }
+<span class="fc" id="L283">        return explicitExample;</span>
+    }
+
+    private Object resolveBooleanProperty(Schema property) {
+<span class="fc" id="L287">        Object defaultValue = property.getDefault();</span>
+<span class="fc bfc" id="L288" title="All 2 branches covered.">        if (defaultValue != null) {</span>
+<span class="fc" id="L289">            return defaultValue;</span>
+        }
+<span class="fc" id="L291">        return Boolean.TRUE;</span>
+    }
+
+    private Object resolveArrayProperty(String propertyName, String mediaType, Schema property, Set&lt;String&gt; processedModels) {
+<span class="fc" id="L295">        Schema innerType = ModelUtils.getSchemaItems(property);</span>
+<span class="pc bpc" id="L296" title="1 of 2 branches missed.">        if (innerType == null) {</span>
+<span class="nc" id="L297">            return &quot;&quot;;</span>
+        }
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        int arrayLength = null == property.getMaxItems() ? 2 : property.getMaxItems();</span>
+        // avoid memory issues by limiting to max. 5 items
+<span class="fc" id="L301">        arrayLength = Math.min(arrayLength, 5);</span>
+<span class="fc" id="L302">        Object[] objectProperties = new Object[arrayLength];</span>
+<span class="fc" id="L303">        Object objProperty = resolvePropertyToExample(propertyName, mediaType, innerType, processedModels);</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">        for (int i = 0; i &lt; arrayLength; i++) {</span>
+<span class="fc" id="L305">            objectProperties[i] = objProperty;</span>
+        }
+<span class="fc" id="L307">        return objectProperties;</span>
+    }
+
+    private Object resolveNumberProperty(Schema property) {
+<span class="fc" id="L311">        Double min = getPropertyValue(property.getMinimum());</span>
+<span class="fc" id="L312">        Double max = getPropertyValue(property.getMaximum());</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">        if (ModelUtils.isFloatSchema(property)) { // float</span>
+<span class="fc" id="L314">            return (float) randomNumber(min, max);</span>
+<span class="fc bfc" id="L315" title="All 2 branches covered.">        } else if (ModelUtils.isDoubleSchema(property)) { // decimal/double</span>
+<span class="fc" id="L316">            return BigDecimal.valueOf(randomNumber(min, max));</span>
+        } else { // no format defined
+<span class="fc" id="L318">            return randomNumber(min, max);</span>
+        }
+    }
+
+    private Object resolveIntegerProperty(Schema property) {
+<span class="fc" id="L323">        Double min = getPropertyValue(property.getMinimum());</span>
+<span class="fc" id="L324">        Double max = getPropertyValue(property.getMaximum());</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">        if (ModelUtils.isLongSchema(property)) {</span>
+<span class="fc" id="L326">            return (long) randomNumber(min, max);</span>
+        }
+<span class="fc" id="L328">        return (int) randomNumber(min, max);</span>
+    }
+
+    private Object resolveMapProperty(String propertyName, String mediaType, Schema property, Set&lt;String&gt; processedModels) {
+<span class="fc" id="L332">        Map&lt;String, Object&gt; mp = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">        String key = property.getName() != null ? property.getName() : &quot;key&quot;;</span>
+<span class="fc" id="L334">        mp.put(key, resolvePropertyToExample(propertyName, mediaType, ModelUtils.getAdditionalProperties(property), processedModels));</span>
+<span class="fc" id="L335">        return mp;</span>
+    }
+
+    private Object resolveStringProperty(String propertyName, Schema property) {
+<span class="fc" id="L339">        LOGGER.debug(&quot;String property&quot;);</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">        if (property.getDefault() != null) {</span>
+<span class="fc" id="L341">            return String.valueOf(property.getDefault());</span>
+        }
+<span class="fc" id="L343">        List&lt;String&gt; enumValues = property.getEnum();</span>
+<span class="fc bfc" id="L344" title="All 4 branches covered.">        if (enumValues != null &amp;&amp; !enumValues.isEmpty()) {</span>
+<span class="fc" id="L345">            String firstEnum = enumValues.get(0);</span>
+<span class="fc" id="L346">            LOGGER.debug(&quot;Enum value found: '{}'&quot;, firstEnum);</span>
+<span class="fc" id="L347">            return firstEnum;</span>
+        }
+<span class="fc" id="L349">        String format = property.getFormat();</span>
+<span class="pc bpc" id="L350" title="1 of 6 branches missed.">        if (format != null &amp;&amp; (URI.equals(format) || URL.equals(format))) {</span>
+<span class="fc" id="L351">            LOGGER.debug(&quot;URI or URL format, without default or enum, generating random one.&quot;);</span>
+<span class="fc" id="L352">            return &quot;http://example.com/aeiou&quot;;</span>
+        }
+<span class="fc" id="L354">        LOGGER.debug(&quot;No values found, using property name {} as example&quot;, propertyName);</span>
+<span class="fc" id="L355">        return propertyName;</span>
+    }
+
+    private Object resolveRefProperty(String mediaType, Schema property, Set&lt;String&gt; processedModels) {
+<span class="fc" id="L359">        String simpleName = ModelUtils.getSimpleRef(property.get$ref());</span>
+<span class="fc" id="L360">        Schema schema = ModelUtils.getSchema(openAPI, simpleName);</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">        if (schema == null) { // couldn't find the model/schema</span>
+<span class="fc" id="L362">            return &quot;{}&quot;;</span>
+        }
+<span class="fc" id="L364">        return resolveModelToExample(simpleName, mediaType, schema, processedModels);</span>
+    }
+
+    private Double getPropertyValue(BigDecimal propertyValue) {
+<span class="fc bfc" id="L368" title="All 2 branches covered.">        return propertyValue == null ? null : propertyValue.doubleValue();</span>
+    }
+
+    private double randomNumber(Double min, Double max) {
+<span class="fc bfc" id="L372" title="All 4 branches covered.">        if (min != null &amp;&amp; max != null) {</span>
+<span class="fc" id="L373">            double range = max - min;</span>
+<span class="fc" id="L374">            return random.nextDouble() * range + min;</span>
+<span class="fc bfc" id="L375" title="All 2 branches covered.">        } else if (min != null) {</span>
+<span class="fc" id="L376">            return random.nextDouble() + min;</span>
+<span class="fc bfc" id="L377" title="All 2 branches covered.">        } else if (max != null) {</span>
+<span class="fc" id="L378">            return random.nextDouble() * max;</span>
+        } else {
+<span class="fc" id="L380">            return random.nextDouble() * 10;</span>
+        }
+    }
+
+    private Object resolveModelToExample(String name, String mediaType, Schema schema, Set&lt;String&gt; processedModels) {
+<span class="fc bfc" id="L385" title="All 2 branches covered.">        if (processedModels.contains(name)) {</span>
+<span class="fc" id="L386">            return schema.getExample();</span>
+        }
+
+<span class="fc" id="L389">        processedModels.add(name);</span>
+<span class="fc" id="L390">        Map&lt;String, Object&gt; values = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L391">        LOGGER.debug(&quot;Resolving model '{}' to example&quot;, name);</span>
+<span class="fc" id="L392">        Object modelExample = schema.getExample();</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">        if (modelExample != null) {</span>
+<span class="fc" id="L394">            LOGGER.debug(&quot;Using example from spec: {}&quot;, modelExample);</span>
+<span class="fc" id="L395">            return modelExample;</span>
+<span class="fc bfc" id="L396" title="All 2 branches covered.">        } else if (schema.getProperties() != null) {</span>
+<span class="fc" id="L397">            LOGGER.debug(&quot;Creating example from model values&quot;);</span>
+<span class="fc" id="L398">            traverseSchemaProperties(mediaType, schema, processedModels, values);</span>
+<span class="fc" id="L399">            schema.setExample(values);</span>
+<span class="fc" id="L400">            return schema.getExample();</span>
+<span class="pc bpc" id="L401" title="1 of 4 branches missed.">        } else if (ModelUtils.isAllOf(schema) || ModelUtils.isAllOfWithProperties(schema)) {</span>
+<span class="fc" id="L402">            LOGGER.debug(&quot;Resolving allOf model '{}' to example&quot;, name);</span>
+<span class="fc" id="L403">            resolveAllOfSchemaProperties(mediaType, schema, processedModels, values);</span>
+<span class="fc" id="L404">            schema.setExample(values);</span>
+<span class="fc" id="L405">            return schema.getExample();</span>
+<span class="fc bfc" id="L406" title="All 4 branches covered.">        } else if (ModelUtils.isAnyOf(schema) || ModelUtils.isOneOf(schema)) {</span>
+<span class="fc" id="L407">            LOGGER.debug(&quot;Resolving anyOf/oneOf model '{}' using the first schema to example&quot;, name);</span>
+<span class="fc" id="L408">            Optional&lt;Schema&gt; found = ModelUtils.getInterfaces(schema)</span>
+<span class="fc" id="L409">                    .stream()</span>
+<span class="fc" id="L410">                    .filter(this::hasValidRef)</span>
+<span class="fc" id="L411">                    .findFirst();</span>
+
+<span class="pc bpc" id="L413" title="1 of 2 branches missed.">            if (found.isEmpty()) {</span>
+<span class="nc" id="L414">                return null;</span>
+            }
+<span class="fc" id="L416">            return resolvePropertyToExample(name, mediaType, found.get(), processedModels);</span>
+<span class="fc bfc" id="L417" title="All 4 branches covered.">        } else if (ModelUtils.isArraySchema(schema) || ModelUtils.isEnumSchema(schema)) {</span>
+<span class="fc" id="L418">            return resolvePropertyToExample(schema.getName(), mediaType, schema, processedModels);</span>
+        } else {
+            // model has no properties; returns null preserving existing behavior
+<span class="fc" id="L421">            return null;</span>
+        }
+    }
+
+    private void traverseSchemaProperties(String mediaType, Schema schema, Set&lt;String&gt; processedModels, Map&lt;String, Object&gt; values) {
+<span class="fc bfc" id="L426" title="All 2 branches covered.">        if (schema.getProperties() != null) {</span>
+<span class="fc bfc" id="L427" title="All 2 branches covered.">            for (Object propertyName : schema.getProperties().keySet()) {</span>
+<span class="fc" id="L428">                Schema property = (Schema) schema.getProperties().get(propertyName.toString());</span>
+<span class="fc" id="L429">                values.put(propertyName.toString(), resolvePropertyToExample(propertyName.toString(), mediaType, property, processedModels));</span>
+<span class="fc" id="L430">            }</span>
+<span class="pc bpc" id="L431" title="3 of 4 branches missed.">        } else if (ModelUtils.isAllOf(schema) || ModelUtils.isAllOfWithProperties(schema)) {</span>
+<span class="fc" id="L432">            resolveAllOfSchemaProperties(mediaType, schema, processedModels, values);</span>
+        }
+<span class="fc" id="L434">    }</span>
+
+    /**
+     * Transverse and resolves all property examples for `allOf` composed schemas into `values` map object
+     *
+     * @param mediaType       MIME type
+     * @param schema          OAS schema
+     * @param processedModels Set containing all processed models
+     * @param values          Example value map
+     */
+    private void resolveAllOfSchemaProperties(String mediaType, Schema schema, Set&lt;String&gt; processedModels, Map&lt;String, Object&gt; values) {
+<span class="fc" id="L445">        List&lt;Schema&gt; interfaces = schema.getAllOf();</span>
+<span class="pc bpc" id="L446" title="1 of 2 branches missed.">        if (interfaces == null) {</span>
+<span class="nc" id="L447">            return;</span>
+        }
+
+<span class="fc bfc" id="L450" title="All 2 branches covered.">        for (Schema composed : interfaces) {</span>
+<span class="fc bfc" id="L451" title="All 2 branches covered.">            if (composed.get$ref() != null) {</span>
+<span class="fc" id="L452">                String ref = ModelUtils.getSimpleRef(composed.get$ref());</span>
+
+<span class="fc bfc" id="L454" title="All 2 branches covered.">                if (processedModels.contains(ref)) {</span>
+<span class="fc" id="L455">                    LOGGER.warn(&quot;Circular reference detected in allOf for $ref: {}. Skipping.&quot;, ref);</span>
+<span class="fc" id="L456">                    continue;</span>
+                }
+
+<span class="fc" id="L459">                Schema resolved = ModelUtils.getSchema(openAPI, ref);</span>
+<span class="fc bfc" id="L460" title="All 2 branches covered.">                if (resolved != null) {</span>
+<span class="fc" id="L461">                    processedModels.add(ref);</span>
+<span class="fc" id="L462">                    traverseSchemaProperties(mediaType, resolved, processedModels, values);</span>
+<span class="fc" id="L463">                    processedModels.remove(ref);</span>
+                }
+<span class="fc" id="L465">            } else {</span>
+<span class="fc" id="L466">                traverseSchemaProperties(mediaType, composed, processedModels, values);</span>
+            }
+<span class="fc" id="L468">        }</span>
+<span class="fc" id="L469">    }</span>
+
+    private boolean hasValidRef(Schema schema) {
+<span class="fc bfc" id="L472" title="All 2 branches covered.">        if (schema.get$ref() != null) {</span>
+<span class="fc" id="L473">            String ref = ModelUtils.getSimpleRef(schema.get$ref());</span>
+<span class="fc" id="L474">            Schema resolved = ModelUtils.getSchema(openAPI, ref);</span>
+<span class="fc bfc" id="L475" title="All 2 branches covered.">            return resolved != null;</span>
+        }
+
+<span class="fc" id="L478">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
