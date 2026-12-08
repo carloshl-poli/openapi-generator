@@ -19,6 +19,7 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.media.UUIDSchema;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -309,6 +310,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25236 (F3): chaves do example objeto viram tipos de mídia
         @DisplayName("CT-EG-45: schema inline de objeto com example objeto mantém o tipo de mídia e o example declarado")
         void inlineObjectExample() {
             Schema<Object> response = new ObjectSchema()
@@ -485,6 +487,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @ParameterizedTest(name = "CT-EG-24: {0} só com maximum negativo (-5) respeita o limite superior")
+        @Tag("bug-conhecido") // issue #25234 (F1): randomNumber viola maximum negativo quando sem minimum
         @MethodSource("negativeMaximumOnly")
         void negativeMaximumOnly(String type, Supplier<Schema<?>> property) {
             double value = jsonExample(property.get()).asDouble();
@@ -493,6 +496,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25234 (F1): exclusiveMinimum não é lido
         @DisplayName("CT-EG-25: integer com minimum 0 exclusivo gera valor > 0")
         void integerExclusiveMinimum() {
             IntegerSchema property = new IntegerSchema();
@@ -542,6 +546,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25235 (F2): minItems ignorado na geração de arrays
         @DisplayName("CT-EG-29: minItems=3 sem maxItems gera ao menos 3 itens")
         void minItemsIsRespected() {
             ArraySchema property = new ArraySchema().items(new BooleanSchema());
@@ -716,6 +721,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25237 (F4): propriedade object sem properties retorna string "{}"
         @DisplayName("CT-EG-48: propriedade object sem propriedades gera um objeto JSON")
         void emptyInlineObjectIsJsonObject() {
             JsonNode value = propertyInModel("metadata", new ObjectSchema());
@@ -737,6 +743,7 @@ public class ExampleGeneratorJUnitTest {
         }
 
         @Test
+        @Tag("bug-conhecido") // issue #25237 (F4): modelo object sem properties retorna null
         @DisplayName("CT-EG-52: modelo de nível superior type: object sem propriedades gera um objeto JSON")
         void emptyTopLevelObjectModel() {
             List<Map<String, String>> out = generator(schemas(Map.entry("Anything", new ObjectSchema())))
