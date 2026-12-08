@@ -10,6 +10,10 @@ realizada sobre o OpenAPI Generator v7.25.0.
 - [Plano de teste de integração](https://docs.google.com/document/d/1ieHIPaIk56Njqnr8YGgVIY2dhYIjm-jcy5ipvg6XQQw/edit?tab=t.0#heading=h.guy3iwfcp9lm)
 - [Análise dos atributos de qualidade](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit?tab=t.0#heading=h.qpcvop7fb32z)
 
+## Relatório de integração
+
+- [Execução e resultados das quatro suítes de integração](relatorio-integracao.md). Complementação após o prazo.
+
 ## SonarQube: estado inicial
 
 - [Análise das classes antes das correções](sonarqube-linha-de-base/README.md) (print do "antes" do item 6 de cada integrante)

@@ -1,0 +1,1062 @@
+[ERROR] Socket exception when retrieving interfaces: Operation not permitted (Socket creation failed)
+[ERROR] Socket exception when retrieving interfaces: Operation not permitted (Socket creation failed)
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] openapi-generator-project                                          [pom]
+[INFO] openapi-generator-core                                             [jar]
+[INFO] openapi-generator (core library)                                   [jar]
+[INFO] 
+[INFO] -------------< org.openapitools:openapi-generator-project >-------------
+[INFO] Building openapi-generator-project 7.25.0                          [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.3.0:enforce (enforce-maven) @ openapi-generator-project ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (jacoco-initialize) @ openapi-generator-project ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:report (jacoco-site) @ openapi-generator-project ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --------------< org.openapitools:openapi-generator-core >---------------
+[INFO] Building openapi-generator-core 7.25.0                             [2/3]
+[INFO]   from modules/openapi-generator-core/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.3.0:enforce (enforce-maven) @ openapi-generator-core ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (jacoco-initialize) @ openapi-generator-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ openapi-generator-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator-core/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ openapi-generator-core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 34 source files with javac [debug target 11] to target/classes
+[WARNING] system modules path not set in conjunction with -source 11
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ openapi-generator-core ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator-core/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ openapi-generator-core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug target 11] to target/test-classes
+[WARNING] system modules path not set in conjunction with -source 11
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ openapi-generator-core ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:report (jacoco-site) @ openapi-generator-core ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] -----------------< org.openapitools:openapi-generator >-----------------
+[INFO] Building openapi-generator (core library) 7.25.0                   [3/3]
+[INFO]   from modules/openapi-generator/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-enforcer-plugin:3.3.0:enforce (enforce-maven) @ openapi-generator ---
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] 
+[INFO] --- git-commit-id-plugin:4.9.10:revision (get-the-git-infos) @ openapi-generator ---
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.12:prepare-agent (jacoco-initialize) @ openapi-generator ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ openapi-generator ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 4627 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:compile (default-compile) @ openapi-generator ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 363 source files with javac [debug target 11] to target/classes
+[WARNING] system modules path not set in conjunction with -source 11
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/main/java/org/openapitools/codegen/CodegenModel.java: Some input files use or override a deprecated API.
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/main/java/org/openapitools/codegen/CodegenModel.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/main/java/org/openapitools/codegen/ObjectWithTypeBooleans.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/main/java/org/openapitools/codegen/ObjectWithTypeBooleans.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- antlr4-maven-plugin:4.13.2:antlr4 (default) @ openapi-generator ---
+[INFO] ANTLR 4: Processing source directory /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/antlr4
+[INFO] Processing grammar: org/openapitools/codegen/antlr4/KotlinLexer.g4
+[INFO] Processing grammar: org/openapitools/codegen/antlr4/KotlinParser.g4
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.6.0:add-test-source (add-test-source) @ openapi-generator ---
+[INFO] Test Source directory: /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/target/generated-test-sources/antlr4 added.
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ openapi-generator ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1163 resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.14.0:testCompile (default-testCompile) @ openapi-generator ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 347 source files with javac [debug target 11] to target/test-classes
+[WARNING] system modules path not set in conjunction with -source 11
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[198,22] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[199,22] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[381,22] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/JavaValidationArrayPrimitivesTest.java:[382,22] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/AbstractMicronautCodegenTest.java:[36,36] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[12,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[12,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[13,84] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[37,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[37,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenSerializationLibraryTest.java:[38,84] org.openapitools.codegen.languages.JavaMicronautAbstractCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[27,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[27,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[36,15] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[36,56] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[52,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[52,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[67,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[67,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[92,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[92,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[93,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[106,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[106,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[107,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[119,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[119,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[120,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[131,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[131,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[132,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[143,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[143,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[144,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[145,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[156,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[156,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[157,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[158,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[169,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[169,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[170,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[171,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[172,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[173,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[190,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[190,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[191,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[192,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[193,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[194,17] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[211,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[211,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[212,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[225,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[225,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[226,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[241,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[241,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[253,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[253,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[254,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[265,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[265,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[266,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[277,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[277,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[278,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[287,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[287,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[288,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[289,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[298,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[298,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[307,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[307,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[308,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[317,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[317,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[326,9] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[326,50] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[327,44] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautClientCodegenTest.java:[348,35] org.openapitools.codegen.languages.JavaMicronautClientCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[30,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[30,50] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[39,15] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[39,56] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[50,34] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[56,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[56,50] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[59,44] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[84,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[84,50] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[85,44] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[WARNING] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java:[96,9] org.openapitools.codegen.languages.JavaMicronautServerCodegen in org.openapitools.codegen.languages has been deprecated and marked for removal
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/DefaultGeneratorTest.java: Some input files use or override a deprecated API.
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/DefaultGeneratorTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java: /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/java/micronaut/JavaMicronautServerCodegenTest.java has additional uses or overrides of a deprecated API that is marked for removal.
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/testutils/AssertFile.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/src/test/java/org/openapitools/codegen/testutils/AssertFile.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) @ openapi-generator ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/home/carlos/.m2/repository/ch/qos/logback/logback-classic/1.2.13/logback-classic-1.2.13.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/home/carlos/.m2/repository/org/slf4j/slf4j-simple/1.7.36/slf4j-simple-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [ch.qos.logback.classic.util.ContextSelectorStaticBinder]
+[INFO] Running org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.544 s <<< FAILURE! -- in org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest
+[ERROR] org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled -- Time elapsed: 0.023 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: recomendações emitidas sem --recommend: [Unused model: Orphan] ==> expected: <[]> but was: <[Unused model: Orphan]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled(OpenApiEvaluatorIntegrationTest.java:114)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit15973412876469300413/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit15973412876469300413/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit15973412876469300413/entradas/spec-conflito-metodo.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit632323005766317281/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit632323005766317281/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit632323005766317281/entradas/spec2-orders.yaml
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  org.openapitools.codegen.ignore.CodegenIgnoreProcessor - Output directory (/tmp/junit632323005766317281/client) does not exist, or is inaccessible. No file (.openapi-generator-ignore) will be evaluated.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - OpenAPI Generator: java (client)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generator 'java' is considered stable.
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getUsers
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation createUser
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getOrders
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/model/Order.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/test/java/org/openapitools/client/model/OrderTest.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/docs/Order.md
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/model/User.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/test/java/org/openapitools/client/model/UserTest.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/docs/User.md
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/api/DefaultApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/test/java/org/openapitools/client/api/DefaultApiTest.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/docs/DefaultApi.md
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/pom.xml
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/README.md
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/build.gradle
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/build.sbt
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/settings.gradle
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/gradle.properties
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/AndroidManifest.xml
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/.travis.yml
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ApiClient.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ServerConfiguration.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ServerVariable.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/.github/workflows/maven.yml
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/api/openapi.yaml
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/StringUtil.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/auth/HttpBasicAuth.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/auth/HttpBearerAuth.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/auth/ApiKeyAuth.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/gradlew
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/gradlew.bat
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/gradle/wrapper/gradle-wrapper.properties
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/gradle/wrapper/gradle-wrapper.jar
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/git_push.sh
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/.gitignore
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ApiException.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/Configuration.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/Pair.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/auth/Authentication.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ApiCallback.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ApiResponse.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/JSON.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ProgressRequestBody.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/ProgressResponseBody.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/GzipRequestInterceptor.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/src/main/java/org/openapitools/client/model/AbstractOpenApiSchema.java
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/.openapi-generator-ignore
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/.openapi-generator/VERSION
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit632323005766317281/client/.openapi-generator/FILES
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - In spec root directory /tmp/junit1846143227687133932/dir-misto found specs [a-invalido.yaml, b-users.yaml]
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit1846143227687133932/dir-misto/a-invalido.yaml
+[main] WARN  io.swagger.v3.parser.OpenAPIV3Parser - Exception while parsing:
+java.lang.IllegalArgumentException: Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('Este arquivo nao e uma especificacao OpenAPI. So texto livre para testar o descarte de arquivos invalidos.')
+ at [Source: UNKNOWN; byte offset: #UNKNOWN]
+	at com.fasterxml.jackson.databind.ObjectMapper._convert(ObjectMapper.java:4742)
+	at com.fasterxml.jackson.databind.ObjectMapper.convertValue(ObjectMapper.java:4661)
+	at io.swagger.v3.parser.util.OpenAPIDeserializer.deserialize(OpenAPIDeserializer.java:301)
+	at io.swagger.v3.parser.OpenAPIV3Parser.parseJsonNode(OpenAPIV3Parser.java:147)
+	at io.swagger.v3.parser.OpenAPIV3Parser.readContents(OpenAPIV3Parser.java:178)
+	at io.swagger.v3.parser.OpenAPIV3Parser.readLocation(OpenAPIV3Parser.java:97)
+	at io.swagger.parser.OpenAPIParser.readLocation(OpenAPIParser.java:16)
+	at org.openapitools.codegen.config.MergedSpecBuilder.parseSpecFiles(MergedSpecBuilder.java:285)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:228)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpecFromDirectory(MergedSpecBuilder.java:215)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:192)
+	at org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.invalidFileInDirectoryIsIgnored(MergedSpecBuilderIntegrationTest.java:219)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+Caused by: com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('Este arquivo nao e uma especificacao OpenAPI. So texto livre para testar o descarte de arquivos invalidos.')
+ at [Source: UNKNOWN; byte offset: #UNKNOWN]
+	at com.fasterxml.jackson.databind.exc.MismatchedInputException.from(MismatchedInputException.java:76)
+	at com.fasterxml.jackson.databind.DeserializationContext.reportInputMismatch(DeserializationContext.java:1801)
+	at com.fasterxml.jackson.databind.DeserializationContext.handleMissingInstantiator(DeserializationContext.java:1426)
+	at com.fasterxml.jackson.databind.deser.std.StdDeserializer._deserializeFromString(StdDeserializer.java:310)
+	at com.fasterxml.jackson.databind.deser.std.MapDeserializer.deserialize(MapDeserializer.java:455)
+	at com.fasterxml.jackson.databind.deser.std.MapDeserializer.deserialize(MapDeserializer.java:31)
+	at com.fasterxml.jackson.databind.ObjectMapper._convert(ObjectMapper.java:4737)
+	... 80 common frames omitted
+[main] ERROR io.swagger.parser.SwaggerCompatConverter - failed to read resource listing
+com.fasterxml.jackson.core.JsonParseException: Unrecognized token 'Este': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
+	at com.fasterxml.jackson.core.JsonParser._constructReadException(JsonParser.java:2675)
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser._reportInvalidToken(ReaderBasedJsonParser.java:3025)
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser._handleOddValue(ReaderBasedJsonParser.java:2051)
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser.nextToken(ReaderBasedJsonParser.java:780)
+	at com.fasterxml.jackson.databind.ObjectMapper._readTreeAndClose(ObjectMapper.java:5081)
+	at com.fasterxml.jackson.databind.ObjectMapper.readTree(ObjectMapper.java:3349)
+	at io.swagger.parser.SwaggerCompatConverter.readResourceListing(SwaggerCompatConverter.java:209)
+	at io.swagger.parser.SwaggerCompatConverter.read(SwaggerCompatConverter.java:122)
+	at io.swagger.parser.SwaggerCompatConverter.readWithInfo(SwaggerCompatConverter.java:93)
+	at io.swagger.parser.SwaggerParser.readWithInfo(SwaggerParser.java:45)
+	at io.swagger.v3.parser.converter.SwaggerConverter.readLocation(SwaggerConverter.java:81)
+	at io.swagger.parser.OpenAPIParser.readLocation(OpenAPIParser.java:16)
+	at org.openapitools.codegen.config.MergedSpecBuilder.parseSpecFiles(MergedSpecBuilder.java:285)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:228)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpecFromDirectory(MergedSpecBuilder.java:215)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:192)
+	at org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.invalidFileInDirectoryIsIgnored(MergedSpecBuilderIntegrationTest.java:219)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+[main] ERROR org.openapitools.codegen.config.MergedSpecBuilder - Failed to read file: /tmp/junit1846143227687133932/dir-misto/a-invalido.yaml. It would be ignored
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit1846143227687133932/dir-misto/b-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit3500185513466913799/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit3500185513466913799/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit3500185513466913799/entradas/spec-conflito-metodo.yaml
+[main] WARN  org.openapitools.codegen.config.MergedSpecBuilder - Path+method conflict during spec merge: GET /users is defined in multiple specs. Unlike schema reuse, duplicate HTTP methods on the same path are not valid — check that your spec files do not overlap. Keeping the first definition.
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit1791709029005375326/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit1791709029005375326/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit1791709029005375326/entradas/spec2-orders.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit10788202586032246309/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit10788202586032246309/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit10788202586032246309/entradas/spec-incompativel-31.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 1 explicit spec files into /tmp/junit16869188145544901811/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit16869188145544901811/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit10389529628323829825/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit10389529628323829825/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit10389529628323829825/entradas/spec2-orders.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 1 explicit spec files into /tmp/junit13175287299465853294/sou-um-arquivo
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit13175287299465853294/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 1 explicit spec files into /tmp/junit13175287299465853294/sou-um-arquivo
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit13175287299465853294/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - In spec root directory /tmp/junit11265580667281326935/dir-invalido found specs [invalido.yaml]
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit11265580667281326935/dir-invalido/invalido.yaml
+[main] WARN  io.swagger.v3.parser.OpenAPIV3Parser - Exception while parsing:
+java.lang.IllegalArgumentException: Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('Este arquivo nao e uma especificacao OpenAPI. So texto livre para testar o descarte de arquivos invalidos.')
+ at [Source: UNKNOWN; byte offset: #UNKNOWN]
+	at com.fasterxml.jackson.databind.ObjectMapper._convert(ObjectMapper.java:4742)
+	at com.fasterxml.jackson.databind.ObjectMapper.convertValue(ObjectMapper.java:4661)
+	at io.swagger.v3.parser.util.OpenAPIDeserializer.deserialize(OpenAPIDeserializer.java:301)
+	at io.swagger.v3.parser.OpenAPIV3Parser.parseJsonNode(OpenAPIV3Parser.java:147)
+	at io.swagger.v3.parser.OpenAPIV3Parser.readContents(OpenAPIV3Parser.java:178)
+	at io.swagger.v3.parser.OpenAPIV3Parser.readLocation(OpenAPIV3Parser.java:97)
+	at io.swagger.parser.OpenAPIParser.readLocation(OpenAPIParser.java:16)
+	at org.openapitools.codegen.config.MergedSpecBuilder.parseSpecFiles(MergedSpecBuilder.java:285)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:228)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpecFromDirectory(MergedSpecBuilder.java:215)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:192)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.onlyInvalidFilesFail(MergedSpecBuilderIntegrationTest.java:233)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+Caused by: com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('Este arquivo nao e uma especificacao OpenAPI. So texto livre para testar o descarte de arquivos invalidos.')
+ at [Source: UNKNOWN; byte offset: #UNKNOWN]
+	at com.fasterxml.jackson.databind.exc.MismatchedInputException.from(MismatchedInputException.java:76)
+	at com.fasterxml.jackson.databind.DeserializationContext.reportInputMismatch(DeserializationContext.java:1801)
+	at com.fasterxml.jackson.databind.DeserializationContext.handleMissingInstantiator(DeserializationContext.java:1426)
+	at com.fasterxml.jackson.databind.deser.std.StdDeserializer._deserializeFromString(StdDeserializer.java:310)
+	at com.fasterxml.jackson.databind.deser.std.MapDeserializer.deserialize(MapDeserializer.java:455)
+	at com.fasterxml.jackson.databind.deser.std.MapDeserializer.deserialize(MapDeserializer.java:31)
+	at com.fasterxml.jackson.databind.ObjectMapper._convert(ObjectMapper.java:4737)
+	... 83 common frames omitted
+[main] ERROR io.swagger.parser.SwaggerCompatConverter - failed to read resource listing
+com.fasterxml.jackson.core.JsonParseException: Unrecognized token 'Este': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
+	at com.fasterxml.jackson.core.JsonParser._constructReadException(JsonParser.java:2675)
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser._reportInvalidToken(ReaderBasedJsonParser.java:3025)
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser._handleOddValue(ReaderBasedJsonParser.java:2051)
+	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser.nextToken(ReaderBasedJsonParser.java:780)
+	at com.fasterxml.jackson.databind.ObjectMapper._readTreeAndClose(ObjectMapper.java:5081)
+	at com.fasterxml.jackson.databind.ObjectMapper.readTree(ObjectMapper.java:3349)
+	at io.swagger.parser.SwaggerCompatConverter.readResourceListing(SwaggerCompatConverter.java:209)
+	at io.swagger.parser.SwaggerCompatConverter.read(SwaggerCompatConverter.java:122)
+	at io.swagger.parser.SwaggerCompatConverter.readWithInfo(SwaggerCompatConverter.java:93)
+	at io.swagger.parser.SwaggerParser.readWithInfo(SwaggerParser.java:45)
+	at io.swagger.v3.parser.converter.SwaggerConverter.readLocation(SwaggerConverter.java:81)
+	at io.swagger.parser.OpenAPIParser.readLocation(OpenAPIParser.java:16)
+	at org.openapitools.codegen.config.MergedSpecBuilder.parseSpecFiles(MergedSpecBuilder.java:285)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:228)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpecFromDirectory(MergedSpecBuilder.java:215)
+	at org.openapitools.codegen.config.MergedSpecBuilder.buildMergedSpec(MergedSpecBuilder.java:192)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.onlyInvalidFilesFail(MergedSpecBuilderIntegrationTest.java:233)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+[main] ERROR org.openapitools.codegen.config.MergedSpecBuilder - Failed to read file: /tmp/junit11265580667281326935/dir-invalido/invalido.yaml. It would be ignored
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - In spec root directory /tmp/junit8968024511409464603/dir-rerun found specs [spec1-users.yaml, spec2-orders.yaml]
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit8968024511409464603/dir-rerun/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit8968024511409464603/dir-rerun/spec2-orders.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - In spec root directory /tmp/junit8968024511409464603/dir-rerun found specs [spec1-users.yaml, spec2-orders.yaml]
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit8968024511409464603/dir-rerun/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit8968024511409464603/dir-rerun/spec2-orders.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit2951463425336996051/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit2951463425336996051/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit2951463425336996051/entradas/spec2-orders.yaml
+[ERROR] Tests run: 13, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.087 s <<< FAILURE! -- in org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest
+[ERROR] org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations -- Time elapsed: 0.011 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: GET /users da spec1 não pode sumir sem aviso ==> expected: not <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
+	at org.junit.jupiter.api.AssertNotNull.assertNotNull(AssertNotNull.java:35)
+	at org.junit.jupiter.api.Assertions.assertNotNull(Assertions.java:312)
+	at org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations(MergedSpecBuilderIntegrationTest.java:166)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running org.openapitools.codegen.OpenAPINormalizerIntegrationTest
+[main] WARN  org.openapitools.codegen.utils.ModelUtils - Failed to get the schema name: null
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  org.openapitools.codegen.ignore.CodegenIgnoreProcessor - No .openapi-generator-ignore file found.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - OpenAPI Generator: java (client)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generator 'java' is considered stable.
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getPet
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation adminStatus
+[main] INFO  org.openapitools.codegen.utils.URLPathUtils - 'host' (OAS 2.0) or 'servers' (OAS 3.0) not defined in the spec. Default to [http://localhost] for server URL [http://localhost/]
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit3017793160155110577/src/main/java/org/openapitools/client/model/Pet.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit3017793160155110577/docs/Pet.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit3017793160155110577/src/main/java/org/openapitools/client/model/Status.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit3017793160155110577/docs/Status.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Operation (get /admin/status - adminStatus) not generated since x-internal is set to true
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit3017793160155110577/src/main/java/org/openapitools/client/api/PetApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit3017793160155110577/src/test/java/org/openapitools/client/api/PetApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit3017793160155110577/docs/PetApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of Webhooks.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of supporting files.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  org.openapitools.codegen.ignore.CodegenIgnoreProcessor - No .openapi-generator-ignore file found.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - OpenAPI Generator: java (client)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generator 'java' is considered stable.
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getPet
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation adminStatus
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit7677071156221522787/src/main/java/org/openapitools/client/model/Pet.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit7677071156221522787/docs/Pet.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit7677071156221522787/src/main/java/org/openapitools/client/model/Status.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit7677071156221522787/docs/Status.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Operation (get /admin/status - adminStatus) not generated since x-internal is set to true
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit7677071156221522787/src/main/java/org/openapitools/client/api/BasicApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit7677071156221522787/src/test/java/org/openapitools/client/api/BasicApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit7677071156221522787/docs/BasicApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit7677071156221522787/src/main/java/org/openapitools/client/api/PetApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit7677071156221522787/src/test/java/org/openapitools/client/api/PetApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit7677071156221522787/docs/PetApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of Webhooks.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of supporting files.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  org.openapitools.codegen.ignore.CodegenIgnoreProcessor - No .openapi-generator-ignore file found.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - OpenAPI Generator: java (client)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generator 'java' is considered stable.
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] ERROR org.openapitools.codegen.DefaultGenerator - An exception occurred in OpenAPI Normalizer. Please report the issue via https://github.com/openapitools/openapi-generator/issues/new/: 
+java.lang.IllegalArgumentException: FILTER rule must be in the form of `operationId:name1|name2|name3` or `method:get|post|put` or `tag:tag1|tag2|tag3` or `path:/v1|/v2`. Input: `foo:bar`. Error: filter not supported :[foo:bar]
+	at org.openapitools.codegen.OpenAPINormalizer$BaseFilter.parse(OpenAPINormalizer.java:2658)
+	at org.openapitools.codegen.OpenAPINormalizer$Filter.parse(OpenAPINormalizer.java:2777)
+	at org.openapitools.codegen.OpenAPINormalizer.normalizePaths(OpenAPINormalizer.java:509)
+	at org.openapitools.codegen.OpenAPINormalizer.normalize(OpenAPINormalizer.java:476)
+	at org.openapitools.codegen.DefaultGenerator.configureGeneratorProperties(DefaultGenerator.java:267)
+	at org.openapitools.codegen.DefaultGenerator.generate(DefaultGenerator.java:1301)
+	at org.openapitools.codegen.OpenAPINormalizerIntegrationTest.generate(OpenAPINormalizerIntegrationTest.java:61)
+	at org.openapitools.codegen.OpenAPINormalizerIntegrationTest.i06InvalidFilterFailsSafe(OpenAPINormalizerIntegrationTest.java:130)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getPet
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation adminStatus
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit11392614054836068537/src/main/java/org/openapitools/client/model/Pet.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit11392614054836068537/docs/Pet.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit11392614054836068537/src/main/java/org/openapitools/client/model/Status.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit11392614054836068537/docs/Status.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Operation (get /admin/status - adminStatus) not generated since x-internal is set to true
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit11392614054836068537/src/main/java/org/openapitools/client/api/BasicApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit11392614054836068537/src/test/java/org/openapitools/client/api/BasicApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit11392614054836068537/docs/BasicApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit11392614054836068537/src/main/java/org/openapitools/client/api/PetApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit11392614054836068537/src/test/java/org/openapitools/client/api/PetApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit11392614054836068537/docs/PetApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of Webhooks.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of supporting files.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  org.openapitools.codegen.ignore.CodegenIgnoreProcessor - No .openapi-generator-ignore file found.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - OpenAPI Generator: java (client)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generator 'java' is considered stable.
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getPet
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation adminStatus
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit13445470633184784655/src/main/java/org/openapitools/client/model/Pet.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit13445470633184784655/docs/Pet.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit13445470633184784655/src/main/java/org/openapitools/client/model/Status.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit13445470633184784655/docs/Status.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit13445470633184784655/src/main/java/org/openapitools/client/api/LojaApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit13445470633184784655/src/test/java/org/openapitools/client/api/LojaApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit13445470633184784655/docs/LojaApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of Webhooks.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of supporting files.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  org.openapitools.codegen.ignore.CodegenIgnoreProcessor - No .openapi-generator-ignore file found.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - OpenAPI Generator: java (client)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generator 'java' is considered stable.
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getPet
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation adminStatus
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit5234808859628697125/src/main/java/org/openapitools/client/model/Pet.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit5234808859628697125/docs/Pet.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit5234808859628697125/src/main/java/org/openapitools/client/model/Status.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit5234808859628697125/docs/Status.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Operation (get /admin/status - adminStatus) not generated since x-internal is set to true
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit5234808859628697125/src/main/java/org/openapitools/client/api/BasicApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit5234808859628697125/src/test/java/org/openapitools/client/api/BasicApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit5234808859628697125/docs/BasicApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit5234808859628697125/src/main/java/org/openapitools/client/api/PetApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit5234808859628697125/src/test/java/org/openapitools/client/api/PetApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit5234808859628697125/docs/PetApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of Webhooks.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of supporting files.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generating with dryRun=false
+[main] INFO  org.openapitools.codegen.ignore.CodegenIgnoreProcessor - No .openapi-generator-ignore file found.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - OpenAPI Generator: java (client)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Generator 'java' is considered stable.
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation getPet
+[main] INFO  org.openapitools.codegen.languages.AbstractJavaCodegen - Processing operation adminStatus
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit10687952755538013232/src/main/java/org/openapitools/client/model/Pet.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/docs/Pet.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit10687952755538013232/src/main/java/org/openapitools/client/model/Status.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/docs/Status.md (Skipped by modelDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit10687952755538013232/src/main/java/org/openapitools/client/api/AdminApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/src/test/java/org/openapitools/client/api/AdminApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/docs/AdminApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit10687952755538013232/src/main/java/org/openapitools/client/api/BasicApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/src/test/java/org/openapitools/client/api/BasicApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/docs/BasicApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - writing file /tmp/junit10687952755538013232/src/main/java/org/openapitools/client/api/PetApi.java
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/src/test/java/org/openapitools/client/api/PetApiTest.java (Skipped by apiTests options supplied by user.)
+[main] INFO  org.openapitools.codegen.TemplateManager - Skipped /tmp/junit10687952755538013232/docs/PetApi.md (Skipped by apiDocs options supplied by user.)
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of Webhooks.
+[main] INFO  org.openapitools.codegen.DefaultGenerator - Skipping generation of supporting files.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.479 s -- in org.openapitools.codegen.OpenAPINormalizerIntegrationTest
+[INFO] Running org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit17519724072849061979/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit17519724072849061979/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit17519724072849061979/entradas/spec2-orders.yaml
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.011 s <<< FAILURE! -- in org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest
+[ERROR] org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations -- Time elapsed: 0.010 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: GET /users da spec1 não pode sumir sem aviso ==> expected: not <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
+	at org.junit.jupiter.api.AssertNotNull.assertNotNull(AssertNotNull.java:35)
+	at org.junit.jupiter.api.Assertions.assertNotNull(Assertions.java:312)
+	at org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations(MergedSpecBuilderIntegrationTest.java:166)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.003 s <<< FAILURE! -- in org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest
+[ERROR] org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: recomendações emitidas sem --recommend: [Unused model: Orphan] ==> expected: <[]> but was: <[Unused model: Orphan]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled(OpenApiEvaluatorIntegrationTest.java:114)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Merging 2 explicit spec files into /tmp/junit13019361440271433963/merged
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit13019361440271433963/entradas/spec1-users.yaml
+[main] INFO  org.openapitools.codegen.config.MergedSpecBuilder - Reading spec: /tmp/junit13019361440271433963/entradas/spec2-orders.yaml
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.012 s <<< FAILURE! -- in org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest
+[ERROR] org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: GET /users da spec1 não pode sumir sem aviso ==> expected: not <null>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertNotNull.failNull(AssertNotNull.java:49)
+	at org.junit.jupiter.api.AssertNotNull.assertNotNull(AssertNotNull.java:35)
+	at org.junit.jupiter.api.Assertions.assertNotNull(Assertions.java:312)
+	at org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations(MergedSpecBuilderIntegrationTest.java:166)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] Running org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.004 s <<< FAILURE! -- in org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest
+[ERROR] org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: recomendações emitidas sem --recommend: [Unused model: Orphan] ==> expected: <[]> but was: <[Unused model: Orphan]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1156)
+	at org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled(OpenApiEvaluatorIntegrationTest.java:114)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR] org.openapitools.codegen.config.MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations
+[ERROR]   Run 1: MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations:166 GET /users da spec1 não pode sumir sem aviso ==> expected: not <null>
+[ERROR]   Run 2: MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations:166 GET /users da spec1 não pode sumir sem aviso ==> expected: not <null>
+[ERROR]   Run 3: MergedSpecBuilderIntegrationTest.refWithSamePathInTwoFilesKeepsBothOperations:166 GET /users da spec1 não pode sumir sem aviso ==> expected: not <null>
+[INFO] 
+[ERROR] org.openapitools.codegen.validations.oas.OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled
+[ERROR]   Run 1: OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled:114 recomendações emitidas sem --recommend: [Unused model: Orphan] ==> expected: <[]> but was: <[Unused model: Orphan]>
+[ERROR]   Run 2: OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled:114 recomendações emitidas sem --recommend: [Unused model: Orphan] ==> expected: <[]> but was: <[Unused model: Orphan]>
+[ERROR]   Run 3: OpenApiEvaluatorIntegrationTest.i04RecommendationsDisabled:114 recomendações emitidas sem --recommend: [Unused model: Orphan] ==> expected: <[]> but was: <[Unused model: Orphan]>
+[INFO] 
+[INFO] 
+[ERROR] Tests run: 27, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for openapi-generator-project 7.25.0:
+[INFO] 
+[INFO] openapi-generator-project .......................... SUCCESS [  0.325 s]
+[INFO] openapi-generator-core ............................. SUCCESS [  3.055 s]
+[INFO] openapi-generator (core library) ................... FAILURE [ 28.383 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.293 s
+[INFO] Finished at: 2026-12-08T00:30:07-03:00
+[INFO] ------------------------------------------------------------------------
+[INFO] 0 goals, 0 executed
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project openapi-generator: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /tmp/cos482-integracao-lzY4qFHK/base/modules/openapi-generator/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :openapi-generator
