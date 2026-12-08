@@ -15,7 +15,7 @@ Este README reúne só o que o grupo fez. O README original do projeto está em 
 
 | Integrante | Classe | Entrega 1 | Entrega 2 |
 |---|---|---|---|
-| Carlos | `IgnoreLineParser` | [artefatos](entrega1/README.md#carlos) | |
+| Carlos | `IgnoreLineParser`, `GeneratorTemplateContentLocator` | [artefatos](entrega1/README.md#carlos) | [índice](entrega2/carlos/README.md) · [testes U1](entrega2/carlos/IgnoreLineParser/README.md) · [testes U2](entrega2/carlos/GeneratorTemplateContentLocator/README.md) · [SonarQube](entrega2/carlos/IgnoreLineParser/sonarqube.md) · [Kanboard K1](entrega2/carlos/kanboard-k1/README.md) |
 | Gabriel | `OpenApiEvaluator` | [artefatos](entrega1/README.md#gabriel) | [artefatos](entrega2/README.md#gabriel) |
 | Hygor | `ExampleGenerator` | [artefatos](entrega1/README.md#hygor) | |
 | Kauã | `MergedSpecBuilder` | [artefatos](entrega1/README.md#kauã) | |

@@ -5,8 +5,10 @@ realizada sobre o OpenAPI Generator v7.25.0.
 
 ## Documentos (Google Docs)
 
-- [Plano de Teste - Entrega 2](https://docs.google.com/document/d/13QwjhDqpTOLQtDfkIGn0VtTjagNs5IWzORhmHfIQaF8/edit)
-- [Plano de Teste de Sistema E2E: Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit)
+- [Plano de teste unitário](https://docs.google.com/document/d/13QwjhDqpTOLQtDfkIGn0VtTjagNs5IWzORhmHfIQaF8/edit)
+- [Plano de teste de sistema — Kanboard](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit)
+- [Plano de teste de integração](https://docs.google.com/document/d/1ieHIPaIk56Njqnr8YGgVIY2dhYIjm-jcy5ipvg6XQQw/edit?tab=t.0#heading=h.guy3iwfcp9lm)
+- [Análise dos atributos de qualidade](https://docs.google.com/document/d/1EoKlJUm03CPlC9-stO9VU4FBSBGlmeWKqEbAw8VMkPw/edit?tab=t.0#heading=h.qpcvop7fb32z)
 
 ## SonarQube: estado inicial
 
