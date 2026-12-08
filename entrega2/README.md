@@ -82,3 +82,38 @@ Classe sob teste: `org.openapitools.codegen.OpenAPINormalizer`. Detalhes, métri
 #### Selenium (E2E)
 
 Caso K3 (seção 5.3 do plano E2E): [automação e evidências](ludwig/e2e-kanboard/). Resultado: reprovado no valor-limite n = L (a coluna só fica vermelha acima do limite, e não ao atingi-lo, como diz a documentação).
+
+### Kauã
+
+Classe sob teste: `org.openapitools.codegen.config.MergedSpecBuilder`. Detalhes, métricas antes/depois e comandos: [entrega2/kaua/README.md](kaua/README.md).
+
+#### Testes
+
+- [MergedSpecBuilderMockitoTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/config/MergedSpecBuilderMockitoTest.java) (Mockito): 13 casos, 13 PASS
+- [MergedSpecBuilderIntegrationTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/config/MergedSpecBuilderIntegrationTest.java) (integração, sem mocks, com parser e geração de código): 13 cenários, 12 PASS e 1 FAIL (bug conhecido D01, IT-MSB-04)
+- [MergedSpecBuilderJUnitTest.java](../modules/openapi-generator/src/test/java/org/openapitools/codegen/config/MergedSpecBuilderJUnitTest.java) (suíte da Entrega 1 ampliada, CT-MSB-01 a CT-MSB-51): 51 casos, 51 PASS
+- [Oráculos, classes de equivalência, valores-limite e matrizes](kaua/planilha-oraculos-matriz-MergedSpecBuilder-entrega2.xlsx)
+
+#### Cobertura e mutação
+
+- JaCoCo, 97,8% dos desvios (178/182): [relatório](kaua/relatorios/jacoco/org.openapitools.codegen.config/MergedSpecBuilder.html)
+- PIT, 98,1% (157/160): [relatório](kaua/relatorios/pit/index.html) · [mutantes.md](kaua/mutantes.md)
+- Entrega 1, para comparação: 79,1% dos desvios (144/182) e PIT 76% (113/149)
+
+#### SonarQube
+
+- [MergedSpecBuilder.java](../modules/openapi-generator/src/main/java/org/openapitools/codegen/config/MergedSpecBuilder.java) refatorada: 20 issues antes, 0 depois, sem mudança de comportamento (suíte original `MergedSpecBuilderTest`: 54/54 PASS).
+- [sonarqube.md](kaua/sonarqube.md) · print depois: [issues](kaua/evidencias/sonar-depois-kaua-issues.png), [resumo](kaua/evidencias/sonar-depois-kaua-overview.png)
+
+#### ISO/IEC 25010
+
+- [iso25010.md](kaua/iso25010.md): Compatibilidade e Flexibilidade (seções 4.3 e 4.8)
+
+#### Selenium (E2E)
+
+Caso K4: validação do formulário de nova tarefa do Kanboard (seção 5.4 do plano E2E).
+
+- [KanboardTest.java](kaua/e2e-kanboard/src/test/java/br/ufrj/cos482/kanboard/KanboardTest.java) (método `k4NewTaskFormValidation`)
+- [fixtures-k4.py](kaua/e2e-kanboard/fixtures-k4.py) · [pom.xml](kaua/e2e-kanboard/pom.xml)
+
+Resultado: **Aprovado** · [log](kaua/e2e-kanboard/evidencias/execucao-k4.log) · [relatório Surefire](kaua/e2e-kanboard/evidencias/TEST-br.ufrj.cos482.kanboard.KanboardTest.xml) · [print do passo 5](kaua/e2e-kanboard/evidencias/k4-passo5-reference.png)
