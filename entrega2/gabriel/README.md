@@ -106,3 +106,13 @@ docker stop cos482-kanboard
 ```
 
 Detalhes do procedimento: seção 5.2.4 do [Plano de Teste de Sistema E2E](https://docs.google.com/document/d/1dm5FWELXDYxUcI4IvE1yIyP1SadpY3IMxrw8R-zx-7A/edit).
+
+## Transparência e uso de ferramentas de apoio
+
+Ferramentas de apoio baseadas em IA foram usadas de forma auxiliar na organização da documentação, na revisão do texto, na conferência com as normas ISO/IEC 25010:2023 e 25023:2016 e na primeira versão da estrutura dos testes. O autor revisou, executou e assume integralmente:
+
+- as decisões técnicas e os oráculos;
+- as refatorações em `OpenApiEvaluator.java`;
+- a classificação dos mutantes e as metas numéricas de qualidade;
+- as execuções de Maven, JaCoCo, PIT, SonarQube e Selenium;
+- a conferência dos relatórios e das evidências.
